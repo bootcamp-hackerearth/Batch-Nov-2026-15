@@ -38,7 +38,7 @@ Clone the repository:
 git clone https://github.com/bootcamp-hackerearth/Batch-Nov-2026-15.git
 ```
 
-**Screenshot:** `screenshots/clone.png`
+**Screenshot:** ![`screenshots/clone.png`](screenshots/clone.png)
 
 ## 4. Branch 
 
@@ -50,7 +50,7 @@ git add .
 git commit -m "Added my separate branch"
 git push -u origin vethavarshni_pod15_sprint1
 ```
-**Screenshot:** `screenshots/branch.png`
+**Screenshot:** ![`screenshots/branch.png`](screenshots/branch.png)
 
 ## 5. Pull Request
 

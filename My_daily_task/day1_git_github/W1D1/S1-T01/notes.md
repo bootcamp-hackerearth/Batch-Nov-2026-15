@@ -22,7 +22,7 @@ A commit is a saved snapshot of project changes.
 
 To maintain change history.
 
-**Screenshot:** `screenshots/commit.png`
+**Screenshot:** ![`screenshots/commit.png`](screenshots/commit.png)
 
 ---
 
@@ -39,7 +39,7 @@ To work on features without affecting the main codebase.
 git switch -c vethavarshini_pod15_sprint1
 ```
 
-**Screenshot:** `screenshots/branch.png`
+**Screenshot:** ![`screenshots/branch.png`](screenshots/branch.png)
 
 ---
 
@@ -114,6 +114,7 @@ git push -u vethavarshini_pod15_sprint1
 ```
 
 ---
+**Screenshot:** ![`screenshots/push.png`](screenshots/push.png)
 
 **Where will it be used in MFG-CP-03?**  
 
