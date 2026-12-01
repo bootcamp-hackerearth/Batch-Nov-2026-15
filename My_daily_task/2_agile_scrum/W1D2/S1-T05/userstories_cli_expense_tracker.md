@@ -90,6 +90,6 @@ Discussion on what went well, what can be improved, and action items for the nex
 
 # 4. GitHub Projects Board
 
-![alt text](image.png)
+![`screenshots/userstories.png`](screenshots/stories.png)
 
 ---
