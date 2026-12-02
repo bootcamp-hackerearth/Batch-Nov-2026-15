@@ -5,6 +5,8 @@ status = "available"  # options: available, hold, empty
 
 valid_status = ("available", "hold", "empty")  # tuple of allowed states
 
+
+
 if status not in valid_status:
     print("Unknown status")
 elif status == "hold":
