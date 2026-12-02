@@ -1,6 +1,6 @@
 ## Learning Outcomes
 
-![alt text](variables.png)
+![alt text](screenshots/variables.png)
 
 ### Variables and Data Types
 - Learned how to declare and use variables.
@@ -9,7 +9,7 @@
 - Understood how different types of data are stored and manipulated.
 
 
-![alt text](calculator.png)
+![alt text](screenshots/calculator.png)
 
 ### Calculator Program
 - Practiced taking user input using input().
@@ -22,7 +22,7 @@
 - Implemented division-by-zero handling using conditional statements.
 
 
-![alt text](grade.png)
+![alt text](screenshots/grade.png)
 
 ### Decision Making with if / elif / else
 - Learned how conditional statements control program flow.
