@@ -1,0 +1,12 @@
+[
+  {
+    "lot_number": "LOT-101",
+    "status": "available",
+    "qty": 250.0
+  },
+  {
+    "lot_number": "LOT-102",
+    "status": "hold",
+    "qty": 75.5
+  }
+]
