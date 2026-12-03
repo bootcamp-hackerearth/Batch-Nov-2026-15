@@ -92,9 +92,3 @@ print(student.values())
 - Expecting a set to keep order or hold duplicates
 - Using `dict["key"]` on a missing key (raises `KeyError`, so use `.get()`)
 - Using a list as a dictionary key (keys must be immutable)
-
-## Revision Checklist
-- [ ] Know the difference between all four
-- [ ] Can add, remove, and update items
-- [ ] Can loop through each one
-- [ ] Understand when to use which
