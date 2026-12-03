@@ -146,7 +146,7 @@ def test_lot_shipment_dispatch_updates_quantity():
     )
 
     assert lot.quantity == 30.0
-    assert ship_links[0].lot_id is None
+    assert ship_links[0].child_lot_id is None
     assert ship_links[0].parent_lot_id == 11
     assert ship_links[0].qty == 20.0
 
