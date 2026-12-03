@@ -1,0 +1,11 @@
+Lot ID: LOT001
+Product: Laptop
+Quantity: 100
+
+Lot ID: LOT002
+Product: Keyboard
+Quantity: 200
+
+Lot ID: LOT003
+Product: Mouse
+Quantity: 150
