@@ -1,124 +1,68 @@
-# Production Traceability & Lot Genealogy
+@'
+# MFG-CP-03: Production Traceability & Lot Genealogy
 
-## 1. Project Overview
+## Project Overview
 
-Production Traceability & Lot Genealogy is a manufacturing traceability system designed to track raw material lots throughout the production process, linking them to finished products, serial numbers, production orders and customer shipments.
+This project is part of the Manufacturing - Shop Floor Execution domain.
 
-The system helps identify affected products and shipments when a component lot is found defective.
+The objective is to develop a Production Traceability and Lot Genealogy application that connects raw material lots, production orders, finished goods, serial numbers, and customer shipments.
 
-## 2. Problem Statement
+## Problem Statement
 
-Manufacturing companies often face difficulties tracing which raw material lots were used in finished products and where those products were shipped.
+When a quality issue is found, manufacturing teams spend days tracing which lots and serial numbers went into which products and where those products were shipped.
 
-Incomplete records increase recall costs, investigation time and regulatory risks.
+Recall scope is often wider than necessary because records are incomplete.
 
-This project aims to provide reliable forward and backward traceability while preserving lot genealogy.
+Slow and imprecise traceability increases recall costs and regulatory risks.
 
-## 3. Project Objectives
+## Root Causes
 
-- Track raw material and finished goods lots.
-- Record component consumption against production orders.
-- Maintain parent-child relationships during lot splitting and merging.
-- Generate and validate serial numbers.
-- Link finished products to customer shipments.
-- Support forward and backward traceability.
-- Generate recall scope reports.
-- Implement lot hold and release functionality.
+1. Lot consumption is not recorded at each operation.
+2. Serial numbers are not linked to production orders.
+3. Shipment records are not linked to finished goods lots.
 
-## 4. Functional Features
+## Project Objectives
 
-| Feature ID | Feature |
-|---|---|
-| F-01 | Lot Master |
-| F-02 | Serial Numbers |
-| F-03 | Production Consumption |
-| F-04 | Lot Splitting and Merging |
-| F-05 | Shipments |
-| F-06 | Forward and Backward Trace |
-| F-07 | Recall Scope |
-| F-08 | Hold and Release |
+1. Trace any finished good back to its component lots.
+2. Trace component lots forward to production orders, finished goods, and customers.
+3. Generate accurate recall scope reports.
+4. Maintain complete lot and serial genealogy.
 
-## 5. Technology Stack
+## Main Features
 
-- Backend: Python modules for the current implementation
-- Database: PostgreSQL
-- Testing: Pytest
-- Version Control: Git and GitHub
+- Lot Master
+- Serial Number Management
+- Material Consumption
+- Lot Splits and Merges
+- Shipment Management
+- Backward and Forward Traceability
+- Recall Scope Reports
+- Lot Hold and Release
 
-Note: The TDD also specifies Java 21 with Spring Boot services and Python for optimisation and analytics. The implementation stack should be confirmed against the assigned development instructions.
+## Stakeholders
 
-## 6. Repository Structure
+- Quality Team
+- Customer Service
+- Regulatory Affairs
+
+## Technology Stack
+
+- Python
+- PostgreSQL
+- Git and GitHub
+- pytest
+
+## Repository Structure
 
 ```text
 traceability/
-│
 ├── lots/
-│   ├── lots.py
-│   └── split_by_merge.py
-│
 ├── production/
-│   ├── consume.py
-│   └── orders.py
-│
 ├── serials/
-│   └── serial.py
-│
 ├── shipments/
-│   └── ship.py
-│
 ├── trace/
-│   ├── backward.py
-│   ├── forward.py
-│   └── recall.py
-│
 ├── holds/
-│   └── hold.py
-│
 ├── api/
-│   └── api.py
-│
 ├── tests/
-│   ├── T-01.py
-│   ├── T-02.py
-│   ├── T-03.py
-│   ├── T-04.py
-│   ├── T-05.py
-│   ├── T-06.py
-│   ├── T-07.py
-│   └── T-08.py
-│
-├── data/
-│   └── synthetic/
-│       └── generator.py
-│
-└── README.md
-```
-
-## 7. Database Configuration
-
-The project uses PostgreSQL for storing transactional traceability information.
-
-Default database name:
-
-`traceability`
-
-Database connection configuration will be maintained separately.
-
-## 8. Testing
-
-Pytest will be used to validate the project functionality.
-
-The test scenarios include:
-
-- Lot splitting and quantity validation.
-- Invalid split rejection.
-- Consumption of held lots.
-- Backward trace.
-- Forward trace.
-- Recall scope.
-- Serial number check digit validation.
-- Traceability performance.
-
-## 9. Project Goal
-
-Provide accurate and reliable production traceability, allowing manufacturing teams to identify the origin and destination of materials and finished products within minutes.
+└── data/
+    └── synthetic/
