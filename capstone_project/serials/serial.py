@@ -8,7 +8,6 @@ from database import Base
 
 
 class Serial(Base):
-
     __tablename__ = "serial"
 
     serial_no: Mapped[str] = mapped_column(
@@ -27,11 +26,12 @@ class Serial(Base):
     )
 
     produced_at: Mapped[datetime] = mapped_column(
-        DateTime,
+        DateTime(timezone=True),
         nullable=False
     )
 
     status: Mapped[str] = mapped_column(
         String(50),
-        nullable=False
+        nullable=False,
+        default="produced"
     )

@@ -9,7 +9,6 @@ from database import Base
 
 
 class ProductionOrder(Base):
-
     __tablename__ = "production_order"
 
     po_id: Mapped[int] = mapped_column(
@@ -34,11 +33,11 @@ class ProductionOrder(Base):
     )
 
     started_at: Mapped[datetime] = mapped_column(
-        DateTime,
+        DateTime(timezone=True),
         nullable=False
     )
 
     finished_at: Mapped[datetime | None] = mapped_column(
-        DateTime,
+        DateTime(timezone=True),
         nullable=True
     )
