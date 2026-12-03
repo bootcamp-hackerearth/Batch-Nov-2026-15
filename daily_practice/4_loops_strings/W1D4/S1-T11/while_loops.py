@@ -12,3 +12,5 @@ while num <= 6:
     num += 1
 else:
     print("Loop finished normally")  # runs only if break was not hit
+
+
