@@ -1,8 +1,10 @@
+"""Production material consumption model and service logic (F-03, R-02)."""
 
-"""Production material consumption model."""
-from traceability.trace.genealogy_link import GenealogyLink
 from dataclasses import dataclass
 from datetime import datetime
+
+from traceability.lots.lot import Lot
+from traceability.trace.genealogy_link import GenealogyLink
 
 
 @dataclass
@@ -33,7 +35,6 @@ class Consumption:
         if not isinstance(self.consumed_at, datetime):
             raise TypeError("consumed_at must be a datetime object")
 
-
     def to_genealogy_link(self, link_id: int) -> GenealogyLink:
         """Convert this consumption record into a genealogy link."""
 
@@ -51,3 +52,39 @@ class Consumption:
             qty=self.qty_used,
             created_at=self.consumed_at,
         )
+
+
+def consume_lot(
+    lot: Lot,
+    production_order: int,
+    operation_seq: int,
+    qty_used: float,
+    consumed_at: datetime,
+    link_id: int,
+) -> tuple[Consumption, GenealogyLink]:
+    """Consume quantity from an available/released lot (F-03, R-02, T-03)."""
+    if lot.status.lower() == "hold":
+        raise ValueError(f"Lot {lot.lot_id} is on hold and cannot be consumed")
+
+    if lot.status.lower() == "consumed" or lot.quantity <= 0:
+        raise ValueError(f"Lot {lot.lot_id} has no remaining quantity to consume")
+
+    if qty_used > lot.quantity:
+        raise ValueError(
+            f"Requested consumption ({qty_used}) exceeds available lot quantity ({lot.quantity})"
+        )
+
+    record = Consumption(
+        production_order=production_order,
+        operation_seq=operation_seq,
+        lot_id=lot.lot_id,
+        qty_used=qty_used,
+        consumed_at=consumed_at,
+    )
+    link = record.to_genealogy_link(link_id=link_id)
+
+    lot.quantity -= qty_used
+    if lot.quantity == 0:
+        lot.status = "consumed"
+
+    return record, link

@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Optional
+from typing import Iterable, Optional
 
 
 @dataclass
@@ -49,3 +49,20 @@ class Lot:
 
         if not isinstance(self.received_at, datetime):
             raise TypeError("received_at must be a datetime object")
+
+
+def validate_unique_lot_number(new_lot: Lot, existing_lots: Iterable[Lot]) -> None:
+    """Enforce R-03: lot_number must be unique per (item_id, supplier_id)."""
+    normalized_number = new_lot.lot_number.strip()
+    for existing in existing_lots:
+        if existing.lot_id == new_lot.lot_id:
+            continue
+        if (
+            existing.item_id == new_lot.item_id
+            and existing.supplier_id == new_lot.supplier_id
+            and existing.lot_number.strip() == normalized_number
+        ):
+            raise ValueError(
+                f"Duplicate lot_number '{normalized_number}' for item {new_lot.item_id} "
+                f"and supplier {new_lot.supplier_id}"
+            )

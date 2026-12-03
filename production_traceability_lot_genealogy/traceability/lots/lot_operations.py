@@ -1,14 +1,17 @@
+"""Operations for splitting and merging material lots (F-04, R-01, R-02)."""
 
-"""Operations for splitting and merging material lots."""
-
-from math import isclose
 from datetime import datetime
-from traceability.trace.genealogy_link import GenealogyLink
+from math import isclose
+
 from traceability.lots.lot import Lot
+from traceability.trace.genealogy_link import GenealogyLink
 
 
 def split_lot(parent_lot: Lot, child_lots: list[Lot]) -> list[Lot]:
-    """Validate that child lots account for the entire parent quantity."""
+    """Validate that child lots account for the entire parent quantity (R-01, R-02)."""
+
+    if parent_lot.status.lower() == "hold":
+        raise ValueError(f"Parent lot {parent_lot.lot_id} is on hold and cannot be split")
 
     if not child_lots:
         raise ValueError("At least one child lot is required")
@@ -22,6 +25,9 @@ def split_lot(parent_lot: Lot, child_lots: list[Lot]) -> list[Lot]:
         raise ValueError("Child lot IDs must differ from parent lot ID")
 
     for child in child_lots:
+        if child.quantity <= 0:
+            raise ValueError("Child lot quantity must be positive")
+
         if child.item_id != parent_lot.item_id:
             raise ValueError("Parent and child lots must have the same item ID")
 
@@ -42,7 +48,7 @@ def split_lot(parent_lot: Lot, child_lots: list[Lot]) -> list[Lot]:
 
 
 def merge_lots(parent_lots: list[Lot], merged_lot: Lot) -> Lot:
-    """Validate that a merged lot accounts for all parent quantities."""
+    """Validate that a merged lot accounts for all parent quantities (F-04, R-01, R-02)."""
 
     if len(parent_lots) < 2:
         raise ValueError("At least two parent lots are required")
@@ -56,11 +62,20 @@ def merge_lots(parent_lots: list[Lot], merged_lot: Lot) -> Lot:
         raise ValueError("Merged lot ID must differ from parent lot IDs")
 
     for parent in parent_lots:
+        if parent.status.lower() == "hold":
+            raise ValueError(f"Parent lot {parent.lot_id} is on hold and cannot be merged")
+
+        if parent.quantity <= 0:
+            raise ValueError("Parent lot quantity must be positive")
+
         if parent.item_id != merged_lot.item_id:
             raise ValueError("All lots must have the same item ID")
 
         if parent.unit != merged_lot.unit:
             raise ValueError("All lots must use the same unit")
+
+        if parent.supplier_id != merged_lot.supplier_id:
+            raise ValueError("All merged lots must belong to the same supplier")
 
     total_parent_quantity = sum(lot.quantity for lot in parent_lots)
 
@@ -145,4 +160,3 @@ def create_merge_genealogy_links(
         )
 
     return links
-
