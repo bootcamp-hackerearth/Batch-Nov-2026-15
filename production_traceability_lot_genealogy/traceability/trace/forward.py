@@ -1,72 +1,85 @@
-
-"""Forward trace algorithm for production genealogy."""
+"""Forward trace algorithm for production genealogy (F-06, R-05)."""
 
 from collections import deque
-from typing import Iterable
+from typing import Iterable, Optional
 
+from traceability.serials.serial import Serial
+from traceability.shipments.shipment import Shipment
+from traceability.shipments.shipment_line import ShipmentLine
 from traceability.trace.genealogy_link import GenealogyLink
 
 
 def forward_trace(
     start_lot_id: int,
     genealogy_links: Iterable[GenealogyLink],
+    serials: Optional[Iterable[Serial]] = None,
+    shipment_lines: Optional[Iterable[ShipmentLine]] = None,
+    shipments: Optional[Iterable[Shipment]] = None,
 ) -> dict[str, list]:
     """
-    Trace a lot forward to its downstream lots,
-    production orders, and serial numbers.
-
-    Args:
-        start_lot_id: ID of the starting parent lot.
-        genealogy_links: Collection of genealogy relationships.
-
-    Returns:
-        A dictionary containing discovered lots,
-        production orders, and serial numbers.
+    Trace a component lot forward to all downstream lots, production orders,
+    serials, shipments, and customers recursively without pruning (R-05).
     """
+    links = list(genealogy_links)
+    serials_by_po: dict[int, list[str]] = {}
+    if serials:
+        for s in serials:
+            serials_by_po.setdefault(s.po_id, []).append(s.serial_no)
 
-    queue = deque([start_lot_id])
-    visited = {start_lot_id}
+    queue: deque[int] = deque([start_lot_id])
+    visited_lots: set[int] = {start_lot_id}
 
-    discovered_lots = [start_lot_id]
-    discovered_orders = []
-    discovered_serials = []
+    discovered_lots: list[int] = [start_lot_id]
+    discovered_orders: list[int] = []
+    discovered_serials: list[str] = []
 
     while queue:
         current_lot = queue.popleft()
 
-        for link in genealogy_links:
-
-            # Find links where the current lot is the parent.
+        for link in links:
             if link.parent_lot_id != current_lot:
                 continue
 
-            # Record the associated production order.
-            if (
-                link.po_id is not None
-                and link.po_id not in discovered_orders
-            ):
-                discovered_orders.append(link.po_id)
+            if link.po_id is not None:
+                if link.po_id not in discovered_orders:
+                    discovered_orders.append(link.po_id)
+                for serial_no in serials_by_po.get(link.po_id, []):
+                    if serial_no not in discovered_serials:
+                        discovered_serials.append(serial_no)
 
-            # Record the downstream child lot.
             child_lot = link.child_lot_id
-
             if child_lot is not None:
                 if child_lot not in discovered_lots:
                     discovered_lots.append(child_lot)
-
-                if child_lot not in visited:
-                    visited.add(child_lot)
+                if child_lot not in visited_lots:
+                    visited_lots.add(child_lot)
                     queue.append(child_lot)
 
-            # Record the associated serial number.
-            if (
-                link.serial_no is not None
-                and link.serial_no not in discovered_serials
-            ):
+            if link.serial_no is not None and link.serial_no not in discovered_serials:
                 discovered_serials.append(link.serial_no)
+
+    affected_shipments: list[int] = []
+    affected_customers: list[int] = []
+
+    if shipment_lines is not None:
+        affected_lot_set = set(discovered_lots)
+        affected_serial_set = set(discovered_serials)
+        for line in shipment_lines:
+            if line.lot_id in affected_lot_set or line.serial_no in affected_serial_set:
+                if line.ship_id not in affected_shipments:
+                    affected_shipments.append(line.ship_id)
+
+        if shipments is not None:
+            ship_to_customer = {s.ship_id: s.customer_id for s in shipments}
+            for ship_id in affected_shipments:
+                cust_id = ship_to_customer.get(ship_id)
+                if cust_id is not None and cust_id not in affected_customers:
+                    affected_customers.append(cust_id)
 
     return {
         "lots": discovered_lots,
         "production_orders": discovered_orders,
         "serials": discovered_serials,
+        "shipments": affected_shipments,
+        "customers": affected_customers,
     }

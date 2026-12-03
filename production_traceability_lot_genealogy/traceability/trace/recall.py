@@ -1,10 +1,13 @@
-"""Recall scope calculation for production genealogy."""
-from typing import Iterable
+"""Recall scope calculation for production genealogy (F-07, R-06)."""
+
+from typing import Iterable, Optional
+
 from traceability.lots.lot import Lot
+from traceability.serials.serial import Serial
 from traceability.shipments.shipment import Shipment
 from traceability.shipments.shipment_line import ShipmentLine
-from traceability.trace.genealogy_link import GenealogyLink
 from traceability.trace.forward import forward_trace
+from traceability.trace.genealogy_link import GenealogyLink
 
 
 def calculate_recall_scope(
@@ -13,71 +16,59 @@ def calculate_recall_scope(
     lots: Iterable[Lot],
     shipment_lines: Iterable[ShipmentLine],
     shipments: Iterable[Shipment],
+    serials: Optional[Iterable[Serial]] = None,
 ) -> dict:
     """
-    Identify affected lots, serials, shipments and customers
-    when a particular lot needs to be recalled.
-
-    Args:
-        start_lot_id: Lot ID from which the recall begins.
-        genealogy_links: Production genealogy relationships.
-        lots: Available lot records.
-        shipment_lines: Shipment line records.
-        shipments: Shipment header records.
-
-    Returns:
-        A dictionary containing the recall scope and
-        the quantity remaining in affected available lots.
+    Identify affected lots, serials, shipments, customers, and available
+    in-stock quantity when a lot is recalled (F-07, R-06).
     """
-
-    # Find all downstream lots, production orders and serials.
-    trace_result = forward_trace(start_lot_id, genealogy_links)
+    lot_list = list(lots)
+    trace_result = forward_trace(
+        start_lot_id=start_lot_id,
+        genealogy_links=genealogy_links,
+        serials=serials,
+        shipment_lines=shipment_lines,
+        shipments=shipments,
+    )
 
     affected_lots = set(trace_result["lots"])
-    affected_serials = set(trace_result["serials"])
 
-    # Calculate the quantity still in stock.
-    in_stock_qty = 0
-
-    for lot in lots:
-        if (
-            lot.lot_id in affected_lots
-            and lot.status.upper() == "AVAILABLE"
-        ):
-            in_stock_qty += lot.quantity
-
-    # Identify shipment IDs containing affected lots or serials.
-    affected_shipment_ids = []
-
-    for line in shipment_lines:
-        if (
-            line.lot_id in affected_lots
-            or line.serial_no in affected_serials
-        ):
-            if line.ship_id not in affected_shipment_ids:
-                affected_shipment_ids.append(line.ship_id)
-
-    # Map shipment IDs to their customer IDs.
-    customer_ids = []
-    shipment_customer_map = {
-        shipment.ship_id: shipment.customer_id
-        for shipment in shipments
-    }
-
-    for shipment_id in affected_shipment_ids:
-        customer_id = shipment_customer_map.get(shipment_id)
-
-        if (
-            customer_id is not None
-            and customer_id not in customer_ids
-        ):
-            customer_ids.append(customer_id)
+    # F-07 / TDD 15: in_stock_qty = sum qty of reached lots with status 'available'
+    in_stock_qty = sum(
+        lot.quantity
+        for lot in lot_list
+        if lot.lot_id in affected_lots and lot.status.upper() == "AVAILABLE"
+    )
 
     return {
         "lots": trace_result["lots"],
         "production_orders": trace_result["production_orders"],
         "serials": trace_result["serials"],
-        "shipments": affected_shipment_ids,
-        "customers": customer_ids,
+        "shipments": trace_result["shipments"],
+        "customers": trace_result["customers"],
         "in_stock_qty": in_stock_qty,
     }
+
+
+def calculate_recall_scope_by_lot_number(
+    lot_number: str,
+    genealogy_links: Iterable[GenealogyLink],
+    lots: Iterable[Lot],
+    shipment_lines: Iterable[ShipmentLine],
+    shipments: Iterable[Shipment],
+    serials: Optional[Iterable[Serial]] = None,
+) -> dict:
+    """Lookup a lot by lot_number (F-07 / GET /api/v1/recall-scope) and compute recall scope."""
+    lot_list = list(lots)
+    matching_lots = [lot for lot in lot_list if lot.lot_number == lot_number]
+    if not matching_lots:
+        raise ValueError(f"Lot number not found: {lot_number}")
+
+    return calculate_recall_scope(
+        start_lot_id=matching_lots[0].lot_id,
+        genealogy_links=genealogy_links,
+        lots=lot_list,
+        shipment_lines=shipment_lines,
+        shipments=shipments,
+        serials=serials,
+    )
