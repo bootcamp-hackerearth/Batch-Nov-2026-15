@@ -96,14 +96,19 @@ def generate_benchmark_dataset(
     start_date: datetime = datetime(2026, 1, 1, 8, 0),
 ) -> dict:
     """Materialize a complete multi-chain dataset (lots, serials, links, shipments) for T-08."""
-    links = list(islice(stream_synthetic_genealogy_links(chain_count * 3, start_date), chain_count * 3))
+    total_links = chain_count * 3
+    links = list(islice(stream_synthetic_genealogy_links(total_links, start_date), total_links))
     lots: list[Lot] = []
     serials: list[Serial] = []
     shipments: list[Shipment] = []
     shipment_lines: list[ShipmentLine] = []
+    span_minutes = 365 * 24 * 60
 
     for idx in range(1, chain_count + 1):
-        ts = start_date + timedelta(hours=idx)
+        first_link_id = (idx - 1) * 3 + 1
+        offset_minutes = int((first_link_id / max(total_links, 1)) * span_minutes)
+        ts = start_date + timedelta(minutes=offset_minutes)
+
         raw_lot_id = idx * 10 + 1
         split_lot_id = idx * 10 + 2
         po_id = 100_000 + idx
