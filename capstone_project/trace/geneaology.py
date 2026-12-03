@@ -1,4 +1,5 @@
 
+import uuid
 from datetime import datetime
 from decimal import Decimal
 
@@ -10,12 +11,12 @@ from sqlalchemy import (
     ForeignKey
 )
 from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.types import Uuid
 
 from database import Base
 
 
 class GenealogyLink(Base):
-
     __tablename__ = "genealogy_link"
 
     link_id: Mapped[int] = mapped_column(
@@ -29,12 +30,14 @@ class GenealogyLink(Base):
         nullable=False
     )
 
-    parent_lot_id: Mapped[int | None] = mapped_column(
+    parent_lot_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid,
         ForeignKey("lot.lot_id"),
         nullable=True
     )
 
-    child_lot_id: Mapped[int | None] = mapped_column(
+    child_lot_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid,
         ForeignKey("lot.lot_id"),
         nullable=True
     )
@@ -44,9 +47,9 @@ class GenealogyLink(Base):
         nullable=True
     )
 
-    operation_seq: Mapped[int] = mapped_column(
+    operation_seq: Mapped[int | None] = mapped_column(
         Integer,
-        nullable=False
+        nullable=True
     )
 
     serial_no: Mapped[str | None] = mapped_column(
@@ -55,11 +58,11 @@ class GenealogyLink(Base):
     )
 
     qty: Mapped[Decimal | None] = mapped_column(
-        Numeric(12, 2),
+        Numeric(12, 3),
         nullable=True
     )
 
     created_at: Mapped[datetime] = mapped_column(
-        DateTime,
+        DateTime(timezone=True),
         nullable=False
     )
