@@ -1,0 +1,5 @@
+2026-12-03 08:00:01 INFO Lot LOT-101 received
+
+2026-12-03 08:05:12 ERROR Lot LOT-102 failed check digit validation
+2026-12-03 08:10:45 INFO PO-501 started
+2026-12-03 08:15:30 ERROR Lot LOT-105 is on hold
