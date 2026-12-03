@@ -16,7 +16,7 @@ def test_lot_creation():
         lot_number="LOT-2026-001",
         quantity=500,
         unit="pcs",
-        status="RECEIVED",
+        status="available",
         supplier_id=10,
         supplier_lot_no="SUP-LOT-55",
         received_at=received_time,
@@ -27,7 +27,7 @@ def test_lot_creation():
     assert lot.lot_number == "LOT-2026-001"
     assert lot.quantity == 500
     assert lot.unit == "pcs"
-    assert lot.status == "RECEIVED"
+    assert lot.status == "available"
     assert lot.supplier_id == 10
     assert lot.supplier_lot_no == "SUP-LOT-55"
     assert lot.received_at == received_time

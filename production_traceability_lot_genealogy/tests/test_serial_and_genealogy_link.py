@@ -13,14 +13,14 @@ def test_serial_creation():
     produced_time = datetime(2026, 12, 3, 10, 30)
 
     serial = Serial(
-        serial_no="FG-2026-0001",
+        serial_no="FG01-20261203-000001-8",
         item_id=201,
         po_id=1,
         produced_at=produced_time,
         status="PRODUCED",
     )
 
-    assert serial.serial_no == "FG-2026-0001"
+    assert serial.serial_no == "FG01-20261203-000001-8"
     assert serial.item_id == 201
     assert serial.po_id == 1
     assert serial.produced_at == produced_time
