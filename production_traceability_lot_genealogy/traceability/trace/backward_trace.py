@@ -1,7 +1,5 @@
-# Backward Trace (F-06)
-
 def backward_trace(start_node, genealogy_links):
-    
+
     queue = [start_node]
     visited = set()
 
@@ -17,31 +15,24 @@ def backward_trace(start_node, genealogy_links):
 
         visited.add(node)
 
-        # Find genealogy links where child matches current node
         for link in genealogy_links:
 
-            child_lot = link.child_lot_id
-            serial_no = link.serial_no
-
-            if child_lot != node and serial_no != node:
+            if (
+                link.child_lot_id != node
+                and link.serial_no != node
+            ):
                 continue
 
-            parent_lot = link.parent_lot_id
-            po_id = link.po_id
+            if link.po_id:
+                production_orders.add(link.po_id)
 
-            # Record production order
-            if po_id is not None:
-                production_orders.add(po_id)
+            if link.parent_lot_id:
+                lots.add(link.parent_lot_id)
 
-            # Record and visit parent lot
-            if parent_lot is not None:
-
-                lots.add(parent_lot)
-
-                if parent_lot not in visited:
-                    queue.append(parent_lot)
+                if link.parent_lot_id not in visited:
+                    queue.append(link.parent_lot_id)
 
     return {
-        "lots": lots,
-        "production_orders": production_orders
+        "lots": list(lots),
+        "production_orders": list(production_orders)
     }
