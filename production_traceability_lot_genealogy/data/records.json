@@ -1,0 +1,13 @@
+{
+    "lots": [
+        {
+            "lot_id": "01",
+            "material": "steel",
+            "quantity": 200.0,
+            "status": "Available"
+        }
+    ],
+    "orders": [],
+    "serials": [],
+    "shipments": []
+}
