@@ -29,7 +29,7 @@ def compute_check_digit(first_part: str) -> int:
 
 def build_serial(product: str, on: date, sequence: int,
                  prefix_length: Optional[int] = None) -> str:
-    n = prefix_length or config.settings.serial_prefix_length
+    n = prefix_length or config.SERIAL_PREFIX_LENGTH
     if len(product) != n or not re.fullmatch(r"[A-Z0-9]+", product):
         raise ValidationError(f"product code must be {n} characters A-Z/0-9")
     if not 0 <= sequence <= 999999:
@@ -39,7 +39,7 @@ def build_serial(product: str, on: date, sequence: int,
 
 
 def parse_serial(serial_no: str, prefix_length: Optional[int] = None) -> ParsedSerial:
-    n = prefix_length or config.settings.serial_prefix_length
+    n = prefix_length or config.SERIAL_PREFIX_LENGTH
     m = re.fullmatch(rf"([A-Z0-9]{{{n}}})-(\d{{8}})-(\d{{6}})-(\d)", serial_no or "")
     if not m:
         raise ValidationError(

@@ -66,7 +66,7 @@ def test_bulk_rows_follow_the_bom(small):
 def test_t08_trace_of_12_months_and_1m_links_under_5_minutes():
     ds = generate_dataset(seed=42, target_links=1_000_000)
     assert len(ds.store.genealogy) >= 1_000_000
-    limit = config.settings.trace_timeout_seconds            # R-07: 300 s
+    limit = config.TRACE_TIMEOUT_SECONDS  
     sample = ds.bulk_sample
 
     t = time.perf_counter()

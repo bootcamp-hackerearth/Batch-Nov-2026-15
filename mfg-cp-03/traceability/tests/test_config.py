@@ -1,30 +1,46 @@
+import importlib
+import os
+from unittest.mock import patch
+
 import pytest
 
-from traceability.config import ConfigError, Settings, load_settings
+from traceability import config
+
+KEYS = ("DATABASE_URL", "SERIAL_PREFIX_LENGTH", "RECALL_MAX_DEPTH", "TRACE_TIMEOUT_SECONDS")
 
 
-def test_defaults_match_tdd_section_19(tmp_path):
-    s = load_settings(env_file=tmp_path / "missing.env", environ={})
-    assert s == Settings("postgresql://localhost/traceability", 4, 20, 300)
+def reload_config(env):
+    """Reload config with exactly `env` set and the .env file ignored; restore afterwards."""
+    saved = {k: os.environ.pop(k, None) for k in KEYS}
+    os.environ.update(env)
+    try:
+        with patch("dotenv.load_dotenv"):
+            return importlib.reload(config)
+    finally:
+        for k in KEYS:
+            os.environ.pop(k, None)
+        os.environ.update({k: v for k, v in saved.items() if v is not None})
 
 
-def test_env_file_is_read(tmp_path):
-    f = tmp_path / ".env"
-    f.write_text('# comment\nDATABASE_URL="mysql://u:p@h/db"\nRECALL_MAX_DEPTH=7\n')
-    s = load_settings(env_file=f, environ={})
-    assert s.database_url == "mysql://u:p@h/db" and s.recall_max_depth == 7
+def teardown_module(module):
+    with patch("dotenv.load_dotenv"):
+        importlib.reload(config)
 
 
-def test_environment_overrides_env_file(tmp_path):
-    f = tmp_path / ".env"
-    f.write_text("TRACE_TIMEOUT_SECONDS=10\n")
-    s = load_settings(env_file=f, environ={"TRACE_TIMEOUT_SECONDS": "99"})
-    assert s.trace_timeout_seconds == 99
+def test_defaults_match_tdd_section_19():
+    c = reload_config({})
+    assert (c.DATABASE_URL, c.SERIAL_PREFIX_LENGTH, c.RECALL_MAX_DEPTH, c.TRACE_TIMEOUT_SECONDS) == \
+           ("postgresql://localhost/traceability", 4, 20, 300)
 
 
-@pytest.mark.parametrize("name,value", [("SERIAL_PREFIX_LENGTH", "abc"),
-                                        ("RECALL_MAX_DEPTH", "0"),
-                                        ("TRACE_TIMEOUT_SECONDS", "-5")])
-def test_invalid_values_rejected(tmp_path, name, value):
-    with pytest.raises(ConfigError):
-        load_settings(env_file=tmp_path / "x.env", environ={name: value})
+def test_environment_overrides_defaults_and_values_are_ints():
+    c = reload_config({"DATABASE_URL": "mysql://u:p@h/db", "SERIAL_PREFIX_LENGTH": "6",
+                       "RECALL_MAX_DEPTH": "7", "TRACE_TIMEOUT_SECONDS": "99"})
+    assert c.DATABASE_URL == "mysql://u:p@h/db"
+    assert (c.SERIAL_PREFIX_LENGTH, c.RECALL_MAX_DEPTH, c.TRACE_TIMEOUT_SECONDS) == (6, 7, 99)
+
+
+@pytest.mark.parametrize("name", ["SERIAL_PREFIX_LENGTH", "RECALL_MAX_DEPTH", "TRACE_TIMEOUT_SECONDS"])
+def test_non_numeric_value_fails_at_import(name):
+    with pytest.raises(ValueError):
+        reload_config({name: "abc"})

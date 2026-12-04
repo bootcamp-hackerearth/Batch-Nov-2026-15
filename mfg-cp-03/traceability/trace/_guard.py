@@ -11,8 +11,8 @@ from ..errors import TraceLimitError, TraceTimeoutError
 class Guard:
     def __init__(self, max_depth: Optional[int], timeout_seconds: Optional[float],
                  monotonic: Callable[[], float] = time.monotonic) -> None:
-        self.max_depth = config.settings.recall_max_depth if max_depth is None else max_depth
-        timeout = config.settings.trace_timeout_seconds if timeout_seconds is None else timeout_seconds
+        self.max_depth = config.RECALL_MAX_DEPTH if max_depth is None else max_depth
+        timeout = config.TRACE_TIMEOUT_SECONDS if timeout_seconds is None else timeout_seconds
         self._mono = monotonic
         self._deadline = monotonic() + timeout
         self._ticks = 0
