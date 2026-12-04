@@ -297,7 +297,7 @@ def main():
 
         elif choice == "0":
             heading("THANK YOU")
-            print("Manufacturing Traceability Demo Completed!")
+            print("Manufacturing Traceability Completed!")
             break
 
         else:
