@@ -1,103 +1,60 @@
-# Testing with pytest
+# Pytest Testing – Production Traceability & Lot Genealogy
 
-Ensure every function developed during Sprint 1 is covered by unit tests and passes successfully before External Review #1.
+## 1. Introduction
+Pytest is a Python testing framework used to verify that the project functions work correctly and produce the expected results.
 
----
+## 2. Installation
+```bash
+pip install pytest
+```
 
-## Why Testing?
-
-- Verify code correctness
-- Detect bugs early
-- Prevent regressions
-- Improve reliability and maintainability
-- Increase confidence during refactoring
-
----
-
-## pytest Fundamentals
-
-### Test File Naming
+## 3. Test File Structure
 ```text
-test_calculator.py
-test_bank_account.py
-test_inventory.py
+production_traceability/
+│
+├── models.py
+├── main.py
+└── tests/
+    └── test_project.py
 ```
 
-### Test Function Naming
-```python
-def test_deposit():
-    pass
+## 4. Testing Concepts Used
+
+- **Test Functions:** Created test functions with the `test_` prefix.
+- **Assertions:** Used `assert` statements to verify expected results.
+- **Fixtures:** Used `capsys` to capture and check printed output.
+- **Unit Testing:** Tested individual classes and functionality independently.
+- **Test Execution:** Executed test cases using pytest.
+
+![alt text](image.png)
+
+## 5. Test Cases Implemented
+
+| Module | Test Cases |
+|---|---|
+| Lot Management | Lot creation and display |
+| Production Management | Production order creation |
+| Serial Management | Serial creation and generation |
+| Shipment Management | Shipment creation |
+| Backward Trace | Lot and production order relationship |
+| Forward Trace | Identification of affected serials |
+| Hold / Release | Lot status changes |
+| Quantity Validation | Positive quantity verification |
+
+**Total: 11 test cases**
+
+## 6. Running Tests
+
+Run all project tests:
+
+```bash
+python -m pytest -v
 ```
 
-### Assertions
-```python
-assert add(2, 3) == 5
+Run a specific test file:
+
+```bash
+python -m pytest tests/test_project.py -v
 ```
 
----
-
-## Fixtures
-
-Fixtures provide reusable test setup.
-
-```python
-@pytest.fixture
-def account():
-    return BankAccount(1000)
-```
-
-### Benefits
-- Reusable test data
-- Cleaner tests
-- Reduced duplication
-
----
-
-## Parametrized Tests
-
-Run the same test with multiple inputs.
-
-```python
-@pytest.mark.parametrize(
-    "a,b,result",
-    [
-        (2,3,5),
-        (5,5,10),
-        (1,4,5)
-    ]
-)
-```
-
-### Benefits
-- Better coverage
-- Less repetitive code
-- Easier maintenance
-
----
-
-## Testing Exceptions
-
-Verify expected errors using:
-
-```python
-with pytest.raises(SomeError):
-    function()
-```
-
-### Examples
-- Invalid amount
-- Negative quantity
-- Invalid lot operation
-- Business rule violations
-
----
-
-## Good Test Practices
-
-- One responsibility per test
-- Use meaningful test names
-- Test valid and invalid cases
-- Test edge cases
-- Keep tests independent
-
----
+Pytest was used to perform basic unit testing of the Production Traceability & Lot Genealogy project. The tests validate object creation, serial generation, shipment records, traceability relationships, lot status and quantity values.
