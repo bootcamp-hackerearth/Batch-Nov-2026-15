@@ -1,14 +1,14 @@
-
+import uuid
 from decimal import Decimal
 
-from sqlalchemy import Integer, String, Numeric, ForeignKey
+from sqlalchemy import Integer, Numeric, ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.types import Uuid
 
 from database import Base
 
 
 class ShipmentLine(Base):
-
     __tablename__ = "shipment_line"
 
     ship_id: Mapped[int] = mapped_column(
@@ -22,7 +22,8 @@ class ShipmentLine(Base):
         nullable=True
     )
 
-    lot_id: Mapped[int | None] = mapped_column(
+    lot_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid,
         ForeignKey("lot.lot_id"),
         primary_key=True,
         nullable=True

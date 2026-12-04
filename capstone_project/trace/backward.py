@@ -1,63 +1,84 @@
-
 from collections import deque
 
 
-def backward_trace(start_node_type, start_node_id, genealogy_links):
+def backward_trace(
+    start_node_type,
+    start_node_id,
+    genealogy_links,
+    serials=None
+):
     """
-    Trace backward from a serial number or lot ID.
+    Trace backward from a serial number or finished lot.
 
-    Args:
-        start_node_type: "serial" or "lot"
-        start_node_id: Starting serial number or lot ID
-        genealogy_links: Collection of GenealogyLink records
-
-    Returns:
-        Dictionary containing visited lot IDs and production order IDs.
+    Returns all component lot IDs and production order IDs,
+    recursively tracing back to raw materials.
     """
 
     if start_node_type not in ("serial", "lot"):
         raise ValueError("start_node_type must be 'serial' or 'lot'")
 
+    serials = serials or []
+
     queue = deque([(start_node_type, start_node_id)])
-    visited = set()
 
     visited_lots = set()
-    visited_production_orders = set()
+    visited_orders = set()
+    visited_nodes = set()
 
     while queue:
         node_type, node_id = queue.popleft()
 
-        if (node_type, node_id) in visited:
+        if (node_type, node_id) in visited_nodes:
             continue
 
-        visited.add((node_type, node_id))
+        visited_nodes.add((node_type, node_id))
 
-        if node_type == "lot":
+        production_order_ids = set()
+
+        if node_type == "serial":
+            # Find the production order that created this serial.
+            for serial in serials:
+                if serial.serial_no == node_id:
+                    if serial.po_id is not None:
+                        production_order_ids.add(serial.po_id)
+
+            # Also support serials recorded directly in genealogy.
+            for link in genealogy_links:
+                if link.serial_no == node_id and link.po_id is not None:
+                    production_order_ids.add(link.po_id)
+
+        elif node_type == "lot":
             visited_lots.add(node_id)
 
-        for link in genealogy_links:
+            # Find the production order that produced this lot.
+            for link in genealogy_links:
+                if (
+                    link.child_lot_id == node_id
+                    and link.po_id is not None
+                ):
+                    production_order_ids.add(link.po_id)
 
-            # Find genealogy links where the current node is the child
-            if node_type == "serial":
-                is_child = link.serial_no == node_id
-            else:
-                is_child = link.child_lot_id == node_id
+                # Support direct parent-child genealogy links.
+                if link.child_lot_id == node_id:
+                    if link.parent_lot_id is not None:
+                        queue.append(("lot", link.parent_lot_id))
 
-            if not is_child:
+        # For each production order, find its consumed component lots.
+        for po_id in production_order_ids:
+            if po_id in visited_orders:
                 continue
 
-            # Record the production order
-            if link.po_id is not None:
-                visited_production_orders.add(link.po_id)
+            visited_orders.add(po_id)
 
-            # Add the parent lot to the queue
-            if link.parent_lot_id is not None:
-                parent_node = ("lot", link.parent_lot_id)
+            for link in genealogy_links:
+                if link.po_id != po_id:
+                    continue
 
-                if parent_node not in visited:
-                    queue.append(parent_node)
+                if link.link_type == "consume":
+                    if link.parent_lot_id is not None:
+                        queue.append(("lot", link.parent_lot_id))
 
     return {
         "lot_ids": visited_lots,
-        "production_order_ids": visited_production_orders
+        "production_order_ids": visited_orders
     }

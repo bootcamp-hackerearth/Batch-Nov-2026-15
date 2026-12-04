@@ -17,16 +17,8 @@ def consume_lot(
     lot_id,
     qty_used
 ):
-    """
-    Record material consumption against a production order.
+    """Record material consumption against a production order."""
 
-    Returns the created genealogy link.
-
-    The caller is responsible for committing or rolling
-    back the transaction.
-    """
-
-    # Validate quantity
     try:
         qty_used = Decimal(str(qty_used))
     except (InvalidOperation, TypeError, ValueError):
@@ -35,17 +27,14 @@ def consume_lot(
     if not qty_used.is_finite() or qty_used <= 0:
         raise ValueError("Consumption quantity must be positive")
 
-    # Validate operation sequence
     if not isinstance(operation_seq, int) or operation_seq <= 0:
         raise ValueError("Invalid operation sequence")
 
-    # Check production order
     order = session.get(ProductionOrder, production_order)
 
     if order is None:
         raise LookupError("Production order not found")
 
-    # Lock lot row to prevent concurrent over-consumption
     lot = session.execute(
         select(Lot)
         .where(Lot.lot_id == lot_id)
@@ -55,15 +44,12 @@ def consume_lot(
     if lot is None:
         raise LookupError("Lot not found")
 
-    # Reject lots on hold
     if lot.status == "hold":
         raise PermissionError("Cannot consume a lot on hold")
 
-    # Only available or released lots can be consumed
     if lot.status not in ("available", "released"):
         raise ValueError("Lot is not available for consumption")
 
-    # Check available quantity
     available_qty = Decimal(str(lot.quantity))
 
     if qty_used > available_qty:
@@ -71,17 +57,14 @@ def consume_lot(
             "Consumption quantity exceeds available quantity"
         )
 
-    # Deduct consumed quantity
     remaining_qty = available_qty - qty_used
     lot.quantity = remaining_qty
 
-    # Update lot status when fully consumed
     if remaining_qty == Decimal("0"):
         lot.status = "consumed"
 
     consumed_at = datetime.now(timezone.utc)
 
-    # Create genealogy record
     consumption_link = GenealogyLink(
         link_type="consume",
         parent_lot_id=lot.lot_id,

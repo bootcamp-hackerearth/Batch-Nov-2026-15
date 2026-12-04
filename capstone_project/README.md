@@ -1,33 +1,103 @@
+
 # Production Traceability and Lot Genealogy
 
-## Project Overview
+## 1. Project Overview
 
-Production Traceability and Lot Genealogy is a project focused on tracking manufacturing lots and maintaining their relationships throughout the production process.
+Production Traceability and Lot Genealogy is a Python-based manufacturing traceability system. It tracks raw material lots, production orders, material consumption, finished goods, serial numbers, and shipments.
 
-## Problem Statement
+The system maintains genealogy relationships between materials and finished products, allowing users to trace products forward and backward through the manufacturing process.
 
-The objective is to develop a system that maintains production lot information and enables forward and backward traceability of lots.
+## 2. Project Objectives
 
-The system aims to organize lot details, production records, serial numbers, shipments, and genealogy relationships.
+- Maintain manufacturing lot information.
+- Support lot splitting and merging.
+- Track material consumption during production.
+- Manage production orders and completion.
+- Generate and manage serial numbers.
+- Maintain lot genealogy relationships.
+- Perform forward and backward traceability.
+- Identify affected products and shipments during a recall.
 
-## Project Structure
+## 3. Project Structure
 
-- **lots/** – Lot creation, splitting, and merging.
-- **production/** – Production orders and material consumption.
-- **serials/** – Serial number management.
-- **shipments/** – Shipment management.
-- **trace/** – Forward and backward traceability and recall.
-- **holds/** – Hold management.
-- **api/** – API-related components.
-- **tests/** – Project test cases.
-- **data/synthetic/** – Synthetic project data.
+```text
+capstone_project/
+│
+├── configuration/       # Application configuration
+├── holds/               # Hold management
+├── lots/                # Lot creation, splitting, and merging
+├── production/          # Production orders and consumption
+├── serials/             # Serial number management
+├── shipments/           # Shipment management
+├── trace/               # Forward, backward, and recall tracing
+├── tests/               # Automated test cases
+│
+├── database.py          # Database setup
+├── README.md            # Project documentation
+└── .gitignore           # Git ignored files
+```
 
-## Technology
+## 4. Technologies Used
 
 - Python
+- SQLAlchemy
+- Pytest
 - Git
 - GitHub
 
-## Current Status
+## 5. Implemented Features
 
-Initial project folder structure and documentation setup.
+### Lot Management
+- Lot management
+- Lot splitting
+- Lot merging
+
+### Production Management
+- Production order management
+- Material consumption tracking
+- Production completion
+- Finished lot creation
+
+### Serial Number Management
+- Serial number management
+- Check digit validation
+
+### Traceability
+- Forward traceability
+- Backward traceability
+- Recursive lot genealogy traversal
+- Recall scope identification
+- Affected serial and shipment identification
+- In-stock quantity calculation
+
+## 6. Testing
+
+The project uses Pytest for automated testing.
+
+Run all tests using:
+
+```bash
+py -m pytest -v
+```
+
+Run a specific test file using:
+
+```bash
+py -m pytest tests/test_forward_trace.py -v
+```
+
+## 7. Current Status
+
+Core lot management, production operations, serial number validation, and traceability modules have been implemented.
+
+Automated tests have been executed successfully, including recursive forward and backward trace tests.
+
+Further integration testing and final validation can be performed before deployment.
+
+## 8. Future Improvements
+
+- Develop REST API endpoints.
+- Add synthetic manufacturing datasets.
+- Improve hold management.
+- Add more integration and edge-case tests.
+- Improve reporting and recall documentation.
