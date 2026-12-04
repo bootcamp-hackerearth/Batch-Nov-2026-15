@@ -1,18 +1,30 @@
-import os  # built-in module to read environment variables
+import os
 
-# Project identity
-PROJECT_NAME = "MFG-CP-03 Production Traceability"
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass
 
-# Settings loaded from environment with safe default fallbacks
-APP_ENV = os.getenv("APP_ENV", "development")             # str: current mode
-DB_PATH = os.getenv("DB_PATH", "traceability.db")         # str: local database file
-MAX_TRACE_DEPTH = int(os.getenv("MAX_TRACE_DEPTH", "20")) # int: trace loop limit
-SYNTHETIC_SEED = int(os.getenv("SYNTHETIC_SEED", "42"))   # int: seed for test data
+PROJECT_NAME: str = "MFG-CP-03 Production Traceability"
 
-# Allowed lot states in the factory (tuple cannot be modified accidentally)
-ALLOWED_LOT_STATUSES = ("available", "hold", "released", "consumed")
+# Required Sprint 1 rubric keys with safe type conversions and defaults
+DATABASE_URL: str = os.getenv("DATABASE_URL", "sqlite:///traceability.db")
+SERIAL_PREFIX_LENGTH: int = int(os.getenv("SERIAL_PREFIX_LENGTH", "4"))
+RECALL_MAX_DEPTH: int = int(os.getenv("RECALL_MAX_DEPTH", "20"))
+TRACE_TIMEOUT_SECONDS: int = int(os.getenv("TRACE_TIMEOUT_SECONDS", "300"))
 
-# Quick check when running this file directly
+# Runtime flags and backward-compatible aliases
+APP_ENV: str = os.getenv("APP_ENV", "development")
+SYNTHETIC_SEED: int = int(os.getenv("SYNTHETIC_SEED", "42"))
+DB_PATH: str = os.getenv("DB_PATH", "traceability.db")
+MAX_TRACE_DEPTH: int = RECALL_MAX_DEPTH
+
+ALLOWED_LOT_STATUSES: tuple[str, ...] = ("available", "hold", "released", "consumed")
+
 if __name__ == "__main__":
     print(f"Loaded {PROJECT_NAME} ({APP_ENV})")
-    print(f"DB: {DB_PATH} | Max Depth: {MAX_TRACE_DEPTH} | Seed: {SYNTHETIC_SEED}")
+    print(
+        f"DB: {DATABASE_URL} | Prefix Len: {SERIAL_PREFIX_LENGTH} | "
+        f"Max Depth: {RECALL_MAX_DEPTH} | Timeout: {TRACE_TIMEOUT_SECONDS}s"
+    )
