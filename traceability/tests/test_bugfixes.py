@@ -7,7 +7,11 @@ from traceability.production.orders import (
     create_production_order,
     start_production_order,
 )
-from traceability.serials.serial import calculate_check_digit, is_valid_serial
+from traceability.serials.serial import (
+    calculate_check_digit,
+    create_serial_record,
+    is_valid_serial,
+)
 from traceability.shipments.ship import create_shipment
 from traceability.trace.backward import trace_backward
 from traceability.trace.forward import trace_forward
@@ -128,3 +132,29 @@ def test_trace_enforces_depth_and_timeout_limits():
 
     with pytest.raises(TimeoutError, match="Timeout"):
         list(trace_forward("LOT-1", links, timeout_seconds=-1.0))
+
+
+# BUG-008: Serial creation must reject unknown finished lots, held lots, and duplicates
+def test_serial_creation_rejects_unknown_lot_and_duplicates():
+    lots_by_id = {
+        "FIN-501": {"lot_id": "FIN-501", "item_id": "GEAR-X", "qty": 40.0, "status": "available"},
+        "FIN-HOLD": {"lot_id": "FIN-HOLD", "item_id": "GEAR-X", "qty": 20.0, "status": "hold"},
+    }
+    serials_by_id = {}
+
+    with pytest.raises(ValueError, match="Not Found"):
+        create_serial_record(serials_by_id, lots_by_id, "ABC123", "TEST-20261204-000001")
+    assert serials_by_id == {}
+
+    with pytest.raises(ValueError, match="Hold Conflict"):
+        create_serial_record(serials_by_id, lots_by_id, "FIN-HOLD", "GEARX-20261204-000001")
+    assert serials_by_id == {}
+
+    created = create_serial_record(serials_by_id, lots_by_id, "FIN-501", "GEARX-20261204-000001")
+    assert created["serial_no"] == "GEARX-20261204-000001-8"
+
+    with pytest.raises(ValueError, match="Duplicate Serial"):
+        create_serial_record(serials_by_id, lots_by_id, "fin-501", "gearx-20261204-000001")
+
+    assert len(serials_by_id) == 1
+    assert lots_by_id["FIN-501"]["serial_numbers"] == ["GEARX-20261204-000001-8"]

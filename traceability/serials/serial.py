@@ -45,6 +45,37 @@ def is_valid_serial(serial_no):
     return int(check_char) == expected_digit
 
 
+def create_serial_record(serials_by_id, lots_by_id, fin_id, prefix):
+    clean_fin_id = fin_id.strip().upper()
+    clean_prefix = prefix.strip().upper()
+
+    # Reject serial generation for non-existent lots
+    lot = lots_by_id.get(clean_fin_id)
+    if lot is None:
+        raise ValueError(f"Rejected (404 [Not Found]): Finished lot {clean_fin_id} does not exist")
+
+    # Block serialization if lot is on hold (R-02 [Rule 02: Hold Block])
+    if lot.get("status") == "hold":
+        raise ValueError("Blocked (409 [Hold Conflict]): Cannot generate serials for a lot on hold")
+
+    check = calculate_check_digit(clean_prefix)
+    serial_no = f"{clean_prefix}-{check}"
+
+    if not is_valid_serial(serial_no):
+        raise ValueError(
+            "Rejected (422 [Invalid Serial]): Use PRODUCT-YYYYMMDD-NNNNNN with a valid calendar date"
+        )
+
+    # Enforce unique serial numbers (R-08 [Rule 08: Serial Uniqueness])
+    if serial_no in serials_by_id:
+        raise ValueError(f"Rejected (409 [Duplicate Serial]): Serial {serial_no} already exists")
+
+    record = {"serial_no": serial_no, "lot_id": clean_fin_id}
+    serials_by_id[serial_no] = record
+    lot.setdefault("serial_numbers", []).append(serial_no)
+    return record
+
+
 # Quick test run when executing this file directly
 if __name__ == "__main__":
     valid_tag = "PROD-20261202-000001-6"    # digit sum = 16 -> 16 % 10 = 6 (valid)

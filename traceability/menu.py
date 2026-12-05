@@ -15,7 +15,7 @@ try:
         create_production_order,
         start_production_order,
     )
-    from traceability.serials.serial import calculate_check_digit, is_valid_serial
+    from traceability.serials.serial import create_serial_record, is_valid_serial
     from traceability.shipments.ship import create_shipment
     from traceability.storage.json_store import empty_state, load_state, save_state
     from traceability.trace.backward import resolve_lot_id_from_target, trace_backward
@@ -34,7 +34,7 @@ except ImportError:
         create_production_order,
         start_production_order,
     )
-    from traceability.serials.serial import calculate_check_digit, is_valid_serial  # type: ignore[no-redef]
+    from traceability.serials.serial import create_serial_record, is_valid_serial  # type: ignore[no-redef]
     from traceability.shipments.ship import create_shipment  # type: ignore[no-redef]
     from traceability.storage.json_store import empty_state, load_state, save_state  # type: ignore[no-redef]
     from traceability.trace.backward import resolve_lot_id_from_target, trace_backward  # type: ignore[no-redef]
@@ -224,19 +224,14 @@ def run_menu() -> None:
                     if mode == "create":
                         fin_id = read_id("Finished Lot ID (e.g., FIN-501): ")
                         prefix = read_id("Prefix (PRODUCT-YYYYMMDD-NNNNNN, e.g., GEARX-20261204-000001): ")
-                        check = calculate_check_digit(prefix)
-                        serial_no = f"{prefix}-{check}"
-                        if not is_valid_serial(serial_no):
-                            raise ValueError(
-                                "Rejected (422 [Invalid Serial]): Use PRODUCT-YYYYMMDD-NNNNNN with a valid calendar date"
-                            )
-                        state["serials"][serial_no] = {"serial_no": serial_no, "lot_id": fin_id}
-                        if fin_id in state["lots"]:
-                            state["lots"][fin_id].setdefault("serial_numbers", []).append(serial_no)
-                        print(f"Generated Valid Serial: {serial_no} (check digit={check})")
-                    else:
+                        record = create_serial_record(state["serials"], state["lots"], fin_id, prefix)
+                        check = record["serial_no"].split("-")[-1]
+                        print(f"Generated Valid Serial: {record['serial_no']} (check digit={check})")
+                    elif mode == "check":
                         serial_no = read_id("Enter full serial to verify: ")
                         print(f"Valid serial? {is_valid_serial(serial_no)}")
+                    else:
+                        print("Invalid option. Enter 'create' or 'check'.")
 
                 case "8":
                     ship_id = read_id("Shipment ID (e.g., SHIP-01): ", default="SHIP-01")
