@@ -5,6 +5,10 @@ from lots.lot_management import split_lot, add_lot, record_genealogy
 from production.production_management import create_order
 from shipments.shipment_management import create_shipment
 from serials.serial_management import validate_serial, register_serial
+from shipments.shipment_management import (
+    create_shipment,
+    create_bulk_lot_shipment
+)
 from trace.traceability import (
     forward_trace,
     recall_scope,
@@ -384,6 +388,109 @@ def test_brd_07_trace_one_million_genealogy_links():
     print("BRD-07: PASSED")
 
 
+def test_manual_registration_rejects_invalid_check_digit(
+    monkeypatch, capsys
+):
+    data = {
+        "serials": [],
+        "orders": [
+            {"order_id": "ORD-001", "lot_id": "LOT-001"}
+        ]
+    }
+
+    monkeypatch.setattr(
+        "builtins.input",
+        lambda _: "STEEL-20261205-000001-0"
+    )
+
+    register_serial(data)
+
+    output = capsys.readouterr().out
+
+    assert "rejected" in output.lower()
+    assert len(data["serials"]) == 0
+
+
+def test_manual_registration_accepts_valid_serial(
+    monkeypatch, capsys
+):
+    data = {
+        "serials": [],
+        "orders": [
+            {"order_id": "ORD-001", "lot_id": "LOT-001"}
+        ]
+    }
+
+    inputs = iter([
+        "STEEL-20261205-000001-9",
+        "ORD-001"
+    ])
+
+    monkeypatch.setattr(
+        "builtins.input",
+        lambda _: next(inputs)
+    )
+
+    register_serial(data)
+
+    output = capsys.readouterr().out
+
+    assert "registered successfully" in output.lower()
+    assert len(data["serials"]) == 1
+    assert data["serials"][0]["serial_no"] == (
+        "STEEL-20261205-000001-9"
+    )
+    assert data["serials"][0]["order_id"] == "ORD-001"
+    assert data["serials"][0]["lot_id"] == "LOT-001"
+
+
+def test_manual_registration_rejects_duplicate(
+    monkeypatch, capsys
+):
+    serial_no = "STEEL-20261205-000001-9"
+
+    data = {
+        "serials": [{"serial_no": serial_no}],
+        "orders": []
+    }
+
+    monkeypatch.setattr(
+        "builtins.input",
+        lambda _: serial_no
+    )
+
+    register_serial(data)
+
+    output = capsys.readouterr().out
+
+    assert "already exists" in output.lower()
+    assert len(data["serials"]) == 1
+
+
+def test_manual_registration_rejects_unknown_order(
+    monkeypatch, capsys
+):
+    data = {
+        "serials": [],
+        "orders": []
+    }
+
+    inputs = iter([
+        "STEEL-20261205-000001-9",
+        "ORD-999"
+    ])
+
+    monkeypatch.setattr(
+        "builtins.input",
+        lambda _: next(inputs)
+    )
+
+    register_serial(data)
+
+    output = capsys.readouterr().out
+
+    assert "production order not found" in output.lower()
+    assert len(data["serials"]) == 0
 
 # ------------------------------------------------
 # BRD-08: Invalid check digit rejected at registration
@@ -443,3 +550,171 @@ def test_brd_08_valid_manual_serial_registration(monkeypatch, capsys):
     assert len(data["serials"]) == 1
     assert data["serials"][0]["serial_no"] == "STEEL-20261205-000001-9"
     assert data["serials"][0]["order_id"] == "ORD-001"
+    
+
+# ------------------------------------------------
+# BRD-09: Bulk Lot Shipping (F-05, R-02)
+# ------------------------------------------------
+
+def test_brd_09_successful_bulk_lot_shipment(monkeypatch):
+    data = {
+        "lots": [
+            {"lot_id": "LOT-01", "status": "Available"}
+        ],
+        "serials": [
+            {"serial_no": "SERIAL-01", "lot_id": "LOT-01", "shipped": False},
+            {"serial_no": "SERIAL-02", "lot_id": "LOT-01", "shipped": False},
+            {"serial_no": "SERIAL-03", "lot_id": "LOT-01", "shipped": False}
+        ],
+        "shipments": []
+    }
+
+    inputs = iter([
+        "SHIP-BULK-01",
+        "LOT-01",
+        "2",
+        "CUSTOMER-01"
+    ])
+
+    monkeypatch.setattr("builtins.input", lambda _: next(inputs))
+
+    create_bulk_lot_shipment(data)
+
+    assert len(data["shipments"]) == 2
+    assert all(
+        item["shipment_id"] == "SHIP-BULK-01"
+        for item in data["shipments"]
+    )
+    assert all(
+        item["customer_id"] == "CUSTOMER-01"
+        for item in data["shipments"]
+    )
+
+    assert data["serials"][0]["shipped"] is True
+    assert data["serials"][1]["shipped"] is True
+    assert data["serials"][2]["shipped"] is False
+
+
+def test_brd_09_bulk_shipment_rejects_held_lot(
+    monkeypatch, capsys
+):
+    data = {
+        "lots": [
+            {"lot_id": "LOT-HOLD", "status": "Hold"}
+        ],
+        "serials": [
+            {"serial_no": "SERIAL-01", "lot_id": "LOT-HOLD", "shipped": False}
+        ],
+        "shipments": []
+    }
+
+    inputs = iter(["SHIP-02", "LOT-HOLD"])
+
+    monkeypatch.setattr("builtins.input", lambda _: next(inputs))
+
+    create_bulk_lot_shipment(data)
+
+    output = capsys.readouterr().out
+
+    assert "hold" in output.lower()
+    assert data["shipments"] == []
+    assert data["serials"][0]["shipped"] is False
+
+
+def test_brd_09_bulk_shipment_rejects_insufficient_quantity(
+    monkeypatch, capsys
+):
+    data = {
+        "lots": [
+            {"lot_id": "LOT-01", "status": "Available"}
+        ],
+        "serials": [
+            {"serial_no": "SERIAL-01", "lot_id": "LOT-01", "shipped": False}
+        ],
+        "shipments": []
+    }
+
+    inputs = iter([
+        "SHIP-03",
+        "LOT-01",
+        "2"
+    ])
+
+    monkeypatch.setattr("builtins.input", lambda _: next(inputs))
+
+    create_bulk_lot_shipment(data)
+
+    output = capsys.readouterr().out
+
+    assert "insufficient" in output.lower()
+    assert data["shipments"] == []
+    assert data["serials"][0]["shipped"] is False
+
+
+def test_brd_09_bulk_shipment_excludes_already_shipped_serials(
+    monkeypatch
+):
+    data = {
+        "lots": [
+            {"lot_id": "LOT-01", "status": "Available"}
+        ],
+        "serials": [
+            {"serial_no": "SERIAL-01", "lot_id": "LOT-01", "shipped": True},
+            {"serial_no": "SERIAL-02", "lot_id": "LOT-01", "shipped": False},
+            {"serial_no": "SERIAL-03", "lot_id": "LOT-01", "shipped": False}
+        ],
+        "shipments": []
+    }
+
+    inputs = iter([
+        "SHIP-04",
+        "LOT-01",
+        "2",
+        "CUSTOMER-01"
+    ])
+
+    monkeypatch.setattr("builtins.input", lambda _: next(inputs))
+
+    create_bulk_lot_shipment(data)
+
+    assert len(data["shipments"]) == 2
+
+    shipped_numbers = {
+        item["serial_no"] for item in data["shipments"]
+    }
+
+    assert "SERIAL-01" not in shipped_numbers
+    assert "SERIAL-02" in shipped_numbers
+    assert "SERIAL-03" in shipped_numbers
+
+
+def test_brd_09_bulk_shipment_rejects_duplicate_shipment_id(
+    monkeypatch, capsys
+):
+    data = {
+        "lots": [
+            {"lot_id": "LOT-01", "status": "Available"}
+        ],
+        "serials": [
+            {"serial_no": "SERIAL-01", "lot_id": "LOT-01", "shipped": False}
+        ],
+        "shipments": [
+            {
+                "shipment_id": "SHIP-05",
+                "serial_no": "OLD-SERIAL"
+            }
+        ]
+    }
+
+    monkeypatch.setattr(
+        "builtins.input",
+        lambda _: "SHIP-05"
+    )
+
+    create_bulk_lot_shipment(data)
+
+    output = capsys.readouterr().out
+
+    assert "already exists" in output.lower()
+    assert len(data["shipments"]) == 1
+    assert data["serials"][0]["shipped"] is False
