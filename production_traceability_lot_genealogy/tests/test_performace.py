@@ -117,7 +117,7 @@ def test_t08_performance():
     # Backward trace
     backward_result = get_ancestor_lots(
         data,
-        "LOT-1000000",
+        ["LOT-1000000"],
         indexes
     )
 

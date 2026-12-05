@@ -118,6 +118,7 @@ def create_serials(data):
         print("Invalid input:", error)
 
 
+
 def register_serial(data):
     serial_no = input("Enter Serial Number to Register: ").strip().upper()
 
@@ -133,8 +134,29 @@ def register_serial(data):
         print("Registration rejected: Serial number already exists!")
         return
 
-    print("Serial format and check digit are valid.")
-    print("To register this serial, link it to a production order using the serial generation workflow.")
+    order_id = input("Enter Production Order ID: ").strip()
+
+    order = next(
+        (item for item in data["orders"]
+         if item["order_id"] == order_id),
+        None
+    )
+
+    if order is None:
+        print("Registration rejected: Production order not found!")
+        return
+
+    serial = Serial(serial_no, order_id)
+
+    data["serials"].append({
+        "serial_no": serial.serial_no,
+        "order_id": serial.order_id,
+        "lot_id": order["lot_id"],
+        "shipped": False
+    })
+
+    print("Serial registered successfully!")
+
 
 
 def view_serials(data):
@@ -167,23 +189,28 @@ def search_serial(data):
     print("Serial not found")
 
 
+
 def serial_menu(data):
     while True:
         print("\n--- SERIAL MANAGEMENT ---")
         print("1. Generate Serials")
-        print("2. View Serials")
-        print("3. Search Serial")
-        print("4. Back")
+        print("2. Manual Serial Registration")
+        print("3. View Serials")
+        print("4. Search Serial")
+        print("5. Back")
 
         choice = input("Enter choice: ").strip()
 
         if choice == "1":
             create_serials(data)
         elif choice == "2":
-            view_serials(data)
+            register_serial(data)
         elif choice == "3":
-            search_serial(data)
+            view_serials(data)
         elif choice == "4":
+            search_serial(data)
+        elif choice == "5":
             break
         else:
             print("Invalid choice")
+

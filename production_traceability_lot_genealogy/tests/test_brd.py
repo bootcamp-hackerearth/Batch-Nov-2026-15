@@ -413,3 +413,33 @@ def test_brd_08_invalid_check_digit_rejected(
 
 def test_brd_08_valid_check_digit_accepted_by_validator():
     assert validate_serial("STEEL-20261205-000001-9") is True
+
+
+def test_brd_08_valid_manual_serial_registration(monkeypatch, capsys):
+    from serials.serial_management import register_serial
+
+    data = {
+        "serials": [],
+        "orders": [
+            {
+                "order_id": "ORD-001",
+                "lot_id": "LOT-001"
+            }
+        ]
+    }
+
+    inputs = iter([
+        "STEEL-20261205-000001-9",
+        "ORD-001"
+    ])
+
+    monkeypatch.setattr("builtins.input", lambda _: next(inputs))
+
+    register_serial(data)
+
+    output = capsys.readouterr().out
+
+    assert "registered successfully" in output.lower()
+    assert len(data["serials"]) == 1
+    assert data["serials"][0]["serial_no"] == "STEEL-20261205-000001-9"
+    assert data["serials"][0]["order_id"] == "ORD-001"
