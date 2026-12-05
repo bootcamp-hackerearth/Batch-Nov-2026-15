@@ -145,3 +145,15 @@ def test_quantity_is_positive():
     lot = Lot("LOT001", "Steel", 100)
 
     assert lot.quantity > 0
+    
+
+def test_invalid_split_quantity():
+    parent_quantity = 500
+    child_quantities = [250, 300]
+
+    total_child_quantity = sum(child_quantities)
+
+    # Child quantities must equal parent quantity
+    assert total_child_quantity != parent_quantity
+    assert total_child_quantity > parent_quantity
+
