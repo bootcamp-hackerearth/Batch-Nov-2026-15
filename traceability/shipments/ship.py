@@ -2,6 +2,10 @@
 # R-02 [Rule 02: Hold Block] & R-06 [Rule 06: Ship Only Available Stock]
 
 def create_shipment(shipments_by_id, lots_by_id, ship_id, customer_id, lot_id, ship_qty):
+    # Reject duplicate shipment IDs before touching inventory
+    if ship_id in shipments_by_id:
+        raise ValueError(f"Rejected (409 [Duplicate Shipment]): Shipment {ship_id} already exists")
+
     # Look up finished lot in dictionary
     lot = lots_by_id.get(lot_id)
     if lot is None:

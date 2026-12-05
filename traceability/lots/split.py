@@ -1,4 +1,6 @@
 # F-04 [Feature 04: Lot Split] & R-01 [Rule 01: Child Quantities Must Equal Parent Quantity]
+from decimal import Decimal
+
 
 def split_lot(parent_lot, child_quantities):
     # Block held lots from splitting (R-02 [Rule 02: Hold Block])
@@ -6,13 +8,15 @@ def split_lot(parent_lot, child_quantities):
         raise ValueError("Blocked (409 [Hold Conflict]): Cannot split a lot on hold")
 
     # Need at least 2 positive child quantities (T-02 [Test Case 02: Reject Bad Split])
-    if len(child_quantities) < 2 or any(q <= 0 for q in child_quantities):
+    if len(child_quantities) < 2 or any(Decimal(str(q)) <= 0 for q in child_quantities):
         raise ValueError("Rejected (422 [Invalid Input]): Split parts must be positive")
 
-    # Sum of child list must equal parent quantity (R-01 [Rule 01: Split Conservation])
-    if sum(child_quantities) != parent_lot["qty"]:
+    # Sum of child list must equal parent quantity using exact Decimal math (R-01 [Rule 01: Split Conservation])
+    total_children = sum(Decimal(str(q)) for q in child_quantities)
+    parent_qty = Decimal(str(parent_lot["qty"]))
+    if total_children != parent_qty:
         raise ValueError(
-            f"Rejected (422 [Invalid Input]): {sum(child_quantities)} != {parent_lot['qty']}"
+            f"Rejected (422 [Invalid Input]): {total_children} != {parent_qty}"
         )
 
     child_lots = []

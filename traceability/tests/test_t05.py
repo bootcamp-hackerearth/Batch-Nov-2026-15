@@ -1,7 +1,11 @@
 import pytest
 
 from traceability.production.consume import consume_lot
-from traceability.production.orders import complete_production_order, create_production_order
+from traceability.production.orders import (
+    complete_production_order,
+    create_production_order,
+    start_production_order,
+)
 from traceability.trace.backward import trace_backward
 
 
@@ -9,6 +13,9 @@ def test_t05_production_order_consume_and_backward_trace(factory_genealogy_state
     orders = {}
     created = create_production_order(orders, "PO-2026-01", "GEAR-X", 50.0)
     assert created["status"] == "planned"
+
+    started = start_production_order(orders, "PO-2026-01")
+    assert started["status"] == "in_progress"
 
     completed = complete_production_order(orders, "PO-2026-01", 48.0)
     assert completed["status"] == "completed"

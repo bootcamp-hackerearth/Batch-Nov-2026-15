@@ -11,7 +11,11 @@ try:
     from traceability.lots.split import split_lot
     from traceability.models.lot_models import FinishedSerialLot
     from traceability.production.consume import consume_lot
-    from traceability.production.orders import complete_production_order, create_production_order
+    from traceability.production.orders import (
+        complete_production_order,
+        create_production_order,
+        start_production_order,
+    )
     from traceability.serials.serial import calculate_check_digit, is_valid_serial
     from traceability.shipments.ship import create_shipment
     from traceability.storage.json_store import empty_state, load_state, save_state
@@ -28,7 +32,11 @@ except ImportError:
     from traceability.lots.split import split_lot  # type: ignore[no-redef]
     from traceability.models.lot_models import FinishedSerialLot  # type: ignore[no-redef]
     from traceability.production.consume import consume_lot  # type: ignore[no-redef]
-    from traceability.production.orders import complete_production_order, create_production_order  # type: ignore[no-redef]
+    from traceability.production.orders import (  # type: ignore[no-redef]
+        complete_production_order,
+        create_production_order,
+        start_production_order,
+    )
     from traceability.serials.serial import calculate_check_digit, is_valid_serial  # type: ignore[no-redef]
     from traceability.shipments.ship import create_shipment  # type: ignore[no-redef]
     from traceability.storage.json_store import empty_state, load_state, save_state  # type: ignore[no-redef]
@@ -88,7 +96,7 @@ def run_end_to_end_demo(output_path: Path = STATE_OUTPUT_PATH) -> dict[str, Any]
     genealogy_links.extend(split_links)
     print(f"  Split {lot_1['lot_id']} -> {[c['lot_id'] + ':' + str(c['qty']) for c in split_children]}")
 
-    merged_lot, merge_links = merge_lots([lots_by_id["LOT-001-S2"], lot_2], "LOT-003")
+    merged_lot, merge_links = merge_lots([lots_by_id["LOT-001-S2"], lot_2], "LOT-003", lots_by_id=lots_by_id)
     lots_by_id[merged_lot["lot_id"]] = merged_lot
     genealogy_links.extend(merge_links)
     print(f"  Merged LOT-001-S2 + LOT-002 -> {merged_lot['lot_id']} ({merged_lot['qty']} kg)")
@@ -96,6 +104,7 @@ def run_end_to_end_demo(output_path: Path = STATE_OUTPUT_PATH) -> dict[str, Any]
     # 4. F-03: Production Order & Component Consumption
     print("\n[4/8] F-03: Production Order & Component Consumption")
     create_production_order(orders_by_id, "PO-2026-01", "GEAR-X", 50.0)
+    start_production_order(orders_by_id, "PO-2026-01")
     consume_edge = consume_lot(lots_by_id, "LOT-001-S1", "FIN-501", 40.0, "PO-2026-01")
     genealogy_links.append(consume_edge)
     completed_po = complete_production_order(orders_by_id, "PO-2026-01", 48.0)

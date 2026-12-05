@@ -10,6 +10,8 @@ except ImportError:
     sys.path.append(str(Path(__file__).resolve().parents[1]))
     from errors import NotFoundError, ValidationError
 
+VALID_ORDER_STATUSES = {"planned", "in_progress", "completed"}
+
 
 def _utc_now_iso() -> str:
     """Return current UTC timestamp in ISO-8601 format."""
@@ -37,6 +39,8 @@ class ProductionOrder:
             raise ValidationError("Rejected (422): Planned quantity must be greater than 0")
         if qty_good < 0 or qty_good > qty_planned:
             raise ValidationError("Rejected (422): Good quantity must be between 0 and planned quantity")
+        if status not in VALID_ORDER_STATUSES:
+            raise ValidationError(f"Rejected (422): Invalid order status '{status}'")
 
         self.po_id: str = po_id.strip()
         self.item_id: str = item_id.strip()
@@ -54,14 +58,14 @@ class ProductionOrder:
         self.started_at = started_at or _utc_now_iso()
 
     def complete(self, qty_good: float, finished_at: str | None = None) -> None:
-        """Record produced good units and close the production order."""
-        if self.status == "completed":
-            raise ValidationError(f"Rejected (422): Order {self.po_id} is already completed")
+        """Record produced good units and close an in-progress production order."""
+        if self.status != "in_progress":
+            raise ValidationError(
+                f"Rejected (422): Cannot complete order {self.po_id} from '{self.status}' state; start it first"
+            )
         if qty_good < 0 or qty_good > self.qty_planned:
             raise ValidationError("Rejected (422): Good quantity must be between 0 and planned quantity")
 
-        if self.started_at is None:
-            self.started_at = _utc_now_iso()
         self.qty_good = float(qty_good)
         self.status = "completed"
         self.finished_at = finished_at or _utc_now_iso()
@@ -119,12 +123,28 @@ def create_production_order(
     return record
 
 
+def start_production_order(
+    orders_by_id: dict[str, dict[str, Any]],
+    po_id: str,
+) -> dict[str, Any]:
+    """Transition a planned production order into in_progress."""
+    existing = orders_by_id.get(po_id)
+    if existing is None:
+        raise NotFoundError(f"Rejected (404): Production order {po_id} not found")
+
+    order = ProductionOrder.from_dict(existing)
+    order.start()
+    updated = order.to_dict()
+    orders_by_id[po_id] = updated
+    return updated
+
+
 def complete_production_order(
     orders_by_id: dict[str, dict[str, Any]],
     po_id: str,
     qty_good: float,
 ) -> dict[str, Any]:
-    """Mark an existing production order completed with verified good quantity."""
+    """Mark an in-progress production order completed with verified good quantity."""
     existing = orders_by_id.get(po_id)
     if existing is None:
         raise NotFoundError(f"Rejected (404): Production order {po_id} not found")
@@ -140,6 +160,9 @@ if __name__ == "__main__":
     orders: dict[str, dict[str, Any]] = {}
     po_record = create_production_order(orders, "PO-2026-01", "GEAR-X", 50.0)
     print("Created:", po_record)
+
+    started = start_production_order(orders, "PO-2026-01")
+    print("Started:", started)
 
     completed = complete_production_order(orders, "PO-2026-01", 48.0)
     print("Completed:", ProductionOrder.from_dict(completed))

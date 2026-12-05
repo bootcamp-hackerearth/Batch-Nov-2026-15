@@ -10,11 +10,15 @@ try:
     from traceability.lots.merge import merge_lots
     from traceability.lots.split import split_lot
     from traceability.production.consume import consume_lot
-    from traceability.production.orders import complete_production_order, create_production_order
+    from traceability.production.orders import (
+        complete_production_order,
+        create_production_order,
+        start_production_order,
+    )
     from traceability.serials.serial import calculate_check_digit, is_valid_serial
     from traceability.shipments.ship import create_shipment
     from traceability.storage.json_store import empty_state, load_state, save_state
-    from traceability.trace.backward import trace_backward
+    from traceability.trace.backward import resolve_lot_id_from_target, trace_backward
     from traceability.trace.forward import trace_forward
     from traceability.trace.recall import generate_recall_report
 except ImportError:
@@ -25,11 +29,15 @@ except ImportError:
     from traceability.lots.merge import merge_lots  # type: ignore[no-redef]
     from traceability.lots.split import split_lot  # type: ignore[no-redef]
     from traceability.production.consume import consume_lot  # type: ignore[no-redef]
-    from traceability.production.orders import complete_production_order, create_production_order  # type: ignore[no-redef]
+    from traceability.production.orders import (  # type: ignore[no-redef]
+        complete_production_order,
+        create_production_order,
+        start_production_order,
+    )
     from traceability.serials.serial import calculate_check_digit, is_valid_serial  # type: ignore[no-redef]
     from traceability.shipments.ship import create_shipment  # type: ignore[no-redef]
     from traceability.storage.json_store import empty_state, load_state, save_state  # type: ignore[no-redef]
-    from traceability.trace.backward import trace_backward  # type: ignore[no-redef]
+    from traceability.trace.backward import resolve_lot_id_from_target, trace_backward  # type: ignore[no-redef]
     from traceability.trace.forward import trace_forward  # type: ignore[no-redef]
     from traceability.trace.recall import generate_recall_report  # type: ignore[no-redef]
 
@@ -168,7 +176,7 @@ def run_menu() -> None:
                         print("One or both Lot IDs were not found.")
                         continue
 
-                    merged, links = merge_lots([lot_a, lot_b], new_id)
+                    merged, links = merge_lots([lot_a, lot_b], new_id, lots_by_id=state["lots"])
                     state["lots"][merged["lot_id"]] = merged
                     state["genealogy_links"].extend(links)
                     print("Merged Lot:", merged)
@@ -182,6 +190,9 @@ def run_menu() -> None:
 
                     if po_id not in state["production_orders"]:
                         create_production_order(state["production_orders"], po_id, fin_item, used_qty)
+
+                    if state["production_orders"][po_id]["status"] == "planned":
+                        start_production_order(state["production_orders"], po_id)
 
                     link = consume_lot(state["lots"], comp_id, fin_id, used_qty, po_id)
                     state["genealogy_links"].append(link)
@@ -209,6 +220,10 @@ def run_menu() -> None:
                         prefix = input("Prefix (PRODUCT-YYYYMMDD-NNNNNN, e.g., GEARX-20261204-000001): ").strip()
                         check = calculate_check_digit(prefix)
                         serial_no = f"{prefix}-{check}"
+                        if not is_valid_serial(serial_no):
+                            raise ValueError(
+                                "Rejected (422 [Invalid Serial]): Use PRODUCT-YYYYMMDD-NNNNNN with a valid calendar date"
+                            )
                         state["serials"][serial_no] = {"serial_no": serial_no, "lot_id": fin_id}
                         if fin_id in state["lots"]:
                             state["lots"][fin_id].setdefault("serial_numbers", []).append(serial_no)
@@ -230,11 +245,20 @@ def run_menu() -> None:
                     print("Shipment Created:", record)
 
                 case "9":
-                    target_lot = input("Enter Lot ID to trace/recall (e.g., LOT-001 or FIN-501): ").strip()
-                    upstream = list(trace_backward(target_lot, state["genealogy_links"]))
-                    downstream = list(trace_forward(target_lot, state["genealogy_links"]))
+                    target_input = input(
+                        "Enter Lot ID or Serial No to trace/recall (e.g., LOT-001, FIN-501, or GEARX-20261204-000001-3): "
+                    ).strip()
+                    resolved_lot = resolve_lot_id_from_target(target_input, state["serials"])
+                    upstream = list(
+                        trace_backward(
+                            target_input,
+                            state["genealogy_links"],
+                            serials_by_id=state["serials"],
+                        )
+                    )
+                    downstream = list(trace_forward(resolved_lot, state["genealogy_links"]))
                     report = generate_recall_report(
-                        target_lot,
+                        resolved_lot,
                         state["genealogy_links"],
                         state["shipments"],
                         lots_by_id=state["lots"],

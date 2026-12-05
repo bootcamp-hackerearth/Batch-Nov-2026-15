@@ -13,8 +13,17 @@ def generate_recall_report(
     shipments_by_id: dict[str, dict[str, Any]],
     lots_by_id: dict[str, dict[str, Any]] | None = None,
     serials_by_id: dict[str, dict[str, Any]] | None = None,
+    max_depth: int | None = None,
+    timeout_seconds: float | None = None,
 ) -> dict[str, Any]:
-    impacted_lots: list[str] = list(trace_forward(suspect_lot_id, genealogy_links))
+    impacted_lots: list[str] = list(
+        trace_forward(
+            suspect_lot_id,
+            genealogy_links,
+            max_depth=max_depth,
+            timeout_seconds=timeout_seconds,
+        )
+    )
     impacted_set: set[str] = set(impacted_lots)
 
     affected_shipments: list[dict[str, Any]] = [

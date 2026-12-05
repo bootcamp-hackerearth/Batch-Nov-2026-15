@@ -1,6 +1,12 @@
 # F-04 [Feature 04: Lot Merge] & R-04 [Rule 04: Merge Only Same Item and Same Supplier]
 
-def merge_lots(source_lots, new_lot_id):
+def merge_lots(source_lots, new_lot_id, lots_by_id=None):
+    # Reject duplicate target lot ID before mutating source lots
+    if (lots_by_id is not None and new_lot_id in lots_by_id) or any(
+        lot["lot_id"] == new_lot_id for lot in source_lots
+    ):
+        raise ValueError(f"Rejected (409 [Duplicate Lot]): Lot {new_lot_id} already exists")
+
     if len(source_lots) < 2:
         raise ValueError("Rejected (422 [Invalid Input]): Need at least 2 lots to merge")
 

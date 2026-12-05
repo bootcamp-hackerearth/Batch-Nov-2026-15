@@ -1,5 +1,6 @@
 # F-02 [Feature 02: Finished Goods Serialization] & R-08 [Rule 08: Serial Check Digit]
 # Format: PRODUCT-YYYYMMDD-NNNNNN-C (example: PROD-20261202-000001-6)
+from datetime import datetime
 
 
 def calculate_check_digit(prefix_text):
@@ -12,6 +13,9 @@ def calculate_check_digit(prefix_text):
 
 
 def is_valid_serial(serial_no):
+    if not isinstance(serial_no, str):
+        return False
+
     # Split serial tag into 4 parts using "-"
     parts = serial_no.strip().split("-")
     if len(parts) != 4:
@@ -27,6 +31,12 @@ def is_valid_serial(serial_no):
     if len(seq_num) != 6 or not seq_num.isdigit():
         return False
     if len(check_char) != 1 or not check_char.isdigit():
+        return False
+
+    # Reject impossible calendar dates (e.g., month 13, day 99, non-leap Feb 29)
+    try:
+        datetime.strptime(mfg_date, "%Y%m%d")
+    except ValueError:
         return False
 
     # Rebuild the first 3 parts and verify the check digit
