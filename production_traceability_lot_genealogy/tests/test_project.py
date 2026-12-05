@@ -2,7 +2,7 @@
 import pytest
 
 from models import Lot, ProductionOrder, Serial, Shipment
-from serials.serial_management import generate_serials
+from serials.serial_management import generate_serials, validate_serial
 
 
 # ---------------- LOT MANAGEMENT ----------------
@@ -48,7 +48,17 @@ def test_serial_creation():
 def test_generate_serials():
     serials = list(generate_serials("SN", 3))
 
-    assert serials == ["SN001", "SN002", "SN003"]
+    assert len(serials) == 3
+
+    assert serials[0].startswith("SN-")
+    assert serials[1].startswith("SN-")
+    assert serials[2].startswith("SN-")
+
+    assert all(validate_serial(number) for number in serials)
+
+    sequences = [number.split("-")[2] for number in serials]
+
+    assert sequences == ["000001", "000002", "000003"]
 
 
 # ---------------- SHIPMENT MANAGEMENT ----------------
