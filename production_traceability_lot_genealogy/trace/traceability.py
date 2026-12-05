@@ -114,6 +114,7 @@ def forward_trace(data):
 
 
 
+
 def recall_scope(data):
     lot_id = input("Enter Defective Lot ID: ").strip()
 
@@ -127,14 +128,37 @@ def recall_scope(data):
         print("Lot not found")
         return
 
+    # Find all downstream lots using genealogy links
+    reached_lot_ids = {lot_id}
+    queue = [lot_id]
+
+    while queue:
+        current_lot = queue.pop(0)
+
+        for link in data.get("genealogy_links", []):
+            if link.get("parent_lot_id") == current_lot:
+                child_id = link.get("child_lot_id")
+
+                if child_id and child_id not in reached_lot_ids:
+                    reached_lot_ids.add(child_id)
+                    queue.append(child_id)
+
+    # Find serials linked to any reached lot
     affected = [
         serial for serial in data["serials"]
-        if serial.get("lot_id") == lot_id
-        or lot_id in serial.get("lot_ids", [])
+        if serial.get("lot_id") in reached_lot_ids
+        or any(
+            item in reached_lot_ids
+            for item in serial.get("lot_ids", [])
+        )
     ]
 
     print("\n--- RECALL SCOPE ---")
     print("Defective Lot:", lot_id)
+
+    print("\nReached Lots:")
+    for reached_id in sorted(reached_lot_ids):
+        print(reached_id)
 
     print("\nAffected Serials:")
     for serial in affected:
@@ -159,10 +183,25 @@ def recall_scope(data):
     else:
         print("No affected customers found")
 
+    # Calculate quantity across reached available lots
+    available_lots = [
+        item for item in data["lots"]
+        if item["lot_id"] in reached_lot_ids
+        and item.get("status", "Available") == "Available"
+    ]
+
+    in_stock_qty = sum(
+        float(item.get("quantity", 0))
+        for item in available_lots
+    )
+
     shipped_count = sum(
         1 for serial in affected
         if serial.get("shipped", False)
     )
 
-    print("\nTotal Affected Products:", len(affected))
+    print("\n--- RECALL SUMMARY ---")
+    print("Total Affected Products:", len(affected))
     print("Shipped Products:", shipped_count)
+    print("In-Stock Quantity:", in_stock_qty)
+

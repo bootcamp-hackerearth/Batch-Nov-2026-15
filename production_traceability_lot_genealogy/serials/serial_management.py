@@ -1,10 +1,64 @@
 
 from models import Serial
+from datetime import datetime
+import re
 
 
-def generate_serials(prefix, count):
+def calculate_check_digit(serial_without_check):
+    digits = re.sub(r"[^0-9]", "", serial_without_check)
+
+    total = sum(int(digit) for digit in digits)
+
+    return str(total % 10)
+
+
+def generate_serials(product_code, count):
+    production_date = datetime.now().strftime("%Y%m%d")
+
     for number in range(1, count + 1):
-        yield f"{prefix}{number:03d}"
+        sequence = f"{number:06d}"
+
+        serial_without_check = (
+            f"{product_code}-{production_date}-{sequence}"
+        )
+
+        check_digit = calculate_check_digit(serial_without_check)
+
+        yield f"{serial_without_check}-{check_digit}"
+
+
+def validate_serial(serial_no):
+    parts = serial_no.split("-")
+
+    if len(parts) != 4:
+        return False
+
+    product_code, date_part, sequence, check_digit = parts
+
+    if not product_code.isalnum():
+        return False
+
+    if not date_part.isdigit() or len(date_part) != 8:
+        return False
+
+    if not sequence.isdigit() or len(sequence) != 6:
+        return False
+
+    if not check_digit.isdigit() or len(check_digit) != 1:
+        return False
+
+    try:
+        datetime.strptime(date_part, "%Y%m%d")
+    except ValueError:
+        return False
+
+    serial_without_check = (
+        f"{product_code}-{date_part}-{sequence}"
+    )
+
+    expected_digit = calculate_check_digit(serial_without_check)
+
+    return check_digit == expected_digit
 
 
 def create_serials(data):
@@ -26,20 +80,25 @@ def create_serials(data):
         if count <= 0:
             raise ValueError("Count must be positive")
 
-        prefix = input("Enter Serial Prefix: ").strip()
+        product_code = input("Enter Product Code: ").strip().upper()
 
-        if not prefix:
-            raise ValueError("Prefix cannot be empty")
+        if not product_code or not product_code.isalnum():
+            raise ValueError("Product Code must contain letters or digits only")
 
         existing = {
             item["serial_no"] for item in data["serials"]
         }
 
-        generated = list(generate_serials(prefix, count))
+        generated = list(generate_serials(product_code, count))
 
         if any(number in existing for number in generated):
             print("Serial number already exists!")
             return
+
+        for number in generated:
+            if not validate_serial(number):
+                print("Invalid serial number:", number)
+                return
 
         for number in generated:
             serial = Serial(number, order_id)
@@ -57,6 +116,25 @@ def create_serials(data):
 
     except ValueError as error:
         print("Invalid input:", error)
+
+
+def register_serial(data):
+    serial_no = input("Enter Serial Number to Register: ").strip().upper()
+
+    if not validate_serial(serial_no):
+        print("Registration rejected: Invalid serial number or check digit!")
+        return
+
+    existing = {
+        item["serial_no"] for item in data["serials"]
+    }
+
+    if serial_no in existing:
+        print("Registration rejected: Serial number already exists!")
+        return
+
+    print("Serial format and check digit are valid.")
+    print("To register this serial, link it to a production order using the serial generation workflow.")
 
 
 def view_serials(data):
