@@ -1,4 +1,5 @@
 # MFG-CP-03 Interactive Menu-Driven CLI (match/case Controller for F-01 through F-08)
+from datetime import datetime
 from pathlib import Path
 import sys
 from typing import Any
@@ -15,7 +16,11 @@ try:
         create_production_order,
         start_production_order,
     )
-    from traceability.serials.serial import create_serial_record, is_valid_serial
+    from traceability.serials.serial import (
+        calculate_check_digit,
+        create_serial_record,
+        is_valid_serial,
+    )
     from traceability.shipments.ship import create_shipment
     from traceability.storage.json_store import empty_state, load_state, save_state
     from traceability.trace.backward import resolve_lot_id_from_target, trace_backward
@@ -34,7 +39,11 @@ except ImportError:
         create_production_order,
         start_production_order,
     )
-    from traceability.serials.serial import create_serial_record, is_valid_serial  # type: ignore[no-redef]
+    from traceability.serials.serial import (  # type: ignore[no-redef]
+        calculate_check_digit,
+        create_serial_record,
+        is_valid_serial,
+    )
     from traceability.shipments.ship import create_shipment  # type: ignore[no-redef]
     from traceability.storage.json_store import empty_state, load_state, save_state  # type: ignore[no-redef]
     from traceability.trace.backward import resolve_lot_id_from_target, trace_backward  # type: ignore[no-redef]
@@ -43,6 +52,7 @@ except ImportError:
 
 
 STATE_FILE = Path("data/traceability_state.json")
+DATA_DIR = Path("data")
 
 
 def ensure_state_keys(state: dict[str, Any]) -> dict[str, Any]:
@@ -90,17 +100,17 @@ def ask_retry(choice: str) -> bool:
     return ans in ("", "y", "yes")
 
 
-def render_table(
+def format_table(
     title: str,
     headers: list[str],
     rows: list[list[Any]],
     empty_msg: str = "No records yet.",
-) -> None:
-    """Render clean ASCII tables using built-in string formatting."""
-    print(f"\n--- {title} ---")
+) -> str:
+    """Build clean ASCII tables as reusable strings for both console display and file reports."""
+    lines = [f"\n--- {title} ---"]
     if not rows:
-        print(f"  ({empty_msg})")
-        return
+        lines.append(f"  ({empty_msg})")
+        return "\n".join(lines)
 
     str_rows = [[str(cell) for cell in row] for row in rows]
     widths = [
@@ -110,19 +120,28 @@ def render_table(
     border = "+" + "+".join("-" * (w + 2) for w in widths) + "+"
     header_line = "| " + " | ".join(headers[i].ljust(widths[i]) for i in range(len(headers))) + " |"
 
-    print(border)
-    print(header_line)
-    print(border)
+    lines.extend([border, header_line, border])
     for row in str_rows:
-        print("| " + " | ".join(row[i].ljust(widths[i]) for i in range(len(headers))) + " |")
-    print(border)
+        lines.append("| " + " | ".join(row[i].ljust(widths[i]) for i in range(len(headers))) + " |")
+    lines.append(border)
+    return "\n".join(lines)
 
 
-def print_lots_table(
+def render_table(
+    title: str,
+    headers: list[str],
+    rows: list[list[Any]],
+    empty_msg: str = "No records yet.",
+) -> None:
+    """Print an ASCII table to the terminal."""
+    print(format_table(title, headers, rows, empty_msg=empty_msg))
+
+
+def build_lots_table(
     lots_by_id: dict[str, dict[str, Any]],
     allowed_statuses: tuple[str, ...] | None = None,
     title: str = "LOTS INVENTORY",
-) -> None:
+) -> str:
     rows: list[list[Any]] = []
     for lot in lots_by_id.values():
         status = str(lot.get("status", "-"))
@@ -139,7 +158,7 @@ def print_lots_table(
             status,
             serial_display,
         ])
-    render_table(
+    return format_table(
         title,
         ["Lot ID", "Item", "Supplier", "Batch / PO", "Qty", "Status", "Serials"],
         rows,
@@ -147,7 +166,15 @@ def print_lots_table(
     )
 
 
-def print_orders_table(orders_by_id: dict[str, dict[str, Any]]) -> None:
+def print_lots_table(
+    lots_by_id: dict[str, dict[str, Any]],
+    allowed_statuses: tuple[str, ...] | None = None,
+    title: str = "LOTS INVENTORY",
+) -> None:
+    print(build_lots_table(lots_by_id, allowed_statuses=allowed_statuses, title=title))
+
+
+def build_orders_table(orders_by_id: dict[str, dict[str, Any]]) -> str:
     rows = [
         [
             po.get("po_id", "-"),
@@ -158,26 +185,34 @@ def print_orders_table(orders_by_id: dict[str, dict[str, Any]]) -> None:
         ]
         for po in orders_by_id.values()
     ]
-    render_table(
+    return format_table(
         "PRODUCTION ORDERS",
         ["Order ID", "Finished Item", "Planned Qty", "Good Qty", "Status"],
         rows,
     )
 
 
-def print_serials_table(serials_by_id: dict[str, dict[str, Any]]) -> None:
+def print_orders_table(orders_by_id: dict[str, dict[str, Any]]) -> None:
+    print(build_orders_table(orders_by_id))
+
+
+def build_serials_table(serials_by_id: dict[str, dict[str, Any]]) -> str:
     rows = [
         [rec.get("serial_no", sn), rec.get("lot_id", "-")]
         for sn, rec in serials_by_id.items()
     ]
-    render_table(
+    return format_table(
         "SERIALIZED UNITS",
         ["Serial Number", "Finished Lot ID"],
         rows,
     )
 
 
-def print_shipments_table(shipments_by_id: dict[str, dict[str, Any]]) -> None:
+def print_serials_table(serials_by_id: dict[str, dict[str, Any]]) -> None:
+    print(build_serials_table(serials_by_id))
+
+
+def build_shipments_table(shipments_by_id: dict[str, dict[str, Any]]) -> str:
     rows = [
         [
             sh.get("ship_id", "-"),
@@ -188,17 +223,21 @@ def print_shipments_table(shipments_by_id: dict[str, dict[str, Any]]) -> None:
         ]
         for sh in shipments_by_id.values()
     ]
-    render_table(
+    return format_table(
         "CUSTOMER SHIPMENTS",
         ["Shipment ID", "Customer ID", "Lot ID", "Qty", "Serial"],
         rows,
     )
 
 
-def print_genealogy_table(
+def print_shipments_table(shipments_by_id: dict[str, dict[str, Any]]) -> None:
+    print(build_shipments_table(shipments_by_id))
+
+
+def build_genealogy_table(
     links: list[dict[str, Any]],
     title: str = "GENEALOGY RECORDS (PARENT -> CHILD)",
-) -> None:
+) -> str:
     rows = [
         [
             idx,
@@ -210,12 +249,153 @@ def print_genealogy_table(
         ]
         for idx, link in enumerate(links, start=1)
     ]
-    render_table(
+    return format_table(
         title,
         ["#", "Operation", "Parent Lot", "Child Lot", "Qty", "PO Ref"],
         rows,
         empty_msg="No genealogy links recorded yet.",
     )
+
+
+def print_genealogy_table(
+    links: list[dict[str, Any]],
+    title: str = "GENEALOGY RECORDS (PARENT -> CHILD)",
+) -> None:
+    print(build_genealogy_table(links, title=title))
+
+
+def build_serial_check_table(serial_no: str, serials_by_id: dict[str, dict[str, Any]]) -> str:
+    """Format serial validation diagnostics into a structured table."""
+    valid = is_valid_serial(serial_no)
+    parts = serial_no.split("-")
+    if len(parts) == 4:
+        prefix = "-".join(parts[:3])
+        provided_digit = parts[3]
+        expected_digit = str(calculate_check_digit(prefix))
+        digit_status = (
+            f"Match ({provided_digit})"
+            if provided_digit == expected_digit
+            else f"Mismatch (got {provided_digit}, expected {expected_digit})"
+        )
+    else:
+        digit_status = "Invalid structure (expected PRODUCT-YYYYMMDD-NNNNNN-C)"
+
+    reg_record = serials_by_id.get(serial_no)
+    reg_status = f"Yes (Linked to {reg_record['lot_id']})" if reg_record else "Not registered in active state"
+
+    rows = [
+        ["Serial Number", serial_no],
+        ["Format & Calendar Date", "Valid" if valid else "Invalid format or date"],
+        ["Modulo-10 Check Digit", digit_status],
+        ["System Registry", reg_status],
+        ["Overall Result", "VALID" if valid else "INVALID"],
+    ]
+    return format_table("SERIAL VERIFICATION RESULT", ["Check", "Details"], rows)
+
+
+def run_trace_and_recall(
+    state: dict[str, Any],
+    target_input: str,
+    mode: str = "3",
+) -> tuple[str, str]:
+    """Compute trace/recall tables and return (resolved_lot_id, formatted_report_text)."""
+    resolved_lot = resolve_lot_id_from_target(target_input, state["serials"])
+    if resolved_lot not in state["lots"] and target_input not in state["serials"]:
+        raise ValueError(f"Rejected (404 [Not Found]): '{target_input}' is not a known Lot ID or Serial No")
+
+    upstream = list(
+        trace_backward(
+            target_input,
+            state["genealogy_links"],
+            serials_by_id=state["serials"],
+        )
+    )
+    downstream = list(trace_forward(resolved_lot, state["genealogy_links"]))
+    report = generate_recall_report(
+        resolved_lot,
+        state["genealogy_links"],
+        state["shipments"],
+        lots_by_id=state["lots"],
+        serials_by_id=state["serials"],
+    )
+
+    sections: list[str] = []
+
+    if mode in ("1", "3"):
+        root_parents = [edge["parent_lot_id"] for edge in upstream]
+        origin = root_parents[-1] if root_parents else resolved_lot
+        origin_lot = state["lots"].get(origin, {})
+        summary_rows = [
+            ["Queried Target", f"{target_input} (Lot: {resolved_lot})"],
+            ["Upstream Steps", len(upstream)],
+            [
+                "Earliest Traced Source",
+                f"{origin} | Item: {origin_lot.get('item_id', '-')} | Supplier: {origin_lot.get('supplier_id', '-')}",
+            ],
+        ]
+        sections.append(format_table("BACKWARD TRACE SUMMARY", ["Field", "Value"], summary_rows))
+        sections.append(
+            build_genealogy_table(
+                upstream,
+                title=f"BACKWARD TRACE PATH (UPSTREAM FROM {target_input})",
+            )
+        )
+
+    if mode in ("2", "3"):
+        downstream_rows = [
+            [
+                idx,
+                lid,
+                state["lots"].get(lid, {}).get("item_id", "-"),
+                state["lots"].get(lid, {}).get("qty", "-"),
+                state["lots"].get(lid, {}).get("status", "-"),
+            ]
+            for idx, lid in enumerate(downstream, start=1)
+        ]
+        sections.append(
+            format_table(
+                f"FORWARD TRACE (DOWNSTREAM FROM {resolved_lot})",
+                ["Step", "Impacted Lot ID", "Item", "Remaining Qty", "Status"],
+                downstream_rows,
+            )
+        )
+        recall_rows = [
+            ["Suspect Lot ID", report["suspect_lot_id"]],
+            ["Impacted Lots", ", ".join(report["impacted_lots"]) or "-"],
+            ["Affected Serials", ", ".join(report["affected_serials"]) or "-"],
+            ["Qty Still in Stock (Hold)", report["qty_in_stock"]],
+            ["Affected Shipments", ", ".join(s["ship_id"] for s in report["affected_shipments"]) or "-"],
+            ["Affected Customers (Notify)", ", ".join(report["affected_customers"]) or "-"],
+        ]
+        sections.append(format_table("RECALL SCOPE REPORT", ["Metric", "Value"], recall_rows))
+
+    return resolved_lot, "\n".join(sections)
+
+
+def export_text_report(filename: str, title: str, body: str) -> Path:
+    """Write a formatted plain-text audit or recall report into data/."""
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    out_path = DATA_DIR / filename
+    timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    header = "\n".join([
+        "=" * 70,
+        f"  {PROJECT_NAME} — {title}",
+        f"  Generated At: {timestamp}",
+        "=" * 70,
+    ])
+    out_path.write_text(f"{header}\n{body}\n", encoding="utf-8")
+    return out_path
+
+
+def build_full_audit_report(state: dict[str, Any]) -> str:
+    """Combine all 5 factory tables into one clean audit report."""
+    return "\n".join([
+        build_lots_table(state["lots"]),
+        build_orders_table(state["production_orders"]),
+        build_serials_table(state["serials"]),
+        build_shipments_table(state["shipments"]),
+        build_genealogy_table(state["genealogy_links"]),
+    ])
 
 
 def print_menu() -> None:
@@ -232,6 +412,7 @@ def print_menu() -> None:
     print("  8. Ship Finished Lot to Customer        [F-05]")
     print("  9. Trace Backward / Forward & Recall    [F-06 | F-07]")
     print(" 10. Save / Load JSON File                [Persistence]")
+    print(" 11. Generate & Export Text Report        [Recall / Audit]")
     print("  0. Exit")
     print("=" * 66)
 
@@ -240,11 +421,7 @@ def execute_option(choice: str, state: dict[str, Any]) -> dict[str, Any]:
     """Execute one menu operation; raises ValueError on invalid input or business rule violation."""
     match choice:
         case "1":
-            print_lots_table(state["lots"])
-            print_orders_table(state["production_orders"])
-            print_serials_table(state["serials"])
-            print_shipments_table(state["shipments"])
-            print_genealogy_table(state["genealogy_links"])
+            print(build_full_audit_report(state))
 
         case "2":
             print_lots_table(state["lots"], title="HINT: EXISTING LOTS")
@@ -346,7 +523,6 @@ def execute_option(choice: str, state: dict[str, Any]) -> dict[str, Any]:
             fin_item = read_id("Finished Item ID (e.g., GEAR-X): ", default="GEAR-X")
             used_qty = read_float("Quantity to consume [number only, e.g., 40]: ")
 
-            # Validate consumption before creating/completing the production order
             link = consume_lot(state["lots"], comp_id, fin_id, used_qty, po_id)
 
             if po_id not in state["production_orders"]:
@@ -392,7 +568,7 @@ def execute_option(choice: str, state: dict[str, Any]) -> dict[str, Any]:
                 if state["serials"]:
                     print_serials_table(state["serials"])
                 serial_no = read_id("Enter full serial to verify: ")
-                print(f"\nValid serial '{serial_no}'? {is_valid_serial(serial_no)}")
+                print(build_serial_check_table(serial_no, state["serials"]))
             else:
                 raise ValueError(f"Rejected (422 [Invalid Input]): Expected 'create' or 'check', got '{mode}'")
 
@@ -414,56 +590,24 @@ def execute_option(choice: str, state: dict[str, Any]) -> dict[str, Any]:
             print_shipments_table({ship_id: record})
 
         case "9":
-            print_lots_table(state["lots"], title="HINT: ALL LOTS IN SYSTEM")
-            if state["serials"]:
-                print_serials_table(state["serials"])
-            target_input = read_id(
-                "Enter Lot ID or Serial No to trace/recall (e.g., LOT-001, FIN-501, or serial): "
-            )
-            resolved_lot = resolve_lot_id_from_target(target_input, state["serials"])
-            upstream = list(
-                trace_backward(
-                    target_input,
-                    state["genealogy_links"],
-                    serials_by_id=state["serials"],
-                )
-            )
-            downstream = list(trace_forward(resolved_lot, state["genealogy_links"]))
-            report = generate_recall_report(
-                resolved_lot,
-                state["genealogy_links"],
-                state["shipments"],
-                lots_by_id=state["lots"],
-                serials_by_id=state["serials"],
-            )
+            print_lots_table(state["lots"], title="HINT: LOTS & SERIALS IN SYSTEM")
+            target_input = read_id("Enter Lot ID or Serial No (e.g., LOT-001, FIN-700, or serial): ")
+            mode = input("View — [1] Backward  [2] Forward & Recall  [3] Both [Enter = Both]: ").strip() or "3"
+            if mode not in ("1", "2", "3"):
+                raise ValueError(f"Rejected (422 [Invalid Input]): Choose 1, 2, or 3 (got '{mode}')")
 
-            print_genealogy_table(
-                upstream,
-                title=f"BACKWARD TRACE (UPSTREAM FROM {target_input})",
-            )
-            downstream_rows = [
-                [
-                    idx,
-                    lid,
-                    state["lots"].get(lid, {}).get("qty", "-"),
-                    state["lots"].get(lid, {}).get("status", "-"),
-                ]
-                for idx, lid in enumerate(downstream, start=1)
-            ]
-            render_table(
-                f"FORWARD TRACE (DOWNSTREAM FROM {resolved_lot})",
-                ["Step", "Impacted Lot ID", "Remaining Qty", "Status"],
-                downstream_rows,
-            )
-            recall_rows = [
-                ["Suspect Lot ID", report["suspect_lot_id"]],
-                ["Impacted Lots", ", ".join(report["impacted_lots"]) or "-"],
-                ["Affected Serials", ", ".join(report["affected_serials"]) or "-"],
-                ["Qty Still in Stock", report["qty_in_stock"]],
-                ["Affected Shipments", ", ".join(s["ship_id"] for s in report["affected_shipments"]) or "-"],
-                ["Affected Customers", ", ".join(report["affected_customers"]) or "-"],
-            ]
-            render_table("RECALL SCOPE REPORT", ["Metric", "Value"], recall_rows)
+            resolved_lot, report_body = run_trace_and_recall(state, target_input, mode=mode)
+            print(report_body)
+
+            save_rep = input("\nExport this report to a text file? (y/N): ").strip().lower()
+            if save_rep in ("y", "yes"):
+                _, full_body = run_trace_and_recall(state, target_input, mode="3")
+                out_path = export_text_report(
+                    f"recall_report_{resolved_lot}.txt",
+                    f"Trace & Recall Report ({resolved_lot})",
+                    full_body,
+                )
+                print(f"[SUCCESS] Report saved to {out_path}")
 
         case "10":
             action = input("Type 'save' or 'load': ").strip().lower()
@@ -478,8 +622,37 @@ def execute_option(choice: str, state: dict[str, Any]) -> dict[str, Any]:
             else:
                 raise ValueError(f"Rejected (422 [Invalid Input]): Expected 'save' or 'load', got '{action}'")
 
+        case "11":
+            print("\nSelect Report Type:")
+            print("  1. Trace & Recall Report (for a specific Lot ID or Serial)")
+            print("  2. Full Factory Audit Report (all Lots, Orders, Serials, Shipments & Genealogy)")
+            rep_choice = input("Choose report type (1 or 2): ").strip()
+
+            if rep_choice == "1":
+                print_lots_table(state["lots"], title="HINT: LOTS & SERIALS IN SYSTEM")
+                target_input = read_id("Enter Lot ID or Serial No for Recall Report: ")
+                resolved_lot, full_body = run_trace_and_recall(state, target_input, mode="3")
+                out_path = export_text_report(
+                    f"recall_report_{resolved_lot}.txt",
+                    f"Trace & Recall Report ({resolved_lot})",
+                    full_body,
+                )
+                print(full_body)
+                print(f"\n[SUCCESS] Recall report exported to {out_path}")
+            elif rep_choice == "2":
+                audit_body = build_full_audit_report(state)
+                out_path = export_text_report(
+                    "factory_audit_report.txt",
+                    "Full Factory & Genealogy Audit Report",
+                    audit_body,
+                )
+                print(audit_body)
+                print(f"\n[SUCCESS] Full audit report exported to {out_path}")
+            else:
+                raise ValueError(f"Rejected (422 [Invalid Input]): Expected 1 or 2, got '{rep_choice}'")
+
         case _:
-            raise ValueError(f"Invalid menu option '{choice}'. Please choose a number from 0 to 10.")
+            raise ValueError(f"Invalid menu option '{choice}'. Please choose a number from 0 to 11.")
 
     return state
 
@@ -490,18 +663,17 @@ def run_menu() -> None:
 
     while True:
         print_menu()
-        choice = input("Select an option (0-10): ").strip()
+        choice = input("Select an option (0-11): ").strip()
 
         if choice == "0":
             print("Exiting MFG-CP-03 menu.")
             break
 
-        if choice not in {str(i) for i in range(1, 11)}:
-            print(f"\n[INVALID OPTION] '{choice}' is not valid. Please enter 0 to 10.")
+        if choice not in {str(i) for i in range(1, 12)}:
+            print(f"\n[INVALID OPTION] '{choice}' is not valid. Please enter 0 to 11.")
             pause()
             continue
 
-        # Stay inside the chosen option on error so the user can retry without losing navigation
         while True:
             try:
                 state = execute_option(choice, state)
