@@ -1,9 +1,13 @@
 
-"""Menu-Driven Manufacturing Traceability System Demo."""
+"""Menu-Driven Manufacturing Traceability System - Sprint 1 Demo."""
 
 from datetime import date
+from decimal import Decimal
+
 from .store import TraceabilityStore
 from .lots.lot import create_lot
+from .lots.split import split_lot
+from .lots.merge import merge_lots
 from .production.orders import create_production_order
 from .production.consume import consume_lot
 from .serials.serial import build_serial, register_serial
@@ -14,18 +18,36 @@ from .trace.forward import trace_forward
 from .trace.recall import recall_scope
 
 
+# --------------------------------------------------
+# COMMON FUNCTIONS
+# --------------------------------------------------
+
 def heading(title):
     print("\n" + "=" * 55)
     print(title.center(55))
     print("=" * 55)
 
 
-def setup_demo():
-    """Create sample manufacturing data for demonstration."""
+def pause():
+    input("\nPress Enter to continue...")
 
+
+def find_lot(store, lot_number):
+    lots = store.lots_by_number(lot_number)
+    if not lots:
+        raise ValueError(f"Lot {lot_number!r} was not found.")
+    if len(lots) > 1:
+        raise ValueError("Multiple lots found. Please use a unique lot number.")
+    return lots[0]
+
+
+# --------------------------------------------------
+# SAMPLE DATA
+# --------------------------------------------------
+
+def setup_demo():
     store = TraceabilityStore()
 
-    # Receive raw material
     steel = create_lot(
         store,
         item_id="STEEL",
@@ -35,7 +57,6 @@ def setup_demo():
         supplier_id="SUPPLIER-A"
     )
 
-    # Create production order
     create_production_order(
         store,
         po_id="PO-100",
@@ -43,7 +64,6 @@ def setup_demo():
         qty_planned=2
     )
 
-    # Consume raw material
     consume_lot(
         store,
         "PO-100",
@@ -52,7 +72,6 @@ def setup_demo():
         20
     )
 
-    # Register finished products
     serials = []
 
     for i in range(1, 3):
@@ -67,7 +86,6 @@ def setup_demo():
 
         serials.append(result.serial_no)
 
-    # Ship first product
     create_shipment(
         store,
         "SHIP-100",
@@ -79,120 +97,344 @@ def setup_demo():
     return store, steel, serials
 
 
-def show_dashboard(store, steel, serials):
+# --------------------------------------------------
+# F-01: LOT MASTER
+# --------------------------------------------------
 
-    heading("MANUFACTURING DASHBOARD")
+def lot_master_menu(store):
+    heading("F-01 - LOT MASTER")
 
-    print("Raw Material       : Steel")
-    print("Lot Number         :", steel.lot_number)
-    print("Supplier           :", steel.supplier_id)
-    print("Remaining Quantity :", steel.quantity, steel.unit)
+    print("1. Create New Lot")
+    print("2. View Existing Lots")
 
-    print("\nProduction Details")
-    print("------------------")
-    print("Production Order   : PO-100")
-    print("Product            : Water Pump")
-    print("Planned Quantity   : 2")
-    print("Material Consumed  : 20 kg")
-
-    print("\nFinished Products")
-    print("-----------------")
-
-    for serial in serials:
-        product = store.get_serial(serial)
-        print(serial, "| Status:", product.status.value)
-
-    print("\nShipments")
-    print("---------")
-
-    for ship_id, shipment in store.shipments.items():
-        print(
-            "Shipment:", ship_id,
-            "| Customer:", shipment.customer_id
-        )
-
-
-def backward_trace_menu(store, serials):
-
-    heading("BACKWARD TRACEABILITY")
-
-    print("Available Product Serial Numbers:")
-
-    for serial in serials:
-        print("-", serial)
-
-    serial = input("\nEnter serial number: ").strip()
+    choice = input("\nEnter choice: ").strip()
 
     try:
-        result = trace_backward(store, serial=serial)
+        if choice == "1":
+            item_id = input("Item ID: ").strip()
+            lot_number = input("Lot Number: ").strip()
+            quantity = input("Quantity: ").strip()
+            unit = input("Unit: ").strip()
+            supplier_id = input("Supplier ID: ").strip()
 
-        print("\nTRACE RESULTS")
-        print("-----------------------------")
-        print("Product Serial:", serial)
-        print("Production Orders:", result["production_orders"])
-
-        print("\nMaterials Used:")
-
-        for lot in result["lot_details"]:
-            print(
-                "Material:", lot["item_id"],
-                "| Lot:", lot["lot_number"]
+            lot = create_lot(
+                store,
+                item_id=item_id,
+                lot_number=lot_number,
+                quantity=quantity,
+                unit=unit,
+                supplier_id=supplier_id
             )
 
-        print("\nBackward trace completed successfully.")
+            print("\nLot created successfully!")
+            print("Lot ID:", lot.lot_id)
+            print("Lot Number:", lot.lot_number)
+            print("Quantity:", lot.quantity, lot.unit)
+            print("Status:", lot.status.value)
+
+        elif choice == "2":
+            heading("REGISTERED LOTS")
+
+            for lot in store.lots.values():
+                print(
+                    lot.lot_number,
+                    "| Item:", lot.item_id,
+                    "| Quantity:", lot.quantity, lot.unit,
+                    "| Status:", lot.status.value
+                )
+
+        else:
+            print("Invalid choice.")
 
     except Exception as error:
         print("Error:", error)
 
 
-def forward_trace_menu(store, steel):
+# --------------------------------------------------
+# F-02: SERIAL NUMBERS
+# --------------------------------------------------
 
-    heading("FORWARD TRACEABILITY")
+def serial_menu(store, serials):
+    heading("F-02 - SERIAL NUMBER GENERATION")
 
-    print("Starting Material:", steel.lot_number)
+    print("Generate a serial number for a production order.")
+    print("\nAvailable production order: PO-100")
 
     try:
-        result = trace_forward(store, steel.lot_id)
+        po_id = input("Production Order ID: ").strip()
+        product_code = input("Product Code (example PUMP): ").strip()
+        sequence = int(input("Sequence Number: "))
 
-        print("\nTRACE RESULTS")
-        print("-----------------------------")
+        serial = build_serial(
+            product_code,
+            date.today(),
+            sequence
+        )
 
-        print("Production Orders:", result["production_orders"])
+        result = register_serial(
+            store,
+            serial,
+            product_code,
+            po_id
+        )
 
-        print("\nAffected Products:")
+        serials.append(result.serial_no)
 
-        for serial in result["serials"]:
-            print("-", serial)
-
-        print("\nShipments:", result["shipments"])
-        print("Customers:", result["customers"])
-
-        print("\nForward trace completed successfully.")
+        print("\nSerial registered successfully!")
+        print("Serial Number:", result.serial_no)
+        print("Production Order:", po_id)
+        print("Product:", product_code)
+        print("Status:", result.status.value)
 
     except Exception as error:
         print("Error:", error)
 
+
+# --------------------------------------------------
+# F-03: MATERIAL CONSUMPTION
+# --------------------------------------------------
+
+def consumption_menu(store):
+    heading("F-03 - MATERIAL CONSUMPTION")
+
+    try:
+        po_id = input("Production Order ID: ").strip()
+        lot_number = input("Material Lot Number: ").strip()
+        operation_seq = int(input("Operation Sequence: "))
+        quantity = input("Quantity to Consume: ").strip()
+
+        lot = find_lot(store, lot_number)
+
+        before = lot.quantity
+
+        consume_lot(
+            store,
+            po_id,
+            lot.lot_id,
+            operation_seq,
+            quantity
+        )
+
+        print("\nMaterial consumption recorded!")
+        print("Production Order:", po_id)
+        print("Material Lot:", lot.lot_number)
+        print("Quantity Consumed:", quantity, lot.unit)
+        print("Previous Quantity:", before, lot.unit)
+        print("Remaining Quantity:", lot.quantity, lot.unit)
+
+    except Exception as error:
+        print("Error:", error)
+
+
+# --------------------------------------------------
+# F-04: LOT SPLIT AND MERGE
+# --------------------------------------------------
+
+def split_merge_menu(store):
+    heading("F-04 - LOT SPLIT AND MERGE")
+
+    print("1. Split Lot")
+    print("2. Merge Lots")
+
+    choice = input("\nEnter choice: ").strip()
+
+    try:
+        if choice == "1":
+            lot_number = input("Parent Lot Number: ").strip()
+            lot = find_lot(store, lot_number)
+
+            print("Available Quantity:", lot.quantity, lot.unit)
+
+            count = int(input("Number of Child Lots (minimum 2): "))
+
+            parts = []
+
+            for i in range(1, count + 1):
+                print(f"\nChild Lot {i}")
+                number = input("Child Lot Number: ").strip()
+                quantity = input("Quantity: ").strip()
+
+                parts.append({
+                    "lot_number": number,
+                    "quantity": quantity
+                })
+
+            children = split_lot(
+                store,
+                lot.lot_id,
+                parts
+            )
+
+            print("\nLot split successfully!")
+            print("Parent Lot:", lot.lot_number)
+
+            for child in children:
+                print(
+                    "Child Lot:", child.lot_number,
+                    "| Quantity:", child.quantity, child.unit
+                )
+
+        elif choice == "2":
+            count = int(input("Number of Lots to Merge (minimum 2): "))
+
+            lot_ids = []
+
+            for i in range(1, count + 1):
+                number = input(f"Lot Number {i}: ").strip()
+                lot = find_lot(store, number)
+                lot_ids.append(lot.lot_id)
+
+            new_number = input("New Merged Lot Number: ").strip()
+
+            merged = merge_lots(
+                store,
+                lot_ids,
+                new_number
+            )
+
+            print("\nLots merged successfully!")
+            print("New Lot:", merged.lot_number)
+            print("Total Quantity:", merged.quantity, merged.unit)
+            print("Status:", merged.status.value)
+
+        else:
+            print("Invalid choice.")
+
+    except Exception as error:
+        print("Error:", error)
+
+
+# --------------------------------------------------
+# F-05: SHIPMENT
+# --------------------------------------------------
+
+def shipment_menu(store, serials):
+    heading("F-05 - SHIPMENT MANAGEMENT")
+
+    print("1. Ship Finished Product (Serial)")
+    print("2. Ship Lot Quantity")
+
+    choice = input("\nEnter choice: ").strip()
+
+    try:
+        ship_id = input("Shipment ID: ").strip()
+        customer_id = input("Customer ID: ").strip()
+
+        if choice == "1":
+            print("\nAvailable serial numbers:")
+
+            for serial in serials:
+                print("-", serial)
+
+            serial_no = input("\nEnter Serial Number: ").strip()
+
+            lines = [{"serial_no": serial_no}]
+
+        elif choice == "2":
+            lot_number = input("Lot Number: ").strip()
+            lot = find_lot(store, lot_number)
+            quantity = input("Quantity to Ship: ").strip()
+
+            lines = [{
+                "lot_id": lot.lot_id,
+                "qty": quantity
+            }]
+
+        else:
+            print("Invalid choice.")
+            return
+
+        shipment = create_shipment(
+            store,
+            ship_id,
+            customer_id,
+            lines,
+            date.today()
+        )
+
+        print("\nShipment created successfully!")
+        print("Shipment ID:", shipment.ship_id)
+        print("Customer:", shipment.customer_id)
+        print("Ship Date:", shipment.ship_date)
+
+    except Exception as error:
+        print("Error:", error)
+
+
+# --------------------------------------------------
+# F-06: TRACEABILITY
+# --------------------------------------------------
+
+def trace_menu(store):
+    heading("F-06 - TRACEABILITY QUERIES")
+
+    print("1. Backward Traceability")
+    print("2. Forward Traceability")
+
+    choice = input("\nEnter choice: ").strip()
+
+    try:
+        if choice == "1":
+            serial = input("Enter Finished Product Serial Number: ").strip()
+
+            result = trace_backward(store, serial=serial)
+
+            print("\nBACKWARD TRACE RESULTS")
+            print("Production Orders:", result["production_orders"])
+
+            print("\nMaterial Lots:")
+
+            for lot in result["lot_details"]:
+                print(
+                    "Item:", lot["item_id"],
+                    "| Lot:", lot["lot_number"]
+                )
+
+        elif choice == "2":
+            lot_number = input("Enter Component Lot Number: ").strip()
+            lot = find_lot(store, lot_number)
+
+            result = trace_forward(store, lot.lot_id)
+
+            print("\nFORWARD TRACE RESULTS")
+            print("Production Orders:", result["production_orders"])
+
+            print("\nFinished Products:")
+
+            for serial in result["serials"]:
+                print("-", serial)
+
+            print("Shipments:", result["shipments"])
+            print("Customers:", result["customers"])
+
+        else:
+            print("Invalid choice.")
+
+    except Exception as error:
+        print("Error:", error)
+
+
+# --------------------------------------------------
+# F-07: RECALL SCOPE
+# --------------------------------------------------
 
 def recall_menu(store):
-
-    heading("PRODUCT RECALL MANAGEMENT")
-
-    lot_number = input("Enter affected lot number: ").strip()
+    heading("F-07 - RECALL REPORT")
 
     try:
+        lot_number = input("Enter Affected Lot Number: ").strip()
+
         result = recall_scope(store, lot_number)
 
         print("\nRECALL REPORT")
-        print("-----------------------------")
-
         print("Affected Lot:", result["lot_number"])
 
-        print("\nAffected Production Orders:")
+        print("\nProduction Orders:")
 
         for po in result["production_orders"]:
             print("-", po)
 
-        print("\nAffected Products:")
+        print("\nAffected Serial Numbers:")
 
         for serial in result["serials"]:
             print("-", serial)
@@ -202,8 +444,7 @@ def recall_menu(store):
         for shipment in result["shipments"]:
             print(
                 shipment["ship_id"],
-                "| Customer:",
-                shipment["customer_id"]
+                "| Customer:", shipment["customer_id"]
             )
 
         print("\nAffected Customers:")
@@ -212,96 +453,146 @@ def recall_menu(store):
             print("-", customer)
 
         print("\nProducts Still in Stock:", result["serials_in_stock"])
-        print("Recall report generated successfully.")
 
     except Exception as error:
         print("Error:", error)
 
 
-def hold_menu(store):
+# --------------------------------------------------
+# F-08: HOLD AND RELEASE
+# --------------------------------------------------
 
-    heading("QUALITY HOLD MANAGEMENT")
-
-    lot_number = input("Enter lot number: ").strip()
-
-    lots = store.lots_by_number(lot_number)
-
-    if not lots:
-        print("Lot not found.")
-        return
-
-    lot = lots[0]
-
-    print("\n1. Place Hold")
-    print("2. Release Hold")
-
-    choice = input("\nSelect option: ").strip()
+def hold_release_menu(store):
+    heading("F-08 - HOLD AND RELEASE MANAGEMENT")
 
     try:
-        if choice == "1":
+        lot_number = input("Enter Lot Number: ").strip()
+        lot = find_lot(store, lot_number)
 
-            reason = input("Enter hold reason: ").strip()
+        print("\n1. Place Lot on Hold")
+        print("2. Release Lot")
+
+        choice = input("\nEnter choice: ").strip()
+
+        if choice == "1":
+            reason = input("Enter Hold Reason: ").strip()
 
             place_hold(store, lot.lot_id, reason)
 
             print("\nLot successfully placed on HOLD.")
 
         elif choice == "2":
-
-            approval = input("Enter QA approval reference: ").strip()
+            approval = input("Enter QA Approval Reference: ").strip()
 
             release_hold(store, lot.lot_id, approval)
 
             print("\nLot successfully RELEASED.")
 
         else:
-            print("Invalid option.")
+            print("Invalid choice.")
 
-        print("Current Status:", lot.status.value)
+        print("Current Lot Status:", lot.status.value)
 
     except Exception as error:
         print("Error:", error)
 
 
-def main():
+# --------------------------------------------------
+# DASHBOARD
+# --------------------------------------------------
 
+def show_dashboard(store, steel, serials):
+    heading("MANUFACTURING DASHBOARD")
+
+    print("\nRAW MATERIAL LOTS")
+
+    for lot in store.lots.values():
+        print(
+            "Lot:", lot.lot_number,
+            "| Item:", lot.item_id,
+            "| Supplier:", lot.supplier_id,
+            "| Remaining Quantity:", lot.quantity, lot.unit,
+            "| Status:", lot.status.value
+        )
+
+    print("\nFINISHED PRODUCTS")
+
+    for serial in serials:
+        try:
+            product = store.get_serial(serial)
+            print(serial, "| Status:", product.status.value)
+        except Exception:
+            print(serial, "| Not found")
+
+    print("\nSHIPMENTS")
+
+    for ship_id, shipment in store.shipments.items():
+        print(
+            "Shipment:", ship_id,
+            "| Customer:", shipment.customer_id
+        )
+
+# --------------------------------------------------
+# MAIN MENU
+# --------------------------------------------------
+
+def main():
     store, steel, serials = setup_demo()
 
     while True:
-
         heading("MANUFACTURING TRACEABILITY SYSTEM")
 
-        print("1. View Manufacturing Dashboard")
-        print("2. Backward Traceability")
-        print("3. Forward Traceability")
-        print("4. Product Recall Report")
-        print("5. Quality Hold / Release")
+        print("1. Lot Master (F-01)")
+        print("2. Generate Serial Numbers (F-02)")
+        print("3. Material Consumption (F-03)")
+        print("4. Lot Split and Merge (F-04)")
+        print("5. Shipment Management (F-05)")
+        print("6. Traceability Queries (F-06)")
+        print("7. Recall Report (F-07)")
+        print("8. Hold and Release Management (F-08)")
+        print("9. View Dashboard")
         print("0. Exit")
 
-        choice = input("\nEnter your choice: ").strip()
+        print("=" * 55)
+
+        choice = input("Enter your choice: ").strip()
 
         if choice == "1":
-            show_dashboard(store, steel, serials)
+            lot_master_menu(store)
 
         elif choice == "2":
-            backward_trace_menu(store, serials)
+            serial_menu(store, serials)
 
         elif choice == "3":
-            forward_trace_menu(store, steel)
+            consumption_menu(store)
 
         elif choice == "4":
-            recall_menu(store)
+            split_merge_menu(store)
 
         elif choice == "5":
-            hold_menu(store)
+            shipment_menu(store, serials)
+
+        elif choice == "6":
+            trace_menu(store)
+
+        elif choice == "7":
+            recall_menu(store)
+
+        elif choice == "8":
+            hold_release_menu(store)
+
+        elif choice == "9":
+            show_dashboard(store, steel, serials)
 
         elif choice == "0":
             heading("THANK YOU")
-            print("Manufacturing Traceability Completed!")
+            print("Manufacturing Traceability Demo Completed!")
             break
 
         else:
-            print("\nInvalid choice. Please select again.")
+            print("\nInvalid choice. Please select 0-9.")
+
+        pause()
 
 
 if __name__ == "__main__":
