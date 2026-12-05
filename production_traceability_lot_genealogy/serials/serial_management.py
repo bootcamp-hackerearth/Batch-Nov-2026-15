@@ -4,6 +4,10 @@ from datetime import datetime
 import re
 
 
+# TDD Section 19 configuration
+SERIAL_PREFIX_LENGTH = 4
+
+
 def calculate_check_digit(serial_without_check):
     digits = re.sub(r"[^0-9]", "", serial_without_check)
 
@@ -13,6 +17,20 @@ def calculate_check_digit(serial_without_check):
 
 
 def generate_serials(product_code, count):
+    product_code = product_code.strip().upper()
+
+    if (
+        not product_code.isalnum()
+        or len(product_code) != SERIAL_PREFIX_LENGTH
+    ):
+        raise ValueError(
+            f"Product code must contain exactly "
+            f"{SERIAL_PREFIX_LENGTH} alphanumeric characters"
+        )
+
+    if count <= 0:
+        raise ValueError("Count must be positive")
+
     production_date = datetime.now().strftime("%Y%m%d")
 
     for number in range(1, count + 1):
@@ -35,7 +53,11 @@ def validate_serial(serial_no):
 
     product_code, date_part, sequence, check_digit = parts
 
-    if not product_code.isalnum():
+    # Product code must contain exactly 4 alphanumeric characters
+    if (
+        not product_code.isalnum()
+        or len(product_code) != SERIAL_PREFIX_LENGTH
+    ):
         return False
 
     if not date_part.isdigit() or len(date_part) != 8:
@@ -82,8 +104,14 @@ def create_serials(data):
 
         product_code = input("Enter Product Code: ").strip().upper()
 
-        if not product_code or not product_code.isalnum():
-            raise ValueError("Product Code must contain letters or digits only")
+        if (
+            not product_code.isalnum()
+            or len(product_code) != SERIAL_PREFIX_LENGTH
+        ):
+            raise ValueError(
+                f"Product Code must contain exactly "
+                f"{SERIAL_PREFIX_LENGTH} alphanumeric characters"
+            )
 
         existing = {
             item["serial_no"] for item in data["serials"]
@@ -118,12 +146,16 @@ def create_serials(data):
         print("Invalid input:", error)
 
 
-
 def register_serial(data):
-    serial_no = input("Enter Serial Number to Register: ").strip().upper()
+    serial_no = input(
+        "Enter Serial Number to Register: "
+    ).strip().upper()
 
     if not validate_serial(serial_no):
-        print("Registration rejected: Invalid serial number or check digit!")
+        print(
+            "Registration rejected: Invalid serial number, "
+            "product code length, or check digit!"
+        )
         return
 
     existing = {
@@ -158,7 +190,6 @@ def register_serial(data):
     print("Serial registered successfully!")
 
 
-
 def view_serials(data):
     if not data["serials"]:
         print("No serials available. Please generate serials first.")
@@ -170,7 +201,10 @@ def view_serials(data):
         print("--------------------------------")
         print("Serial Number:", serial["serial_no"])
         print("Production Order:", serial["order_id"])
-        print("Raw Material Lot:", serial.get("lot_id", "Not Available"))
+        print(
+            "Raw Material Lot:",
+            serial.get("lot_id", "Not Available")
+        )
         print(
             "Status:",
             "Shipped" if serial.get("shipped", False) else "In Stock"
@@ -178,7 +212,7 @@ def view_serials(data):
 
 
 def search_serial(data):
-    serial_no = input("Enter Serial Number: ").strip()
+    serial_no = input("Enter Serial Number: ").strip().upper()
 
     for serial in data["serials"]:
         if serial["serial_no"] == serial_no:
@@ -187,7 +221,6 @@ def search_serial(data):
             return
 
     print("Serial not found")
-
 
 
 def serial_menu(data):
@@ -213,4 +246,3 @@ def serial_menu(data):
             break
         else:
             print("Invalid choice")
-

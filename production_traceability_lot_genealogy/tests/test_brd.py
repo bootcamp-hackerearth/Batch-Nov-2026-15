@@ -5,6 +5,7 @@ from lots.lot_management import split_lot, add_lot, record_genealogy
 from production.production_management import create_order
 from shipments.shipment_management import create_shipment
 from serials.serial_management import validate_serial, register_serial
+from serials.serial_management import generate_serials
 from shipments.shipment_management import (
     create_shipment,
     create_bulk_lot_shipment
@@ -718,3 +719,35 @@ def test_brd_09_bulk_shipment_rejects_duplicate_shipment_id(
     assert "already exists" in output.lower()
     assert len(data["shipments"]) == 1
     assert data["serials"][0]["shipped"] is False
+
+
+# BRD-10: Serial Product Code Length Validation
+
+def test_brd_10_accepts_four_character_product_code():
+    serial = next(generate_serials("BATT", 1))
+    assert validate_serial(serial) is True
+
+
+def test_brd_10_rejects_three_character_product_code():
+    import pytest
+
+    with pytest.raises(ValueError):
+        list(generate_serials("BAT", 1))
+
+
+def test_brd_10_rejects_five_character_product_code():
+    import pytest
+
+    with pytest.raises(ValueError):
+        list(generate_serials("STEEL", 1))
+
+
+def test_brd_10_rejects_invalid_length_serial():
+    assert validate_serial("BAT-20261205-000001-9") is False
+
+
+def test_brd_10_rejects_non_alphanumeric_product_code():
+    import pytest
+
+    with pytest.raises(ValueError):
+        list(generate_serials("BA!T", 1))
