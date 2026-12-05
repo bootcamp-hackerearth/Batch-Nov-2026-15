@@ -158,3 +158,21 @@ def test_serial_creation_rejects_unknown_lot_and_duplicates():
 
     assert len(serials_by_id) == 1
     assert lots_by_id["FIN-501"]["serial_numbers"] == ["GEARX-20261204-000001-8"]
+
+
+# BUG-009: Merging consumed, zero-quantity, or identical source lots must be rejected
+def test_merge_rejects_consumed_or_zero_qty_lots():
+    lots_by_id = {
+        "LOT-001": {"lot_id": "LOT-001", "item_id": "STEEL-01", "supplier_id": "SUP-A", "qty": 0.0, "status": "consumed"},
+        "LOT-001-S2": {"lot_id": "LOT-001-S2", "item_id": "STEEL-01", "supplier_id": "SUP-A", "qty": 40.0, "status": "available"},
+    }
+
+    with pytest.raises(ValueError, match="consumed or zero-quantity"):
+        merge_lots([lots_by_id["LOT-001"], lots_by_id["LOT-001-S2"]], "LOT-004", lots_by_id=lots_by_id)
+
+    with pytest.raises(ValueError, match="distinct"):
+        merge_lots([lots_by_id["LOT-001-S2"], lots_by_id["LOT-001-S2"]], "LOT-004", lots_by_id=lots_by_id)
+
+    assert "LOT-004" not in lots_by_id
+    assert lots_by_id["LOT-001-S2"]["qty"] == 40.0
+    assert lots_by_id["LOT-001-S2"]["status"] == "available"
