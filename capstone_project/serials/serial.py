@@ -22,7 +22,8 @@ class Serial(Base):
 
     po_id: Mapped[int] = mapped_column(
         ForeignKey("production_order.po_id"),
-        nullable=False
+        nullable=False,
+        index = true
     )
 
     produced_at: Mapped[datetime] = mapped_column(
