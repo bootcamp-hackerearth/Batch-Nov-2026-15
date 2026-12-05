@@ -2,16 +2,17 @@
 from models import ProductionOrder
 
 
+
 def create_order(data):
     try:
-        order_id = input("Enter Order ID: ")
+        order_id = input("Enter Order ID: ").strip()
 
         if any(order["order_id"] == order_id
                for order in data["orders"]):
             print("Order already exists!")
             return
 
-        lot_id = input("Enter Raw Material Lot ID: ")
+        lot_id = input("Enter Raw Material Lot ID: ").strip()
 
         lot = next(
             (item for item in data["lots"]
@@ -20,11 +21,12 @@ def create_order(data):
         )
 
         if lot is None:
-            print("Lot not found")
+            print("Lot not found!")
             return
 
-        if lot["status"] == "Hold":
-            print("Lot is on hold")
+        # T-03: Prevent consumption of held lots
+        if lot.get("status", "Available") == "Hold":
+            print("Error: Lot is on HOLD. Production consumption rejected!")
             return
 
         quantity = float(input("Enter Production Quantity: "))
@@ -33,7 +35,7 @@ def create_order(data):
             raise ValueError("Quantity must be positive")
 
         if quantity > lot["quantity"]:
-            print("Insufficient raw material quantity")
+            print("Insufficient raw material quantity!")
             return
 
         order = ProductionOrder(order_id, lot_id, quantity)
