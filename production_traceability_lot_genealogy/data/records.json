@@ -74,6 +74,18 @@
                 "LOT-B9FF71D1"
             ],
             "creation_reason": "can able to handle"
+        },
+        {
+            "lot_id": "LOT-65CDF704",
+            "material": "battery",
+            "item_id": "BATT-001",
+            "lot_number": "BATCH-2026-001",
+            "quantity": 100.0,
+            "unit": "pcs",
+            "received_at": "2026-12-05T01:47:09.528925+00:00",
+            "supplier_id": "SUP-001",
+            "supplier_lot_no": "ABC-2026-590",
+            "status": "Hold"
         }
     ],
     "orders": [],
