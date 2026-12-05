@@ -1,6 +1,7 @@
 
+
 def backward_trace(data):
-    serial_no = input("Enter Finished Product Serial Number: ")
+    serial_no = input("Enter Finished Product Serial Number: ").strip()
 
     serial = next(
         (item for item in data["serials"]
@@ -18,11 +19,12 @@ def backward_trace(data):
         None
     )
 
-    lot = next(
-        (item for item in data["lots"]
-         if item["lot_id"] == serial["lot_id"]),
-        None
-    )
+    # Support multiple raw material lots
+    lot_ids = serial.get("lot_ids", [])
+
+    # Support existing records with a single lot_id
+    if not lot_ids and serial.get("lot_id"):
+        lot_ids = [serial["lot_id"]]
 
     print("\n--- BACKWARD TRACE ---")
     print("Serial Number:", serial_no)
@@ -30,9 +32,29 @@ def backward_trace(data):
     if order:
         print("Production Order:", order["order_id"])
 
-    if lot:
-        print("Raw Material Lot:", lot["lot_id"])
-        print("Material:", lot["material"])
+        # Include order-level lot references if available
+        order_lot_ids = order.get("lot_ids", [])
+        if order_lot_ids:
+            lot_ids = list(set(lot_ids + order_lot_ids))
+
+    print("\nRaw Material Lots:")
+
+    if not lot_ids:
+        print("No raw material lots linked to this serial")
+        return
+
+    for lot_id in lot_ids:
+        lot = next(
+            (item for item in data["lots"]
+             if item["lot_id"] == lot_id),
+            None
+        )
+
+        if lot:
+            print("Lot ID:", lot["lot_id"])
+            print("Material:", lot["material"])
+        else:
+            print("Lot not found:", lot_id)
 
 
 def forward_trace(data):

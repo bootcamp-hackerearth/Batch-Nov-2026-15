@@ -8,7 +8,7 @@ def generate_serials(prefix, count):
 
 
 def create_serials(data):
-    order_id = input("Enter Production Order ID: ")
+    order_id = input("Enter Production Order ID: ").strip()
 
     order = next(
         (item for item in data["orders"]
@@ -26,9 +26,14 @@ def create_serials(data):
         if count <= 0:
             raise ValueError("Count must be positive")
 
-        prefix = input("Enter Serial Prefix: ")
+        prefix = input("Enter Serial Prefix: ").strip()
 
-        existing = {item["serial_no"] for item in data["serials"]}
+        if not prefix:
+            raise ValueError("Prefix cannot be empty")
+
+        existing = {
+            item["serial_no"] for item in data["serials"]
+        }
 
         generated = list(generate_serials(prefix, count))
 
@@ -48,20 +53,36 @@ def create_serials(data):
 
             print("Generated:", number)
 
+        print("Serials generated successfully!")
+
     except ValueError as error:
         print("Invalid input:", error)
 
 
 def view_serials(data):
+    if not data["serials"]:
+        print("No serials available. Please generate serials first.")
+        return
+
+    print("\n--- ALL SERIALS ---")
+
     for serial in data["serials"]:
-        print(serial)
+        print("--------------------------------")
+        print("Serial Number:", serial["serial_no"])
+        print("Production Order:", serial["order_id"])
+        print("Raw Material Lot:", serial.get("lot_id", "Not Available"))
+        print(
+            "Status:",
+            "Shipped" if serial.get("shipped", False) else "In Stock"
+        )
 
 
 def search_serial(data):
-    serial_no = input("Enter Serial Number: ")
+    serial_no = input("Enter Serial Number: ").strip()
 
     for serial in data["serials"]:
         if serial["serial_no"] == serial_no:
+            print("\nSerial Found:")
             print(serial)
             return
 
@@ -76,7 +97,7 @@ def serial_menu(data):
         print("3. Search Serial")
         print("4. Back")
 
-        choice = input("Enter choice: ")
+        choice = input("Enter choice: ").strip()
 
         if choice == "1":
             create_serials(data)
