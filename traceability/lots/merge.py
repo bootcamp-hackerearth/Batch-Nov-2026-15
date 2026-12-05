@@ -10,12 +10,20 @@ def merge_lots(source_lots, new_lot_id, lots_by_id=None):
     if len(source_lots) < 2:
         raise ValueError("Rejected (422 [Invalid Input]): Need at least 2 lots to merge")
 
+    # Block merging the exact same lot with itself
+    if len({lot["lot_id"] for lot in source_lots}) != len(source_lots):
+        raise ValueError("Rejected (422 [Invalid Input]): Source lots must be distinct")
+
     # Block merge if any lot is on hold (R-02 [Rule 02: Hold Block])
-    if any(lot["status"] == "hold" for lot in source_lots):
+    if any(lot.get("status") == "hold" for lot in source_lots):
         raise ValueError("Blocked (409 [Hold Conflict]): Cannot merge a lot on hold")
 
+    # Block merge if any lot is already consumed or has zero quantity
+    if any(lot.get("status") == "consumed" or float(lot.get("qty", 0.0)) <= 0 for lot in source_lots):
+        raise ValueError("Rejected (422 [Invalid Input]): Cannot merge consumed or zero-quantity lots")
+
     # Set of (item_id, supplier_id) tuples ensures all lots match (R-04 [Rule 04])
-    item_supplier_pairs = {(lot["item_id"], lot["supplier_id"]) for lot in source_lots}
+    item_supplier_pairs = {(lot["item_id"], lot.get("supplier_id")) for lot in source_lots}
     if len(item_supplier_pairs) != 1:
         raise ValueError("Rejected (422 [Invalid Input]): Lots must share the same item and supplier")
 
