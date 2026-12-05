@@ -342,11 +342,13 @@ def test_brd_06_recall_excludes_unrelated_shipments(
 # BRD-07: 12-month / 1-million-link performance
 # ------------------------------------------------
 
-@pytest.mark.skip(
-    reason="Run after optimizing genealogy traversal with an adjacency index."
-)
 def test_brd_07_trace_one_million_genealogy_links():
     import time
+
+    from trace.traceability import (
+        get_descendant_lots,
+        build_genealogy_indexes
+    )
 
     links = [
         {
@@ -360,12 +362,27 @@ def test_brd_07_trace_one_million_genealogy_links():
 
     start = time.perf_counter()
 
-    reached = get_descendant_lots(data, "ROOT")
+    indexes = build_genealogy_indexes(data)
+
+    reached = get_descendant_lots(
+        data,
+        "ROOT",
+        indexes
+    )
 
     elapsed = time.perf_counter() - start
 
+    print("\n===== BRD-07 PERFORMANCE =====")
+    print("Total genealogy links:", len(links))
+    print("Reached lots:", len(reached))
+    print("Execution time:", round(elapsed, 2), "seconds")
+    print("SLA limit: 300 seconds")
+
     assert len(reached) == 1_000_001
     assert elapsed < 300
+
+    print("BRD-07: PASSED")
+
 
 
 # ------------------------------------------------

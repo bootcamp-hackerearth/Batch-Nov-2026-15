@@ -16,10 +16,10 @@ def add_lot(data):
         print("Enter the raw material details.")
         print("Examples are provided for reference.\n")
 
-        material = input("Material (e.g., Steel): ").strip()
+        material = input("Material (e.g., Battery): ").strip()
 
         item_id = input(
-            "Item ID (e.g., STEEL-001): "
+            "Item ID (e.g., Battery-001): "
         ).strip().upper()
 
         lot_number = input(
@@ -31,11 +31,11 @@ def add_lot(data):
         ))
 
         unit = input(
-            "Unit (kg/pcs/litres): "
+            "Unit (KG/piece/litres): "
         ).strip().lower()
 
         supplier_id = input(
-            "Supplier ID (e.g., SUP-001): "
+            "Supplier ID (e.g., Supplier-001): "
         ).strip().upper()
 
         supplier_lot_no = input(

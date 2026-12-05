@@ -1,3 +1,19 @@
+from collections import defaultdict, deque
+
+
+def build_genealogy_indexes(data):
+    children_by_parent = defaultdict(list)
+    parents_by_child = defaultdict(list)
+
+    for link in data.get("genealogy_links", []):
+        parent_id = link.get("parent_lot_id")
+        child_id = link.get("child_lot_id")
+
+        if parent_id and child_id:
+            children_by_parent[parent_id].append(child_id)
+            parents_by_child[child_id].append(parent_id)
+
+    return children_by_parent, parents_by_child
 
 def get_serial_lot_ids(serial):
     lot_ids = set(serial.get("lot_ids", []))
@@ -25,40 +41,48 @@ def get_order_lot_ids(data, order):
     return lot_ids
 
 
-def get_descendant_lots(data, starting_lot_id):
+
+def get_descendant_lots(data, starting_lot_id, indexes=None):
+    if indexes is None:
+        indexes = build_genealogy_indexes(data)
+
+    children_by_parent, _ = indexes
+
     reached = {starting_lot_id}
-    queue = [starting_lot_id]
+    queue = deque([starting_lot_id])
 
     while queue:
-        current_id = queue.pop(0)
+        current_id = queue.popleft()
 
-        for link in data.get("genealogy_links", []):
-            if link.get("parent_lot_id") == current_id:
-                child_id = link.get("child_lot_id")
-
-                if child_id and child_id not in reached:
-                    reached.add(child_id)
-                    queue.append(child_id)
+        for child_id in children_by_parent.get(current_id, []):
+            if child_id not in reached:
+                reached.add(child_id)
+                queue.append(child_id)
 
     return reached
 
 
-def get_ancestor_lots(data, starting_lot_ids):
+
+
+def get_ancestor_lots(data, starting_lot_ids, indexes=None):
+    if indexes is None:
+        indexes = build_genealogy_indexes(data)
+
+    _, parents_by_child = indexes
+
     reached = set(starting_lot_ids)
-    queue = list(starting_lot_ids)
+    queue = deque(starting_lot_ids)
 
     while queue:
-        current_id = queue.pop(0)
+        current_id = queue.popleft()
 
-        for link in data.get("genealogy_links", []):
-            if link.get("child_lot_id") == current_id:
-                parent_id = link.get("parent_lot_id")
-
-                if parent_id and parent_id not in reached:
-                    reached.add(parent_id)
-                    queue.append(parent_id)
+        for parent_id in parents_by_child.get(current_id, []):
+            if parent_id not in reached:
+                reached.add(parent_id)
+                queue.append(parent_id)
 
     return reached
+
 
 
 def get_affected_records(data, reached_lot_ids):
@@ -117,7 +141,13 @@ def backward_trace(data):
         return
 
     # Traverse backwards through split and merge genealogy
-    all_lot_ids = get_ancestor_lots(data, lot_ids)
+    indexes = build_genealogy_indexes(data)
+
+    all_lot_ids = get_ancestor_lots(
+        data,
+        lot_ids,
+        indexes
+    )
 
     print("\n--- BACKWARD TRACE ---")
     print("Serial Number:", serial_no)
@@ -156,7 +186,13 @@ def forward_trace(data):
         return
 
     # Traverse forward through split and merge genealogy
-    reached_lot_ids = get_descendant_lots(data, lot_id)
+    indexes = build_genealogy_indexes(data)
+
+    reached_lot_ids = get_descendant_lots(
+        data,
+        lot_id,
+        indexes
+    )
 
     order_ids, affected_serials = get_affected_records(
         data, reached_lot_ids
@@ -220,7 +256,13 @@ def recall_scope(data):
         print("Lot not found")
         return
 
-    reached_lot_ids = get_descendant_lots(data, lot_id)
+    indexes = build_genealogy_indexes(data)
+
+    reached_lot_ids = get_descendant_lots(
+        data,
+        lot_id,
+        indexes
+    )
 
     order_ids, affected_serials = get_affected_records(
         data, reached_lot_ids
