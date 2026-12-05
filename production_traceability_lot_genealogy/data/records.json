@@ -23,15 +23,98 @@
             "material": "steel",
             "item_id": "STEEL-001",
             "lot_number": "BATCH-2026-001",
-            "quantity": 500.0,
+            "quantity": 0,
             "unit": "kg",
             "received_at": "2026-12-05T01:21:34.469206+00:00",
             "supplier_id": "SUP-01",
             "supplier_lot_no": "ABC-2026-567",
-            "status": "Available"
+            "status": "Consumed"
+        },
+        {
+            "lot_id": "LOT-16BD5E25",
+            "material": "steel",
+            "item_id": "STEEL-001",
+            "lot_number": "LOT-A0C020D8",
+            "quantity": 0,
+            "unit": "kg",
+            "received_at": "2026-12-05T01:32:41.507535+00:00",
+            "supplier_id": "SUP-01",
+            "supplier_lot_no": "ABC-2026-567",
+            "status": "Consumed",
+            "parent_lot_id": "LOT-A0C020D7",
+            "creation_reason": "too many to handle"
+        },
+        {
+            "lot_id": "LOT-B9FF71D1",
+            "material": "steel",
+            "item_id": "STEEL-001",
+            "lot_number": "LOT-A0C020D9",
+            "quantity": 0,
+            "unit": "kg",
+            "received_at": "2026-12-05T01:32:41.508549+00:00",
+            "supplier_id": "SUP-01",
+            "supplier_lot_no": "ABC-2026-567",
+            "status": "Consumed",
+            "parent_lot_id": "LOT-A0C020D7",
+            "creation_reason": "too many to handle"
+        },
+        {
+            "lot_id": "LOT-A1FDFB07",
+            "material": "steel",
+            "item_id": "STEEL-001",
+            "lot_number": "LOT-16BD5E28",
+            "quantity": 500.0,
+            "unit": "kg",
+            "received_at": "2026-12-05T01:34:59.863133+00:00",
+            "supplier_id": "SUP-01",
+            "supplier_lot_no": "ABC-2026-567",
+            "status": "Available",
+            "parent_lot_ids": [
+                "LOT-16BD5E25",
+                "LOT-B9FF71D1"
+            ],
+            "creation_reason": "can able to handle"
         }
     ],
     "orders": [],
     "serials": [],
-    "shipments": []
+    "shipments": [],
+    "genealogy_links": [
+        {
+            "link_id": "635fe736-13dc-41ed-97b8-18ee1456c486",
+            "link_type": "SPLIT",
+            "parent_lot_id": "LOT-A0C020D7",
+            "child_lot_id": "LOT-16BD5E25",
+            "quantity": 250.0,
+            "reason": "too many to handle",
+            "created_at": "2026-12-05T01:32:41.508549+00:00"
+        },
+        {
+            "link_id": "09665c30-b03a-4693-bb5a-56f5e755dc7c",
+            "link_type": "SPLIT",
+            "parent_lot_id": "LOT-A0C020D7",
+            "child_lot_id": "LOT-B9FF71D1",
+            "quantity": 250.0,
+            "reason": "too many to handle",
+            "created_at": "2026-12-05T01:32:41.508549+00:00"
+        },
+        {
+            "link_id": "98122d33-47ba-467f-9d49-5f1c724d449b",
+            "link_type": "MERGE",
+            "parent_lot_id": "LOT-16BD5E25",
+            "child_lot_id": "LOT-A1FDFB07",
+            "quantity": 250.0,
+            "reason": "can able to handle",
+            "created_at": "2026-12-05T01:34:59.863133+00:00"
+        },
+        {
+            "link_id": "068f8ec8-ec1f-4db2-acbe-72dd65cb3737",
+            "link_type": "MERGE",
+            "parent_lot_id": "LOT-B9FF71D1",
+            "child_lot_id": "LOT-A1FDFB07",
+            "quantity": 250.0,
+            "reason": "can able to handle",
+            "created_at": "2026-12-05T01:34:59.863133+00:00"
+        }
+    ]
 }
