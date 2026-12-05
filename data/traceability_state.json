@@ -1,0 +1,24 @@
+{
+  "lots": {
+    "LOT-001": {
+      "lot_id": "LOT-001",
+      "item_id": "STEEL-01",
+      "supplier_id": "SUP-A",
+      "lot_number": "BATCH-101",
+      "qty": 100.0,
+      "status": "available"
+    },
+    "LOT-002": {
+      "lot_id": "LOT-002",
+      "item_id": "IRON-02",
+      "supplier_id": "SUP-B",
+      "lot_number": "BATCH-100",
+      "qty": 20.0,
+      "status": "available"
+    }
+  },
+  "serials": {},
+  "shipments": {},
+  "genealogy_links": [],
+  "production_orders": {}
+}
