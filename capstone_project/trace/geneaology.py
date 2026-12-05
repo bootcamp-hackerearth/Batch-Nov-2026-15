@@ -42,7 +42,7 @@ class GenealogyLink(Base):
         Uuid,
         ForeignKey("lot.lot_id"),
         nullable=True,
-        index = true
+        index = True
     )
 
     po_id: Mapped[int | None] = mapped_column(
@@ -59,7 +59,7 @@ class GenealogyLink(Base):
     serial_no: Mapped[str | None] = mapped_column(
         ForeignKey("serial.serial_no"),
         nullable=True,
-        index = true
+        index = True
     )
 
     qty: Mapped[Decimal | None] = mapped_column(
