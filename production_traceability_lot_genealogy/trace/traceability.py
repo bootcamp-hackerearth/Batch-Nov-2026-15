@@ -1,11 +1,99 @@
 
+def get_serial_lot_ids(serial):
+    lot_ids = set(serial.get("lot_ids", []))
+
+    if serial.get("lot_id"):
+        lot_ids.add(serial["lot_id"])
+
+    return lot_ids
+
+
+def get_order_lot_ids(data, order):
+    lot_ids = set(order.get("lot_ids", []))
+
+    if order.get("lot_id"):
+        lot_ids.add(order["lot_id"])
+
+    order_id = order.get("order_id")
+
+    # Include all lots recorded in production consumption
+    for record in data.get("consumptions", []):
+        if record.get("production_order") == order_id:
+            if record.get("lot_id"):
+                lot_ids.add(record["lot_id"])
+
+    return lot_ids
+
+
+def get_descendant_lots(data, starting_lot_id):
+    reached = {starting_lot_id}
+    queue = [starting_lot_id]
+
+    while queue:
+        current_id = queue.pop(0)
+
+        for link in data.get("genealogy_links", []):
+            if link.get("parent_lot_id") == current_id:
+                child_id = link.get("child_lot_id")
+
+                if child_id and child_id not in reached:
+                    reached.add(child_id)
+                    queue.append(child_id)
+
+    return reached
+
+
+def get_ancestor_lots(data, starting_lot_ids):
+    reached = set(starting_lot_ids)
+    queue = list(starting_lot_ids)
+
+    while queue:
+        current_id = queue.pop(0)
+
+        for link in data.get("genealogy_links", []):
+            if link.get("child_lot_id") == current_id:
+                parent_id = link.get("parent_lot_id")
+
+                if parent_id and parent_id not in reached:
+                    reached.add(parent_id)
+                    queue.append(parent_id)
+
+    return reached
+
+
+def get_affected_records(data, reached_lot_ids):
+    affected_order_ids = set()
+
+    # Find orders connected to the reached lots
+    for order in data.get("orders", []):
+        order_lots = get_order_lot_ids(data, order)
+
+        if order_lots.intersection(reached_lot_ids):
+            affected_order_ids.add(order["order_id"])
+
+    # Find serials connected directly to the lots or through orders
+    affected_serials = []
+
+    for serial in data.get("serials", []):
+        serial_lots = get_serial_lot_ids(serial)
+
+        if (
+            serial_lots.intersection(reached_lot_ids)
+            or serial.get("order_id") in affected_order_ids
+        ):
+            affected_serials.append(serial)
+
+    return affected_order_ids, affected_serials
+
 
 def backward_trace(data):
-    serial_no = input("Enter Finished Product Serial Number: ").strip()
+    serial_no = input(
+        "Enter Finished Product Serial Number: "
+    ).strip()
 
     serial = next(
-        (item for item in data["serials"]
-         if item["serial_no"] == serial_no),
+        (item for item in data.get("serials", [])
+         if item.get("serial_no") == serial_no),
         None
     )
 
@@ -14,56 +102,52 @@ def backward_trace(data):
         return
 
     order = next(
-        (item for item in data["orders"]
-         if item["order_id"] == serial["order_id"]),
+        (item for item in data.get("orders", [])
+         if item.get("order_id") == serial.get("order_id")),
         None
     )
 
-    # Support multiple raw material lots
-    lot_ids = serial.get("lot_ids", [])
-
-    # Support existing records with a single lot_id
-    if not lot_ids and serial.get("lot_id"):
-        lot_ids = [serial["lot_id"]]
-
-    print("\n--- BACKWARD TRACE ---")
-    print("Serial Number:", serial_no)
+    lot_ids = get_serial_lot_ids(serial)
 
     if order:
-        print("Production Order:", order["order_id"])
-
-        # Include order-level lot references if available
-        order_lot_ids = order.get("lot_ids", [])
-        if order_lot_ids:
-            lot_ids = list(set(lot_ids + order_lot_ids))
-
-    print("\nRaw Material Lots:")
+        lot_ids.update(get_order_lot_ids(data, order))
 
     if not lot_ids:
         print("No raw material lots linked to this serial")
         return
 
-    for lot_id in lot_ids:
+    # Traverse backwards through split and merge genealogy
+    all_lot_ids = get_ancestor_lots(data, lot_ids)
+
+    print("\n--- BACKWARD TRACE ---")
+    print("Serial Number:", serial_no)
+    print("Production Order:", serial.get("order_id"))
+
+    print("\nRaw Material and Parent Lots:")
+
+    for current_id in sorted(all_lot_ids):
         lot = next(
-            (item for item in data["lots"]
-             if item["lot_id"] == lot_id),
+            (item for item in data.get("lots", [])
+             if item.get("lot_id") == current_id),
             None
         )
 
         if lot:
-            print("Lot ID:", lot["lot_id"])
-            print("Material:", lot["material"])
+            print(
+                "Lot ID:", lot["lot_id"],
+                "| Material:", lot.get("material", "N/A"),
+                "| Status:", lot.get("status", "N/A")
+            )
         else:
-            print("Lot not found:", lot_id)
-
+            print("Lot not found:", current_id)
 
 
 def forward_trace(data):
     lot_id = input("Enter Raw Material Lot ID: ").strip()
 
     lot = next(
-        (item for item in data["lots"]
-         if item["lot_id"] == lot_id),
+        (item for item in data.get("lots", [])
+         if item.get("lot_id") == lot_id),
         None
     )
 
@@ -71,56 +155,64 @@ def forward_trace(data):
         print("Lot not found")
         return
 
+    # Traverse forward through split and merge genealogy
+    reached_lot_ids = get_descendant_lots(data, lot_id)
+
+    order_ids, affected_serials = get_affected_records(
+        data, reached_lot_ids
+    )
+
     print("\n--- FORWARD TRACE ---")
-    print("Raw Material Lot:", lot_id)
+    print("Starting Raw Material Lot:", lot_id)
 
-    affected = [
-        serial for serial in data["serials"]
-        if serial.get("lot_id") == lot_id
-        or lot_id in serial.get("lot_ids", [])
-    ]
+    print("\nReached Lots:")
+    for current_id in sorted(reached_lot_ids):
+        print(current_id)
 
-    if not affected:
-        print("No finished products found")
-        return
+    print("\nProduction Orders:")
+    if order_ids:
+        for order_id in sorted(order_ids):
+            print(order_id)
+    else:
+        print("No production orders found")
 
-    order_ids = set()
+    print("\nAffected Serials:")
+
     shipment_ids = set()
     customer_ids = set()
 
-    for serial in affected:
-        print("\nAffected Serial:", serial["serial_no"])
+    for serial in affected_serials:
+        print(serial["serial_no"])
 
-        order_ids.add(serial["order_id"])
-
-        for shipment in data["shipments"]:
-            if shipment["serial_no"] == serial["serial_no"]:
+        for shipment in data.get("shipments", []):
+            if shipment.get("serial_no") == serial["serial_no"]:
                 shipment_ids.add(shipment["shipment_id"])
 
-                if shipment.get("customer_id"):
-                    customer_ids.add(shipment["customer_id"])
-
-    print("\nProduction Orders:")
-    for order_id in sorted(order_ids):
-        print(order_id)
+                customer_id = shipment.get("customer_id")
+                if customer_id:
+                    customer_ids.add(customer_id)
 
     print("\nAffected Shipments:")
-    for shipment_id in sorted(shipment_ids):
-        print(shipment_id)
+    if shipment_ids:
+        for shipment_id in sorted(shipment_ids):
+            print(shipment_id)
+    else:
+        print("No affected shipments found")
 
     print("\nAffected Customers:")
-    for customer_id in sorted(customer_ids):
-        print(customer_id)
-
-
+    if customer_ids:
+        for customer_id in sorted(customer_ids):
+            print(customer_id)
+    else:
+        print("No affected customers found")
 
 
 def recall_scope(data):
     lot_id = input("Enter Defective Lot ID: ").strip()
 
     lot = next(
-        (item for item in data["lots"]
-         if item["lot_id"] == lot_id),
+        (item for item in data.get("lots", [])
+         if item.get("lot_id") == lot_id),
         None
     )
 
@@ -128,53 +220,43 @@ def recall_scope(data):
         print("Lot not found")
         return
 
-    # Find all downstream lots using genealogy links
-    reached_lot_ids = {lot_id}
-    queue = [lot_id]
+    reached_lot_ids = get_descendant_lots(data, lot_id)
 
-    while queue:
-        current_lot = queue.pop(0)
-
-        for link in data.get("genealogy_links", []):
-            if link.get("parent_lot_id") == current_lot:
-                child_id = link.get("child_lot_id")
-
-                if child_id and child_id not in reached_lot_ids:
-                    reached_lot_ids.add(child_id)
-                    queue.append(child_id)
-
-    # Find serials linked to any reached lot
-    affected = [
-        serial for serial in data["serials"]
-        if serial.get("lot_id") in reached_lot_ids
-        or any(
-            item in reached_lot_ids
-            for item in serial.get("lot_ids", [])
-        )
-    ]
+    order_ids, affected_serials = get_affected_records(
+        data, reached_lot_ids
+    )
 
     print("\n--- RECALL SCOPE ---")
     print("Defective Lot:", lot_id)
 
     print("\nReached Lots:")
-    for reached_id in sorted(reached_lot_ids):
-        print(reached_id)
+    for current_id in sorted(reached_lot_ids):
+        print(current_id)
+
+    print("\nAffected Production Orders:")
+    for order_id in sorted(order_ids):
+        print(order_id)
 
     print("\nAffected Serials:")
-    for serial in affected:
+    for serial in affected_serials:
         print(serial["serial_no"])
 
     print("\nAffected Shipments:")
-    customers = set()
 
-    for serial in affected:
-        for shipment in data["shipments"]:
+    customers = set()
+    shipment_ids = set()
+
+    for serial in affected_serials:
+        for shipment in data.get("shipments", []):
             if shipment.get("serial_no") == serial["serial_no"]:
-                print(shipment["shipment_id"])
+                shipment_ids.add(shipment["shipment_id"])
 
                 customer_id = shipment.get("customer_id")
                 if customer_id:
                     customers.add(customer_id)
+
+    for shipment_id in sorted(shipment_ids):
+        print(shipment_id)
 
     print("\nAffected Customers:")
     if customers:
@@ -183,10 +265,10 @@ def recall_scope(data):
     else:
         print("No affected customers found")
 
-    # Calculate quantity across reached available lots
+    # Calculate remaining stock in reached lots
     available_lots = [
-        item for item in data["lots"]
-        if item["lot_id"] in reached_lot_ids
+        item for item in data.get("lots", [])
+        if item.get("lot_id") in reached_lot_ids
         and item.get("status", "Available") == "Available"
     ]
 
@@ -196,12 +278,11 @@ def recall_scope(data):
     )
 
     shipped_count = sum(
-        1 for serial in affected
+        1 for serial in affected_serials
         if serial.get("shipped", False)
     )
 
     print("\n--- RECALL SUMMARY ---")
-    print("Total Affected Products:", len(affected))
+    print("Total Affected Products:", len(affected_serials))
     print("Shipped Products:", shipped_count)
     print("In-Stock Quantity:", in_stock_qty)
-
