@@ -64,6 +64,12 @@ def build_initial_state() -> dict[str, Any]:
     return state
 
 
+def read_id(prompt: str, default: str = "") -> str:
+    """Normalize identifier inputs (trim whitespace and uppercase) for case-insensitive CLI lookups."""
+    raw = input(prompt).strip().upper()
+    return raw or default
+
+
 def read_float(prompt: str) -> float:
     """Safely parse numeric user input with a clear validation message."""
     raw = input(prompt).strip()
@@ -119,9 +125,9 @@ def run_menu() -> None:
                         print(" ", link)
 
                 case "2":
-                    item_id = input("Item ID (e.g., STEEL-01): ").strip() or "STEEL-01"
-                    supplier_id = input("Supplier ID (e.g., SUP-A): ").strip() or "SUP-A"
-                    lot_number = input("Supplier Batch/Lot No (e.g., BATCH-102): ").strip()
+                    item_id = read_id("Item ID (e.g., STEEL-01): ", default="STEEL-01")
+                    supplier_id = read_id("Supplier ID (e.g., SUP-A): ", default="SUP-A")
+                    lot_number = read_id("Supplier Batch/Lot No (e.g., BATCH-102): ")
                     qty = read_float("Quantity (e.g., 50): ")
 
                     existing_lots = list(state["lots"].values())
@@ -130,7 +136,7 @@ def run_menu() -> None:
                     print("Created:", new_lot)
 
                 case "3":
-                    lot_id = input("Lot ID (e.g., LOT-001): ").strip()
+                    lot_id = read_id("Lot ID (e.g., LOT-001): ")
                     lot = state["lots"].get(lot_id)
                     if lot is None:
                         print(f"Lot {lot_id} not found.")
@@ -141,13 +147,13 @@ def run_menu() -> None:
                         reason = input("Hold reason (e.g., Surface scratch): ").strip()
                         print("Updated:", place_hold(lot, reason))
                     elif action == "release":
-                        qa_ref = input("QA approval code (e.g., QA-PASS-2026): ").strip()
+                        qa_ref = read_id("QA approval code (e.g., QA-PASS-2026): ")
                         print("Updated:", release_lot(lot, qa_ref))
                     else:
                         print("Invalid action. Enter 'hold' or 'release'.")
 
                 case "4":
-                    lot_id = input("Parent Lot ID to split (e.g., LOT-001): ").strip()
+                    lot_id = read_id("Parent Lot ID to split (e.g., LOT-001): ")
                     parent = state["lots"].get(lot_id)
                     if parent is None:
                         print(f"Lot {lot_id} not found.")
@@ -166,9 +172,9 @@ def run_menu() -> None:
                     print("Split successful! Created:", [c["lot_id"] for c in children])
 
                 case "5":
-                    id_a = input("First Lot ID (e.g., LOT-001-S2): ").strip()
-                    id_b = input("Second Lot ID (e.g., LOT-002): ").strip()
-                    new_id = input("New Merged Lot ID (e.g., LOT-003): ").strip()
+                    id_a = read_id("First Lot ID (e.g., LOT-001-S2): ")
+                    id_b = read_id("Second Lot ID (e.g., LOT-002): ")
+                    new_id = read_id("New Merged Lot ID (e.g., LOT-003): ")
 
                     lot_a = state["lots"].get(id_a)
                     lot_b = state["lots"].get(id_b)
@@ -182,10 +188,10 @@ def run_menu() -> None:
                     print("Merged Lot:", merged)
 
                 case "6":
-                    po_id = input("Production Order ID (e.g., PO-2026-01): ").strip() or "PO-2026-01"
-                    comp_id = input("Component Lot ID to consume (e.g., LOT-001-S1): ").strip()
-                    fin_id = input("Finished Lot ID to produce (e.g., FIN-501): ").strip() or "FIN-501"
-                    fin_item = input("Finished Item ID (e.g., GEAR-X): ").strip() or "GEAR-X"
+                    po_id = read_id("Production Order ID (e.g., PO-2026-01): ", default="PO-2026-01")
+                    comp_id = read_id("Component Lot ID to consume (e.g., LOT-001-S1): ")
+                    fin_id = read_id("Finished Lot ID to produce (e.g., FIN-501): ", default="FIN-501")
+                    fin_item = read_id("Finished Item ID (e.g., GEAR-X): ", default="GEAR-X")
                     used_qty = read_float("Quantity to consume (e.g., 40): ")
 
                     if po_id not in state["production_orders"]:
@@ -216,8 +222,8 @@ def run_menu() -> None:
                 case "7":
                     mode = input("Type 'create' to generate serial or 'check' to validate: ").strip().lower()
                     if mode == "create":
-                        fin_id = input("Finished Lot ID (e.g., FIN-501): ").strip()
-                        prefix = input("Prefix (PRODUCT-YYYYMMDD-NNNNNN, e.g., GEARX-20261204-000001): ").strip()
+                        fin_id = read_id("Finished Lot ID (e.g., FIN-501): ")
+                        prefix = read_id("Prefix (PRODUCT-YYYYMMDD-NNNNNN, e.g., GEARX-20261204-000001): ")
                         check = calculate_check_digit(prefix)
                         serial_no = f"{prefix}-{check}"
                         if not is_valid_serial(serial_no):
@@ -229,13 +235,13 @@ def run_menu() -> None:
                             state["lots"][fin_id].setdefault("serial_numbers", []).append(serial_no)
                         print(f"Generated Valid Serial: {serial_no} (check digit={check})")
                     else:
-                        serial_no = input("Enter full serial to verify: ").strip()
+                        serial_no = read_id("Enter full serial to verify: ")
                         print(f"Valid serial? {is_valid_serial(serial_no)}")
 
                 case "8":
-                    ship_id = input("Shipment ID (e.g., SHIP-01): ").strip() or "SHIP-01"
-                    customer_id = input("Customer ID (e.g., CUST-ACME): ").strip() or "CUST-ACME"
-                    lot_id = input("Finished Lot ID to ship (e.g., FIN-501): ").strip()
+                    ship_id = read_id("Shipment ID (e.g., SHIP-01): ", default="SHIP-01")
+                    customer_id = read_id("Customer ID (e.g., CUST-ACME): ", default="CUST-ACME")
+                    lot_id = read_id("Finished Lot ID to ship (e.g., FIN-501): ")
                     if lot_id not in state["lots"]:
                         print(f"Lot {lot_id} not found.")
                         continue
@@ -245,9 +251,9 @@ def run_menu() -> None:
                     print("Shipment Created:", record)
 
                 case "9":
-                    target_input = input(
+                    target_input = read_id(
                         "Enter Lot ID or Serial No to trace/recall (e.g., LOT-001, FIN-501, or GEARX-20261204-000001-3): "
-                    ).strip()
+                    )
                     resolved_lot = resolve_lot_id_from_target(target_input, state["serials"])
                     upstream = list(
                         trace_backward(
