@@ -100,7 +100,7 @@
             "serial_no": "32001",
             "order_id": "23323",
             "lot_id": "LOT-73501C42",
-            "shipped": false
+            "shipped": true
         },
         {
             "serial_no": "32002",
@@ -127,7 +127,14 @@
             "shipped": false
         }
     ],
-    "shipments": [],
+    "shipments": [
+        {
+            "shipment_id": "234",
+            "serial_no": "32001",
+            "customer_id": "45",
+            "shipment_date": "2026-12-05T02:06:50.847908+00:00"
+        }
+    ],
     "genealogy_links": [
         {
             "link_id": "635fe736-13dc-41ed-97b8-18ee1456c486",
