@@ -11,7 +11,7 @@
             "material": "steel",
             "item_id": "21",
             "lot_number": "34",
-            "quantity": 6.0,
+            "quantity": 4.0,
             "unit": "5",
             "received_at": "2026-12-05T01:15:01.253364+00:00",
             "supplier_id": "345",
@@ -93,6 +93,11 @@
             "order_id": "23323",
             "lot_id": "LOT-73501C42",
             "quantity": 34.0
+        },
+        {
+            "order_id": "PO2",
+            "lot_id": "LOT-73501C42",
+            "quantity": 2.0
         }
     ],
     "serials": [
@@ -122,6 +127,24 @@
         },
         {
             "serial_no": "32005",
+            "order_id": "23323",
+            "lot_id": "LOT-73501C42",
+            "shipped": false
+        },
+        {
+            "serial_no": "PO2001",
+            "order_id": "PO2",
+            "lot_id": "LOT-73501C42",
+            "shipped": false
+        },
+        {
+            "serial_no": "STEEL001",
+            "order_id": "23323",
+            "lot_id": "LOT-73501C42",
+            "shipped": false
+        },
+        {
+            "serial_no": "STEEL002",
             "order_id": "23323",
             "lot_id": "LOT-73501C42",
             "shipped": false
