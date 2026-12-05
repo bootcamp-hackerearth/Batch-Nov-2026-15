@@ -5,6 +5,30 @@
             "material": "steel",
             "quantity": 200.0,
             "status": "Available"
+        },
+        {
+            "lot_id": "LOT-73501C42",
+            "material": "steel",
+            "item_id": "21",
+            "lot_number": "34",
+            "quantity": 40.0,
+            "unit": "5",
+            "received_at": "2026-12-05T01:15:01.253364+00:00",
+            "supplier_id": "345",
+            "supplier_lot_no": "345",
+            "status": "Available"
+        },
+        {
+            "lot_id": "LOT-A0C020D7",
+            "material": "steel",
+            "item_id": "STEEL-001",
+            "lot_number": "BATCH-2026-001",
+            "quantity": 500.0,
+            "unit": "kg",
+            "received_at": "2026-12-05T01:21:34.469206+00:00",
+            "supplier_id": "SUP-01",
+            "supplier_lot_no": "ABC-2026-567",
+            "status": "Available"
         }
     ],
     "orders": [],

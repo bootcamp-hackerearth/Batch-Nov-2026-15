@@ -13,7 +13,6 @@ from trace.traceability import (
 
 from holds.hold_management import hold_menu
 
-
 def main():
     data = load_data()
 
@@ -29,7 +28,7 @@ def main():
         print("8. Hold / Release Lot")
         print("9. Exit")
 
-        choice = input("\nEnter your choice: ")
+        choice = input("\nEnter your choice: ").strip()
 
         try:
             if choice == "1":
@@ -67,11 +66,13 @@ def main():
             print("An unexpected error occurred:", error)
 
         finally:
-            save_data(data)
+            try:
+                save_data(data)
+            except Exception as error:
+                print("Error saving data:", error)
 
     print("Data saved successfully!")
     print("Thank you for using Production Traceability System.")
-
 
 if __name__ == "__main__":
     main()
