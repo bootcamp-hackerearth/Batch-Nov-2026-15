@@ -113,8 +113,9 @@ def forward_trace(data):
         print(customer_id)
 
 
+
 def recall_scope(data):
-    lot_id = input("Enter Defective Lot ID: ")
+    lot_id = input("Enter Defective Lot ID: ").strip()
 
     lot = next(
         (item for item in data["lots"]
@@ -128,31 +129,40 @@ def recall_scope(data):
 
     affected = [
         serial for serial in data["serials"]
-        if serial["lot_id"] == lot_id
+        if serial.get("lot_id") == lot_id
+        or lot_id in serial.get("lot_ids", [])
     ]
 
     print("\n--- RECALL SCOPE ---")
     print("Defective Lot:", lot_id)
 
     print("\nAffected Serials:")
-
     for serial in affected:
         print(serial["serial_no"])
 
     print("\nAffected Shipments:")
+    customers = set()
 
     for serial in affected:
-        if serial["shipped"]:
-            for shipment in data["shipments"]:
-                if shipment["serial_no"] == serial["serial_no"]:
-                    print(shipment["shipment_id"])
+        for shipment in data["shipments"]:
+            if shipment.get("serial_no") == serial["serial_no"]:
+                print(shipment["shipment_id"])
+
+                customer_id = shipment.get("customer_id")
+                if customer_id:
+                    customers.add(customer_id)
+
+    print("\nAffected Customers:")
+    if customers:
+        for customer_id in sorted(customers):
+            print(customer_id)
+    else:
+        print("No affected customers found")
 
     shipped_count = sum(
-        1 for serial in affected if serial["shipped"]
+        1 for serial in affected
+        if serial.get("shipped", False)
     )
-
-    stock_count = len(affected) - shipped_count
 
     print("\nTotal Affected Products:", len(affected))
     print("Shipped Products:", shipped_count)
-    print("Products in Stock:", stock_count)
