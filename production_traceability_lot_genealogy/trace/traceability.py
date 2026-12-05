@@ -57,8 +57,9 @@ def backward_trace(data):
             print("Lot not found:", lot_id)
 
 
+
 def forward_trace(data):
-    lot_id = input("Enter Raw Material Lot ID: ")
+    lot_id = input("Enter Raw Material Lot ID: ").strip()
 
     lot = next(
         (item for item in data["lots"]
@@ -75,15 +76,41 @@ def forward_trace(data):
 
     affected = [
         serial for serial in data["serials"]
-        if serial["lot_id"] == lot_id
+        if serial.get("lot_id") == lot_id
+        or lot_id in serial.get("lot_ids", [])
     ]
 
     if not affected:
         print("No finished products found")
         return
 
+    order_ids = set()
+    shipment_ids = set()
+    customer_ids = set()
+
     for serial in affected:
-        print("Affected Serial:", serial["serial_no"])
+        print("\nAffected Serial:", serial["serial_no"])
+
+        order_ids.add(serial["order_id"])
+
+        for shipment in data["shipments"]:
+            if shipment["serial_no"] == serial["serial_no"]:
+                shipment_ids.add(shipment["shipment_id"])
+
+                if shipment.get("customer_id"):
+                    customer_ids.add(shipment["customer_id"])
+
+    print("\nProduction Orders:")
+    for order_id in sorted(order_ids):
+        print(order_id)
+
+    print("\nAffected Shipments:")
+    for shipment_id in sorted(shipment_ids):
+        print(shipment_id)
+
+    print("\nAffected Customers:")
+    for customer_id in sorted(customer_ids):
+        print(customer_id)
 
 
 def recall_scope(data):
