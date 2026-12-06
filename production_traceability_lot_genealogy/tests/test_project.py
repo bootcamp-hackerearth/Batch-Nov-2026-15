@@ -1,11 +1,9 @@
-
 import pytest
-
 from models import Lot, ProductionOrder, Serial, Shipment
 from serials.serial_management import generate_serials, validate_serial
 
 
-# ---------------- LOT MANAGEMENT ----------------
+# LOT MANAGEMENT
 
 def test_lot_creation():
     lot = Lot("LOT001", "Steel", 100)
@@ -26,7 +24,7 @@ def test_lot_display(capsys):
     assert "Steel" in output.out
 
 
-# ---------------- PRODUCTION MANAGEMENT ----------------
+# PRODUCTION MANAGEMENT
 
 def test_production_order_creation():
     order = ProductionOrder("PO001", "LOT001", 50)
@@ -36,7 +34,7 @@ def test_production_order_creation():
     assert order.quantity == 50
 
 
-# ---------------- SERIAL MANAGEMENT ----------------
+# SERIAL MANAGEMENT 
 
 def test_serial_creation():
     serial = Serial("SN001", "PO001")
@@ -46,13 +44,12 @@ def test_serial_creation():
 
 
 def test_generate_serials():
-    serials = list(generate_serials("SN", 3))
+    serials = list(generate_serials("STEL", 3))
 
     assert len(serials) == 3
 
-    assert serials[0].startswith("SN-")
-    assert serials[1].startswith("SN-")
-    assert serials[2].startswith("SN-")
+    for serial in serials:
+        assert serial.startswith("STEL-")
 
     assert all(validate_serial(number) for number in serials)
 
@@ -61,7 +58,7 @@ def test_generate_serials():
     assert sequences == ["000001", "000002", "000003"]
 
 
-# ---------------- SHIPMENT MANAGEMENT ----------------
+# SHIPMENT MANAGEMENT 
 
 def test_shipment_creation():
     shipment = Shipment("SHIP001", "SN001")
@@ -70,7 +67,7 @@ def test_shipment_creation():
     assert shipment.serial_no == "SN001"
 
 
-# ---------------- TRACEABILITY ----------------
+# TRACEABILITY 
 
 def test_backward_trace_data():
     data = {
@@ -130,7 +127,7 @@ def test_forward_trace_data():
     assert len(affected) == 2
 
 
-# ---------------- HOLD / RELEASE ----------------
+#  HOLD / RELEASE 
 
 def test_hold_lot():
     lot = Lot("LOT001", "Steel", 100)
@@ -149,7 +146,7 @@ def test_release_lot():
     assert lot.status == "Available"
 
 
-# ---------------- QUANTITY VALIDATION ----------------
+#  QUANTITY VALIDATION 
 
 def test_quantity_is_positive():
     lot = Lot("LOT001", "Steel", 100)

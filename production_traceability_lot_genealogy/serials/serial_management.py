@@ -1,20 +1,20 @@
-
 from models import Serial
 from datetime import datetime
 import re
 
 
 # TDD Section 19 configuration
+
 SERIAL_PREFIX_LENGTH = 4
 
+# CALCULATING CHECK DIGIT
 
 def calculate_check_digit(serial_without_check):
     digits = re.sub(r"[^0-9]", "", serial_without_check)
-
     total = sum(int(digit) for digit in digits)
-
     return str(total % 10)
 
+# GENERATING SERIALS - (FINISHED PRODUCT ID)
 
 def generate_serials(product_code, count):
     product_code = product_code.strip().upper()
@@ -24,8 +24,8 @@ def generate_serials(product_code, count):
         or len(product_code) != SERIAL_PREFIX_LENGTH
     ):
         raise ValueError(
-            f"Product code must contain exactly "
-            f"{SERIAL_PREFIX_LENGTH} alphanumeric characters"
+            "Product code must contain exactly "
+            "{} alphanumeric characters".format(SERIAL_PREFIX_LENGTH)
         )
 
     if count <= 0:
@@ -34,16 +34,24 @@ def generate_serials(product_code, count):
     production_date = datetime.now().strftime("%Y%m%d")
 
     for number in range(1, count + 1):
-        sequence = f"{number:06d}"
+        sequence = "{:06d}".format(number)
 
         serial_without_check = (
-            f"{product_code}-{production_date}-{sequence}"
+            "{}-{}-{}".format(
+                product_code,
+                production_date,
+                sequence
+            )
         )
 
         check_digit = calculate_check_digit(serial_without_check)
 
-        yield f"{serial_without_check}-{check_digit}"
+        yield "{}-{}".format(
+            serial_without_check,
+            check_digit
+        )
 
+# VALIDATE SERIAL
 
 def validate_serial(serial_no):
     parts = serial_no.split("-")
@@ -53,7 +61,6 @@ def validate_serial(serial_no):
 
     product_code, date_part, sequence, check_digit = parts
 
-    # Product code must contain exactly 4 alphanumeric characters
     if (
         not product_code.isalnum()
         or len(product_code) != SERIAL_PREFIX_LENGTH
@@ -75,13 +82,53 @@ def validate_serial(serial_no):
         return False
 
     serial_without_check = (
-        f"{product_code}-{date_part}-{sequence}"
+        "{}-{}-{}".format(product_code, date_part, sequence)
     )
 
     expected_digit = calculate_check_digit(serial_without_check)
 
     return check_digit == expected_digit
 
+# DISPLAY IN TABLE FORMAT
+
+def display_serial_table(serials):
+    print("\n" + "=" * 100)
+    print("                         SERIAL INVENTORY")
+    print("=" * 100)
+
+    print(
+        "{:<5} {:<35} {:<18} {:<18} {:<15}".format(
+            "No.",
+            "SERIAL NUMBER",
+            "ORDER ID",
+            "LOT ID",
+            "STATUS"
+        )
+    )
+
+    print("-" * 100)
+
+    for index, serial in enumerate(serials, start=1):
+        status = (
+            "Shipped"
+            if serial.get("shipped", False)
+            else "In Stock"
+        )
+
+        print(
+            "{:<5} {:<35} {:<18} {:<18} {:<15}".format(
+                index,
+                serial.get("serial_no", "N/A"),
+                serial.get("order_id", "N/A"),
+                serial.get("lot_id", "N/A"),
+                status
+            )
+        )
+
+    print("=" * 100)
+    print("Total Serials:", len(serials))
+
+# CREATING SERIALS (FINISHED PRODUCT)
 
 def create_serials(data):
     order_id = input("Enter Production Order ID: ").strip()
@@ -102,15 +149,19 @@ def create_serials(data):
         if count <= 0:
             raise ValueError("Count must be positive")
 
-        product_code = input("Enter Product Code: ").strip().upper()
+        product_code = input(
+            "Enter Product Code: "
+        ).strip().upper()
 
         if (
             not product_code.isalnum()
             or len(product_code) != SERIAL_PREFIX_LENGTH
         ):
             raise ValueError(
-                f"Product Code must contain exactly "
-                f"{SERIAL_PREFIX_LENGTH} alphanumeric characters"
+                "Product Code must contain exactly "
+                "{} alphanumeric characters".format(
+                    SERIAL_PREFIX_LENGTH
+                )
             )
 
         existing = {
@@ -128,23 +179,35 @@ def create_serials(data):
                 print("Invalid serial number:", number)
                 return
 
+        new_serials = []
+
         for number in generated:
             serial = Serial(number, order_id)
 
-            data["serials"].append({
+            record = {
                 "serial_no": serial.serial_no,
                 "order_id": serial.order_id,
                 "lot_id": order["lot_id"],
                 "shipped": False
-            })
+            }
 
-            print("Generated:", number)
+            data["serials"].append(record)
+            new_serials.append(record)
 
-        print("Serials generated successfully!")
+        print("\n" + "=" * 100)
+        print("                   SERIALS GENERATED SUCCESSFULLY")
+        print("=" * 100)
+        print("Production Order ID :", order_id)
+        print("Raw Material Lot ID :", order["lot_id"])
+        print("Product Code        :", product_code)
+        print("Total Generated     :", len(new_serials))
+
+        display_serial_table(new_serials)
 
     except ValueError as error:
         print("Invalid input:", error)
 
+# REGISTERING SERIALS
 
 def register_serial(data):
     serial_no = input(
@@ -180,48 +243,51 @@ def register_serial(data):
 
     serial = Serial(serial_no, order_id)
 
-    data["serials"].append({
+    record = {
         "serial_no": serial.serial_no,
         "order_id": serial.order_id,
         "lot_id": order["lot_id"],
         "shipped": False
-    })
+    }
 
-    print("Serial registered successfully!")
+    data["serials"].append(record)
 
+    print("\n" + "=" * 85)
+    print("                  SERIAL REGISTERED SUCCESSFULLY")
+    print("=" * 85)
+
+    display_serial_table([record])
+
+# VIEW SERIALS
 
 def view_serials(data):
     if not data["serials"]:
         print("No serials available. Please generate serials first.")
         return
 
-    print("\n--- ALL SERIALS ---")
-
-    for serial in data["serials"]:
-        print("--------------------------------")
-        print("Serial Number:", serial["serial_no"])
-        print("Production Order:", serial["order_id"])
-        print(
-            "Raw Material Lot:",
-            serial.get("lot_id", "Not Available")
-        )
-        print(
-            "Status:",
-            "Shipped" if serial.get("shipped", False) else "In Stock"
-        )
+    display_serial_table(data["serials"])
 
 
 def search_serial(data):
+    if not data["serials"]:
+        print("No serials available.")
+        return
+
     serial_no = input("Enter Serial Number: ").strip().upper()
 
-    for serial in data["serials"]:
-        if serial["serial_no"] == serial_no:
-            print("\nSerial Found:")
-            print(serial)
-            return
+    matches = [
+        serial for serial in data["serials"]
+        if serial.get("serial_no", "").upper() == serial_no
+    ]
 
-    print("Serial not found")
+    if not matches:
+        print("Serial not found")
+        return
 
+    print("\nSerial Search Result:")
+    display_serial_table(matches)
+
+# SERIAL MENU
 
 def serial_menu(data):
     while True:

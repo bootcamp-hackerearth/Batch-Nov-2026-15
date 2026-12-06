@@ -1,7 +1,48 @@
-
 from datetime import datetime, timezone
 from models import Shipment
 
+# DISPLAYING IN TABLE
+
+def display_table(headers, rows):
+    if not rows:
+        print("No records found.")
+        return
+
+    widths = []
+
+    for index, header in enumerate(headers):
+        max_width = max(
+            len(str(row[index])) for row in rows
+        )
+        widths.append(max(len(header), max_width))
+
+    border = "+" + "+".join(
+        "-" * (width + 2) for width in widths
+    ) + "+"
+
+    print(border)
+
+    print(
+        "| " + " | ".join(
+            header.ljust(widths[index])
+            for index, header in enumerate(headers)
+        ) + " |"
+    )
+
+    print(border)
+
+    for row in rows:
+        print(
+            "| " + " | ".join(
+                str(value).ljust(widths[index])
+                for index, value in enumerate(row)
+            ) + " |"
+        )
+
+    print(border)
+
+
+# VALIDATION FUNCTIONS
 
 def get_serial_lot_ids(serial):
     lot_ids = set()
@@ -19,8 +60,8 @@ def is_linked_to_held_lot(data, serial):
 
     for lot_id in lot_ids:
         lot = next(
-            (item for item in data["lots"]
-             if item["lot_id"] == lot_id),
+            (item for item in data.get("lots", [])
+             if item.get("lot_id") == lot_id),
             None
         )
 
@@ -30,103 +71,146 @@ def is_linked_to_held_lot(data, serial):
     return False
 
 
+def shipment_id_exists(data, shipment_id):
+    return any(
+        item.get("shipment_id") == shipment_id
+        for item in data.get("shipments", [])
+    )
+
+
+# CREATE SINGLE SHIPMENT
+
 def create_shipment(data):
     shipment_id = input("Enter Shipment ID: ").strip()
 
     if not shipment_id:
-        print("Shipment ID cannot be empty!")
+        print("\nShipment ID cannot be empty!")
         return
 
-    if any(item["shipment_id"] == shipment_id
-           for item in data["shipments"]):
-        print("Shipment already exists!")
+    if shipment_id_exists(data, shipment_id):
+        print("\nShipment ID already exists!")
         return
 
     serial_no = input("Enter Serial Number: ").strip()
 
     serial = next(
-        (item for item in data["serials"]
-         if item["serial_no"] == serial_no),
+        (item for item in data.get("serials", [])
+         if item.get("serial_no") == serial_no),
         None
     )
 
     if serial is None:
-        print("Serial not found!")
+        print("\nSerial not found!")
         return
 
     if serial.get("shipped", False):
-        print("Serial already shipped!")
+        print("\nSerial already shipped!")
         return
 
     if is_linked_to_held_lot(data, serial):
-        print("Shipment rejected: Product is linked to a HOLD lot!")
+        print(
+            "\nShipment rejected:",
+            "Product is linked to a HOLD lot!"
+        )
         return
 
     customer_id = input("Enter Customer ID: ").strip()
 
     if not customer_id:
-        print("Customer ID cannot be empty!")
+        print("\nCustomer ID cannot be empty!")
         return
 
     shipment = Shipment(shipment_id, serial_no)
+
     shipment_date = datetime.now(timezone.utc).isoformat()
 
-    data["shipments"].append({
+    shipment_record = {
         "shipment_id": shipment.shipment_id,
         "serial_no": shipment.serial_no,
         "customer_id": customer_id,
         "ship_date": shipment_date,
         "shipment_date": shipment_date
-    })
+    }
+
+    lot_ids = get_serial_lot_ids(serial)
+
+    if len(lot_ids) == 1:
+        shipment_record["lot_id"] = next(iter(lot_ids))
+
+    data.setdefault("shipments", []).append(shipment_record)
 
     serial["shipped"] = True
 
-    print("Shipment created successfully!")
+    print("\n" + "=" * 80)
+    print("                    SHIPMENT CREATED SUCCESSFULLY")
+    print("=" * 80)
 
+    display_table(
+        ["FIELD", "DETAILS"],
+        [
+            ["Shipment ID", shipment_id],
+            ["Serial Number", serial_no],
+            ["Customer ID", customer_id],
+            ["Shipment Date", shipment_date],
+            ["Status", "Shipped"]
+        ]
+    )
+
+    print("=" * 80)
+
+
+# CREATING BULK LOT SHIPMENT
 
 def create_bulk_lot_shipment(data):
     shipment_id = input("Enter Shipment ID: ").strip()
 
     if not shipment_id:
-        print("Shipment ID cannot be empty!")
+        print("\nShipment ID cannot be empty!")
         return
 
-    if any(item["shipment_id"] == shipment_id
-           for item in data["shipments"]):
-        print("Shipment already exists!")
+    if shipment_id_exists(data, shipment_id):
+        print("\nShipment ID already exists!")
         return
 
     lot_id = input("Enter Lot ID: ").strip()
 
     lot = next(
-        (item for item in data["lots"]
-         if item["lot_id"] == lot_id),
+        (item for item in data.get("lots", [])
+         if item.get("lot_id") == lot_id),
         None
     )
 
     if lot is None:
-        print("Lot not found!")
+        print("\nLot not found!")
         return
 
     if lot.get("status", "Available") == "Hold":
-        print("Bulk shipment rejected: Lot is on HOLD!")
+        print("\nBulk shipment rejected: Lot is on HOLD!")
+        return
+
+    if lot.get("status", "Available") == "Consumed":
+        print("\nBulk shipment rejected: Lot is consumed!")
         return
 
     try:
-        quantity = int(input("Enter Shipment Quantity: ").strip())
+        quantity = int(
+            input("Enter Shipment Quantity: ").strip()
+        )
 
         if quantity <= 0:
-            print("Quantity must be positive!")
+            print("\nQuantity must be positive!")
             return
 
     except ValueError:
-        print("Invalid quantity!")
+        print("\nInvalid quantity!")
         return
 
     # Find eligible serials linked to this lot.
+    
     eligible_serials = []
 
-    for serial in data["serials"]:
+    for serial in data.get("serials", []):
+
         if lot_id not in get_serial_lot_ids(serial):
             continue
 
@@ -140,7 +224,7 @@ def create_bulk_lot_shipment(data):
 
     if quantity > len(eligible_serials):
         print(
-            "Insufficient eligible serials!",
+            "\nInsufficient eligible serials!",
             "Available:", len(eligible_serials)
         )
         return
@@ -148,17 +232,18 @@ def create_bulk_lot_shipment(data):
     customer_id = input("Enter Customer ID: ").strip()
 
     if not customer_id:
-        print("Customer ID cannot be empty!")
+        print("\nCustomer ID cannot be empty!")
         return
 
-    # Select the requested number of eligible serials.
     selected_serials = eligible_serials[:quantity]
 
     shipment_date = datetime.now(timezone.utc).isoformat()
 
-    # Create one shipment record per serial, sharing one shipment ID.
+    shipment_rows = []
+
     for serial in selected_serials:
-        data["shipments"].append({
+
+        data.setdefault("shipments", []).append({
             "shipment_id": shipment_id,
             "serial_no": serial["serial_no"],
             "lot_id": lot_id,
@@ -169,52 +254,127 @@ def create_bulk_lot_shipment(data):
 
         serial["shipped"] = True
 
-    print("\nBulk shipment created successfully!")
-    print("Shipment ID:", shipment_id)
-    print("Lot ID:", lot_id)
-    print("Customer ID:", customer_id)
-    print("Total serials shipped:", len(selected_serials))
+        shipment_rows.append([
+            serial["serial_no"],
+            lot_id,
+            customer_id,
+            "Shipped"
+        ])
 
+    print("\n" + "=" * 100)
+    print("                  BULK SHIPMENT CREATED SUCCESSFULLY")
+    print("=" * 100)
+
+    print("Shipment ID  :", shipment_id)
+    print("Shipment Date:", shipment_date)
+
+    print("\nSHIPPED SERIALS")
+
+    display_table(
+        ["SERIAL NUMBER", "LOT ID", "CUSTOMER ID", "STATUS"],
+        shipment_rows
+    )
+
+    print("\n" + "=" * 100)
+    print("Total Serials Shipped:", len(selected_serials))
+    print("=" * 100)
+
+
+# VIEW SHIPMENT
 
 def view_shipments(data):
-    if not data["shipments"]:
-        print("No shipments available")
+    shipments = data.get("shipments", [])
+
+    if not shipments:
+        print("\nNo shipments available.")
         return
 
-    print("\n--- SHIPMENT RECORDS ---")
+    print("\n" + "=" * 120)
+    print("                         SHIPMENT RECORDS")
+    print("=" * 120)
 
-    for shipment in data["shipments"]:
-        print("--------------------------------")
-        print("Shipment ID:", shipment["shipment_id"])
-        print("Serial Number:", shipment["serial_no"])
-        print("Lot ID:", shipment.get("lot_id", "N/A"))
-        print("Customer ID:", shipment.get("customer_id", "N/A"))
-        print(
-            "Shipment Date:",
+    rows = []
+
+    for index, shipment in enumerate(shipments, start=1):
+        rows.append([
+            index,
+            shipment.get("shipment_id", "N/A"),
+            shipment.get("serial_no", "N/A"),
+            shipment.get("lot_id", "N/A"),
+            shipment.get("customer_id", "N/A"),
             shipment.get(
                 "ship_date",
                 shipment.get("shipment_date", "N/A")
             )
-        )
+        ])
 
+    display_table(
+        [
+            "NO.",
+            "SHIPMENT ID",
+            "SERIAL NUMBER",
+            "LOT ID",
+            "CUSTOMER ID",
+            "SHIPMENT DATE"
+        ],
+        rows
+    )
+
+# SHIPMENT SUMMARY
+    
+    unique_shipments = set(
+        shipment.get("shipment_id")
+        for shipment in shipments
+    )
+
+    unique_customers = set(
+        shipment.get("customer_id")
+        for shipment in shipments
+        if shipment.get("customer_id")
+    )
+
+    print("\nSHIPMENT SUMMARY")
+
+    display_table(
+        ["DESCRIPTION", "COUNT"],
+        [
+            ["Total Shipment Records", len(shipments)],
+            ["Unique Shipment IDs", len(unique_shipments)],
+            ["Unique Customers", len(unique_customers)]
+        ]
+    )
+
+    print("=" * 120)
+
+
+# SHIPMENT MENU
 
 def shipment_menu(data):
     while True:
-        print("\n--- SHIPMENT MANAGEMENT ---")
+        print("\n" + "=" * 45)
+        print("              SHIPMENT MANAGEMENT")
+        print("=" * 45)
+
         print("1. Create Single Shipment")
         print("2. Bulk Lot Shipment")
         print("3. View Shipments")
         print("4. Back")
 
+        print("=" * 45)
+
         choice = input("Enter choice: ").strip()
 
         if choice == "1":
             create_shipment(data)
+
         elif choice == "2":
             create_bulk_lot_shipment(data)
+
         elif choice == "3":
             view_shipments(data)
+
         elif choice == "4":
             break
+
         else:
-            print("Invalid choice")
+            print("\nInvalid choice! Please try again.")

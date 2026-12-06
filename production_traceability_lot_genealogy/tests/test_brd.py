@@ -1,6 +1,3 @@
-
-import pytest
-
 from lots.lot_management import split_lot, add_lot, record_genealogy
 from production.production_management import create_order
 from shipments.shipment_management import create_shipment
@@ -13,14 +10,10 @@ from shipments.shipment_management import (
 from trace.traceability import (
     forward_trace,
     recall_scope,
-    get_descendant_lots,
-    get_affected_records
 )
 
 
-# -----------------------------
 # BRD-01: Split quantity rules
-# -----------------------------
 
 def test_brd_01_valid_split(monkeypatch):
     data = {
@@ -39,9 +32,10 @@ def test_brd_01_valid_split(monkeypatch):
     }
 
     inputs = iter([
-        "LOT-01", "2",
-        "CHILD-01", "60",
-        "CHILD-02", "40",
+        "LOT-01",
+        "2",
+        "60",
+        "40",
         "Testing split"
     ])
     monkeypatch.setattr("builtins.input", lambda _: next(inputs))
@@ -119,9 +113,7 @@ def test_brd_01_incorrect_split_total_rejected(monkeypatch):
     assert data["genealogy_links"] == []
 
 
-# ---------------------------------
 # BRD-02: Held lots cannot be used
-# ---------------------------------
 
 def test_brd_02_held_lot_cannot_be_consumed(monkeypatch):
     data = {
@@ -172,9 +164,9 @@ def test_brd_02_held_lot_cannot_be_shipped(monkeypatch):
     assert data["serials"][0]["shipped"] is False
 
 
-# --------------------------------------------
+
 # BRD-03: Lot uniqueness per item and supplier
-# --------------------------------------------
+
 
 def test_brd_03_duplicate_lot_rejected(monkeypatch):
     data = {
@@ -202,9 +194,7 @@ def test_brd_03_duplicate_lot_rejected(monkeypatch):
     assert len(data["lots"]) == 1
 
 
-# --------------------------------------------
 # BRD-04: Genealogy must be append-only
-# --------------------------------------------
 
 def test_brd_04_genealogy_correction_appends_new_link():
     original_link = {
@@ -237,9 +227,9 @@ def test_brd_04_genealogy_correction_appends_new_link():
     assert data["genealogy_links"][1]["reason"] == "Correction reason"
 
 
-# ------------------------------------------------
+
 # BRD-05: Forward trace must include shipped serials
-# ------------------------------------------------
+
 
 def test_brd_05_forward_trace_includes_shipped_serial(
     monkeypatch, capsys
@@ -278,9 +268,8 @@ def test_brd_05_forward_trace_includes_shipped_serial(
     assert "CUSTOMER-01" in output
 
 
-# ------------------------------------------------
 # BRD-06: Recall must exclude unrelated shipments
-# ------------------------------------------------
+
 
 def test_brd_06_recall_excludes_unrelated_shipments(
     monkeypatch, capsys
@@ -343,9 +332,9 @@ def test_brd_06_recall_excludes_unrelated_shipments(
     assert "CUSTOMER-C" not in output
 
 
-# ------------------------------------------------
+
 # BRD-07: 12-month / 1-million-link performance
-# ------------------------------------------------
+
 
 def test_brd_07_trace_one_million_genealogy_links():
     import time
@@ -401,7 +390,7 @@ def test_manual_registration_rejects_invalid_check_digit(
 
     monkeypatch.setattr(
         "builtins.input",
-        lambda _: "STEEL-20261205-000001-0"
+        lambda _: "STEL-20261205-000001-0"
     )
 
     register_serial(data)
@@ -423,7 +412,7 @@ def test_manual_registration_accepts_valid_serial(
     }
 
     inputs = iter([
-        "STEEL-20261205-000001-9",
+        "STEL-20261205-000001-9",
         "ORD-001"
     ])
 
@@ -439,7 +428,7 @@ def test_manual_registration_accepts_valid_serial(
     assert "registered successfully" in output.lower()
     assert len(data["serials"]) == 1
     assert data["serials"][0]["serial_no"] == (
-        "STEEL-20261205-000001-9"
+        "STEL-20261205-000001-9"
     )
     assert data["serials"][0]["order_id"] == "ORD-001"
     assert data["serials"][0]["lot_id"] == "LOT-001"
@@ -448,7 +437,7 @@ def test_manual_registration_accepts_valid_serial(
 def test_manual_registration_rejects_duplicate(
     monkeypatch, capsys
 ):
-    serial_no = "STEEL-20261205-000001-9"
+    serial_no = "STEL-20261205-000001-9"
 
     data = {
         "serials": [{"serial_no": serial_no}],
@@ -477,7 +466,7 @@ def test_manual_registration_rejects_unknown_order(
     }
 
     inputs = iter([
-        "STEEL-20261205-000001-9",
+        "STEL-20261205-000001-9",
         "ORD-999"
     ])
 
@@ -493,9 +482,8 @@ def test_manual_registration_rejects_unknown_order(
     assert "production order not found" in output.lower()
     assert len(data["serials"]) == 0
 
-# ------------------------------------------------
+
 # BRD-08: Invalid check digit rejected at registration
-# ------------------------------------------------
 
 def test_brd_08_invalid_check_digit_rejected(
     monkeypatch, capsys
@@ -504,7 +492,7 @@ def test_brd_08_invalid_check_digit_rejected(
         "serials": []
     }
 
-    invalid_serial = "STEEL-20261205-000001-0"
+    invalid_serial = "STEL-20261205-000001-0"
 
     monkeypatch.setattr(
         "builtins.input",
@@ -520,7 +508,7 @@ def test_brd_08_invalid_check_digit_rejected(
 
 
 def test_brd_08_valid_check_digit_accepted_by_validator():
-    assert validate_serial("STEEL-20261205-000001-9") is True
+    assert validate_serial("STEL-20261205-000001-9") is True
 
 
 def test_brd_08_valid_manual_serial_registration(monkeypatch, capsys):
@@ -537,7 +525,7 @@ def test_brd_08_valid_manual_serial_registration(monkeypatch, capsys):
     }
 
     inputs = iter([
-        "STEEL-20261205-000001-9",
+        "STEL-20261205-000001-9",
         "ORD-001"
     ])
 
@@ -549,13 +537,12 @@ def test_brd_08_valid_manual_serial_registration(monkeypatch, capsys):
 
     assert "registered successfully" in output.lower()
     assert len(data["serials"]) == 1
-    assert data["serials"][0]["serial_no"] == "STEEL-20261205-000001-9"
+    assert data["serials"][0]["serial_no"] == "STEL-20261205-000001-9"
     assert data["serials"][0]["order_id"] == "ORD-001"
     
-
-# ------------------------------------------------
+    
 # BRD-09: Bulk Lot Shipping (F-05, R-02)
-# ------------------------------------------------
+
 
 def test_brd_09_successful_bulk_lot_shipment(monkeypatch):
     data = {
@@ -596,6 +583,8 @@ def test_brd_09_successful_bulk_lot_shipment(monkeypatch):
     assert data["serials"][2]["shipped"] is False
 
 
+# testing bulk shipment rejects hold lot
+
 def test_brd_09_bulk_shipment_rejects_held_lot(
     monkeypatch, capsys
 ):
@@ -621,6 +610,8 @@ def test_brd_09_bulk_shipment_rejects_held_lot(
     assert data["shipments"] == []
     assert data["serials"][0]["shipped"] is False
 
+
+# testing bulk shipment rejects insufficient quantity
 
 def test_brd_09_bulk_shipment_rejects_insufficient_quantity(
     monkeypatch, capsys
@@ -651,6 +642,7 @@ def test_brd_09_bulk_shipment_rejects_insufficient_quantity(
     assert data["shipments"] == []
     assert data["serials"][0]["shipped"] is False
 
+# testing bulk shipment excludes already shipped finished product
 
 def test_brd_09_bulk_shipment_excludes_already_shipped_serials(
     monkeypatch
@@ -688,6 +680,7 @@ def test_brd_09_bulk_shipment_excludes_already_shipped_serials(
     assert "SERIAL-02" in shipped_numbers
     assert "SERIAL-03" in shipped_numbers
 
+# testing bulk shipment rejects duplicate shipment_id
 
 def test_brd_09_bulk_shipment_rejects_duplicate_shipment_id(
     monkeypatch, capsys

@@ -1,4 +1,3 @@
-
 from storage import load_data, save_data
 from lots.lot_management import lot_menu
 from production.production_management import production_menu

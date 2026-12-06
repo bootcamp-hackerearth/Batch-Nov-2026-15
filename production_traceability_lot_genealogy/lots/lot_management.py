@@ -1,14 +1,103 @@
-
 import uuid
+import math
 from datetime import datetime, timezone
-
 from models import Lot
 
+# SUPPORTED UNITS
+
+VALID_UNITS = {
+    "kg": "kg",
+    "g": "g",
+    "piece": "piece",
+    "pieces": "piece",
+    "pcs": "piece",
+    "litre": "litres",
+    "litres": "litres",
+    "liter": "litres",
+    "liters": "litres",
+    "ml": "ml"
+}
+
+# GENERATING LOT ID - UNIQUE ONE
 
 def generate_lot_id():
     """Generate a unique system Lot ID."""
     return f"LOT-{uuid.uuid4().hex[:8].upper()}"
 
+
+def get_unique_lot_id(data):
+    """Generate a Lot ID that does not already exist."""
+    existing_ids = {
+        lot.get("lot_id") for lot in data["lots"]
+    }
+
+    lot_id = generate_lot_id()
+
+    while lot_id in existing_ids:
+        lot_id = generate_lot_id()
+
+    return lot_id
+
+def generate_child_lot_number(data, parent):
+    """Generate a unique child lot number."""
+
+    existing_numbers = {
+        (
+            lot.get("item_id", "").upper(),
+            lot.get("supplier_id", "").upper(),
+            lot.get("lot_number", "").upper()
+        )
+        for lot in data["lots"]
+    }
+
+    while True:
+        child_number = "CH-" + uuid.uuid4().hex[:8].upper()
+
+        unique_key = (
+            parent["item_id"].upper(),
+            parent["supplier_id"].upper(),
+            child_number
+        )
+
+        if unique_key not in existing_numbers:
+            return child_number
+
+# DISPLAYING LOT DETAILS
+
+def display_lot_details(lot):
+    """Display lot information in a readable format."""
+
+    print("\n" + "=" * 55)
+    print("                 LOT DETAILS")
+    print("=" * 55)
+
+    print("\nLOT ID:", lot.get("lot_id", "N/A"))
+
+    print("\n[MATERIAL INFORMATION]")
+    print("Material         :", lot.get("material", "N/A"))
+    print("Item ID          :", lot.get("item_id", "N/A"))
+    print("Lot Number       :", lot.get("lot_number", "N/A"))
+
+    print("\n[QUANTITY INFORMATION]")
+    print(
+        "Quantity         :",
+        lot.get("quantity", "N/A"),
+        lot.get("unit", "")
+    )
+
+    print("\n[SUPPLIER INFORMATION]")
+    print("Supplier ID      :", lot.get("supplier_id", "N/A"))
+    print("Supplier Lot No  :", lot.get("supplier_lot_no", "N/A"))
+
+    print("\n[RECEIPT INFORMATION]")
+    print("Received At      :", lot.get("received_at", "N/A"))
+
+    print("\n[STATUS]")
+    print("Status           :", lot.get("status", "N/A"))
+
+    print("=" * 55)
+
+# ADDING LOT
 
 def add_lot(data):
     try:
@@ -16,7 +105,9 @@ def add_lot(data):
         print("Enter the raw material details.")
         print("Examples are provided for reference.\n")
 
-        material = input("Material (e.g., Battery): ").strip()
+        material = input(
+            "Material (e.g., Battery): "
+        ).strip().title()
 
         item_id = input(
             "Item ID (e.g., Battery-001): "
@@ -28,9 +119,9 @@ def add_lot(data):
 
         quantity = float(input(
             "Quantity (e.g., 500): "
-        ))
+        ).strip())
 
-        unit = input(
+        unit_input = input(
             "Unit (KG/piece/litres): "
         ).strip().lower()
 
@@ -47,37 +138,68 @@ def add_lot(data):
             material,
             item_id,
             lot_number,
-            unit,
+            unit_input,
             supplier_id,
             supplier_lot_no
         ]):
             raise ValueError("All fields are mandatory.")
 
         # Validate quantity
-        if quantity <= 0:
-            raise ValueError("Quantity must be greater than zero.")
-
-        # Validate supported units
-        valid_units = {"kg", "g", "pcs", "litres", "ml"}
-
-        if unit not in valid_units:
+        if not math.isfinite(quantity) or quantity <= 0:
             raise ValueError(
-                "Invalid unit. Use kg, g, pcs, litres or ml."
+                "Quantity must be a finite number greater than zero."
             )
 
-        # Check uniqueness:
-        # (item_id, supplier_id, lot_number)
+        # Validate and normalize unit
+        if unit_input not in VALID_UNITS:
+            raise ValueError(
+                "Invalid unit. Use KG, G, PIECE, PCS, LITRES or ML."
+            )
+
+        unit = VALID_UNITS[unit_input]
+
+        # Check duplicate internal lot entry
         for lot in data["lots"]:
+
+            existing_item = str(
+                lot.get("item_id", "")
+            ).upper()
+
+            existing_supplier = str(
+                lot.get("supplier_id", "")
+            ).upper()
+
+            existing_lot_number = str(
+                lot.get("lot_number", "")
+            ).upper()
+
+            existing_supplier_lot = str(
+                lot.get("supplier_lot_no", "")
+            ).upper()
+
+            # Same internal lot number for same item and supplier
             if (
-                lot.get("item_id", "").upper() == item_id
-                and lot.get("supplier_id", "").upper() == supplier_id
-                and lot.get("lot_number", "").upper() == lot_number
+                existing_item == item_id
+                and existing_supplier == supplier_id
+                and existing_lot_number == lot_number
             ):
                 print("\nDuplicate lot! Lot already exists.")
                 return
 
-        # Generate system Lot ID
-        lot_id = generate_lot_id()
+            # Same supplier batch reference for same supplier
+            if (
+                existing_supplier == supplier_id
+                and existing_supplier_lot == supplier_lot_no
+                and existing_supplier_lot
+            ):
+                print(
+                    "\nDuplicate supplier lot number! "
+                    "This supplier batch already exists."
+                )
+                return
+
+        # Generate unique system Lot ID
+        lot_id = get_unique_lot_id(data)
 
         # Generate receiving timestamp
         received_at = datetime.now(timezone.utc).isoformat()
@@ -85,7 +207,7 @@ def add_lot(data):
         # Create Lot object
         lot = Lot(lot_id, material, quantity)
 
-        # Store complete lot master record
+        # Create complete lot record
         lot_record = {
             "lot_id": lot.lot_id,
             "material": material,
@@ -101,68 +223,81 @@ def add_lot(data):
 
         data["lots"].append(lot_record)
 
-        print("\nLot added successfully!")
-        print("-" * 40)
-        print("Generated Lot ID:", lot_id)
-        print("Material:", material)
-        print("Item ID:", item_id)
-        print("Lot Number:", lot_number)
-        print("Quantity:", quantity, unit)
-        print("Supplier ID:", supplier_id)
-        print("Supplier Lot Number:", supplier_lot_no)
-        print("Status:", lot.status)
-        print("Received At:", received_at)
-        print("-" * 40)
+        print("\n" + "=" * 55)
+        print("          LOT CREATED SUCCESSFULLY")
+        print("=" * 55)
+
+        display_lot_details(lot_record)
 
     except ValueError as error:
         print("\nInvalid input:", error)
 
+# VIEW LOTS
 
 def view_lots(data):
     if not data["lots"]:
         print("\nNo lots available.")
         return
 
-    print("\n--- ALL LOTS ---")
+    print("\n" + "=" * 55)
+    print("                 LOT INVENTORY")
+    print("=" * 55)
 
     for lot in data["lots"]:
-        print("-" * 45)
+        display_lot_details(lot)
 
-        print("Lot ID:", lot.get("lot_id"))
-        print("Material:", lot.get("material"))
-        print("Item ID:", lot.get("item_id", "Not Available"))
-        print("Lot Number:", lot.get("lot_number", "Not Available"))
-        print("Quantity:", lot.get("quantity"))
-        print("Unit:", lot.get("unit", "Not Available"))
-        print("Supplier ID:", lot.get("supplier_id", "Not Available"))
-        print("Supplier Lot Number:", lot.get("supplier_lot_no", "Not Available"))
-        print("Received At:", lot.get("received_at", "Not Available"))
-        print("Status:", lot.get("status"))
+    print("\nTotal Lots:", len(data["lots"]))
+    print("=" * 55)
 
-    print("-" * 45)
-
+# SEARCH LOT
 
 def search_lot(data):
-    lot_id = input("\nEnter Lot ID: ").strip().upper()
+    if not data["lots"]:
+        print("\nNo lots available.")
+        return
+
+    search_value = input(
+        "\nEnter Lot ID, Item ID or Supplier Lot Number: "
+    ).strip().upper()
+
+    if not search_value:
+        print("\nSearch value cannot be empty.")
+        return
+
+    matches = []
 
     for lot in data["lots"]:
-        if lot.get("lot_id", "").upper() == lot_id:
-            print("\n--- LOT FOUND ---")
 
-            for key, value in lot.items():
-                print(f"{key}: {value}")
+        lot_id = str(lot.get("lot_id", "")).upper()
+        item_id = str(lot.get("item_id", "")).upper()
+        supplier_lot = str(
+            lot.get("supplier_lot_no", "")
+        ).upper()
 
-            return
+        if search_value in (
+            lot_id,
+            item_id,
+            supplier_lot
+        ):
+            matches.append(lot)
 
-    print("\nLot not found.")
+    if not matches:
+        print("\nNo matching lot found.")
+        return
 
+    print("\nMatching Lots Found:", len(matches))
+
+    for lot in matches:
+        display_lot_details(lot)
+
+# UPDATE QUANTITY
 
 def update_quantity(data):
     print("\nDirect quantity updates are disabled.")
     print("Use Split, Merge or Production Consumption")
     print("to maintain quantity accuracy and genealogy history.")
-    
 
+# CREATE LOT RECORD
 
 def create_lot_record(parent, quantity, lot_number, reason):
     """Create a child lot using parent lot information."""
@@ -183,9 +318,14 @@ def create_lot_record(parent, quantity, lot_number, reason):
     }
 
 
-def record_genealogy(data, link_type, parent_id, child_id,
-                     quantity, reason):
-
+def record_genealogy(
+    data,
+    link_type,
+    parent_id,
+    child_id,
+    quantity,
+    reason
+):
     data["genealogy_links"].append({
         "link_id": str(uuid.uuid4()),
         "link_type": link_type,
@@ -196,6 +336,7 @@ def record_genealogy(data, link_type, parent_id, child_id,
         "created_at": datetime.now(timezone.utc).isoformat()
     })
 
+# SPLIT LOT
 
 def split_lot(data):
     try:
@@ -226,46 +367,37 @@ def split_lot(data):
         child_count = int(input("Enter number of child lots: "))
 
         if child_count < 2:
-            raise ValueError("A split must create at least two child lots.")
+            raise ValueError(
+                "A split must create at least two child lots."
+            )
 
         children = []
         total_quantity = 0.0
-        existing_keys = {
-            (
-                lot.get("item_id", "").upper(),
-                lot.get("supplier_id", "").upper(),
-                lot.get("lot_number", "").upper()
-            )
-            for lot in data["lots"]
-        }
 
         for index in range(child_count):
             print(f"\nChild Lot {index + 1}")
 
-            lot_number = input("Enter Child Lot Number: ").strip().upper()
-            quantity = float(input("Enter Child Quantity: "))
-
-            if not lot_number:
-                raise ValueError("Child lot number is mandatory.")
-
-            if quantity <= 0:
-                raise ValueError("Child quantity must be positive.")
-
-            unique_key = (
-                parent["item_id"].upper(),
-                parent["supplier_id"].upper(),
-                lot_number
+            lot_number = generate_child_lot_number(
+                data, parent
             )
 
-            if unique_key in existing_keys:
-                raise ValueError("Duplicate child lot number.")
+            print("Generated Child Lot Number:", lot_number)
 
-            existing_keys.add(unique_key)
+            quantity = float(
+                input("Enter Child Quantity: ")
+            )
+
+            if not math.isfinite(quantity) or quantity <= 0:
+                raise ValueError(
+                    "Child quantity must be a finite positive number."
+                )
 
             children.append((lot_number, quantity))
             total_quantity += quantity
 
-        if abs(total_quantity - float(parent["quantity"])) > 1e-9:
+        if abs(
+            total_quantity - float(parent["quantity"])
+        ) > 1e-9:
             raise ValueError(
                 f"Quantity mismatch! Parent: {parent['quantity']} "
                 f"{parent['unit']}, Children total: {total_quantity} "
@@ -282,7 +414,10 @@ def split_lot(data):
 
         for lot_number, quantity in children:
             child = create_lot_record(
-                parent, quantity, lot_number, reason
+                parent,
+                quantity,
+                lot_number,
+                reason
             )
             new_lots.append(child)
 
@@ -299,22 +434,61 @@ def split_lot(data):
 
         data["lots"].extend(new_lots)
 
-        # Update parent snapshot
+               # Update parent snapshot
         parent["quantity"] = 0
         parent["status"] = "Consumed"
 
-        print("\nLot split successfully!")
+        print("\n" + "=" * 75)
+        print("                    LOT SPLIT SUCCESSFUL")
+        print("=" * 75)
 
-        for child in new_lots:
-            print(
-                child["lot_id"],
+        print("Parent Lot ID :", parent["lot_id"])
+        print("Split Reason  :", reason)
+
+        print("-" * 75)
+
+        print(
+            "{:<5} {:<18} {:<20} {:<15}".format(
+                "No.", "LOT NUMBER", "LOT ID", "QUANTITY"
+            )
+        )
+
+        print("-" * 75)
+
+        for index, child in enumerate(new_lots, start=1):
+            quantity_display = "{} {}".format(
                 child["quantity"],
                 child["unit"]
             )
 
+            print(
+                "{:<5} {:<18} {:<20} {:<15}".format(
+                    index,
+                    child["lot_number"],
+                    child["lot_id"],
+                    quantity_display
+                )
+            )
+
+        total_quantity = sum(
+            child["quantity"] for child in new_lots
+        )
+
+        print("-" * 75)
+
+        print(
+            "{:<43} {:<15}".format(
+                "TOTAL QUANTITY:",
+                "{} {}".format(total_quantity, parent["unit"])
+            )
+        )
+
+        print("=" * 75)
+
     except ValueError as error:
         print("Invalid input:", error)
 
+# MERGING LOTS
 
 def merge_lots(data):
     try:
@@ -328,8 +502,13 @@ def merge_lots(data):
             value.strip() for value in lot_ids.split(",")
         ]
 
-        if len(parent_ids) < 2 or len(set(parent_ids)) != len(parent_ids):
-            raise ValueError("Enter at least two different Lot IDs.")
+        if (
+            len(parent_ids) < 2
+            or len(set(parent_ids)) != len(parent_ids)
+        ):
+            raise ValueError(
+                "Enter at least two different Lot IDs."
+            )
 
         parents = []
 
@@ -364,13 +543,20 @@ def merge_lots(data):
             if not all(parent.get(field) for field in (
                 "item_id", "unit", "supplier_id"
             )):
-                raise ValueError("Parent lot master data is incomplete.")
+                raise ValueError(
+                    "Parent lot master data is incomplete."
+                )
 
         total_quantity = sum(
             float(parent["quantity"]) for parent in parents
         )
 
-        lot_number = input("Enter New Lot Number: ").strip().upper()
+        if not math.isfinite(total_quantity):
+            raise ValueError("Invalid total quantity.")
+
+        lot_number = input(
+            "Enter New Lot Number: "
+        ).strip().upper()
 
         if not lot_number:
             raise ValueError("Lot number is mandatory.")
@@ -381,7 +567,9 @@ def merge_lots(data):
             raise ValueError("Merge reason is mandatory.")
 
         # Use a common supplier when all parents share one.
-        suppliers = {p["supplier_id"] for p in parents}
+        suppliers = {
+            p["supplier_id"] for p in parents
+        }
 
         new_supplier = (
             first["supplier_id"]
@@ -390,9 +578,12 @@ def merge_lots(data):
         )
 
         duplicate = any(
-            lot.get("item_id", "").upper() == first["item_id"].upper()
-            and lot.get("supplier_id", "").upper() == new_supplier.upper()
-            and lot.get("lot_number", "").upper() == lot_number
+            lot.get("item_id", "").upper()
+            == first["item_id"].upper()
+            and lot.get("supplier_id", "").upper()
+            == new_supplier.upper()
+            and lot.get("lot_number", "").upper()
+            == lot_number
             for lot in data["lots"]
         )
 
@@ -400,7 +591,7 @@ def merge_lots(data):
             raise ValueError("Duplicate merged lot number.")
 
         child = {
-            "lot_id": generate_lot_id(),
+            "lot_id": get_unique_lot_id(data),
             "material": first["material"],
             "item_id": first["item_id"],
             "lot_number": lot_number,
@@ -443,7 +634,7 @@ def merge_lots(data):
         print("Invalid input:", error)
 
 
-
+# LOT MENU
 
 def lot_menu(data):
     while True:
@@ -477,5 +668,3 @@ def lot_menu(data):
 
         else:
             print("Invalid choice. Please select 1-6.")
-
-
