@@ -1,8 +1,7 @@
-
 from datetime import datetime
 from decimal import Decimal
 
-from sqlalchemy import Integer, Numeric, DateTime
+from sqlalchemy import Integer, Numeric, DateTime, String, ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column
 
 from database import Base
@@ -17,8 +16,9 @@ class ProductionOrder(Base):
         autoincrement=True
     )
 
-    item_id: Mapped[int] = mapped_column(
-        Integer,
+    item_id: Mapped[str] = mapped_column(
+        String(50),
+        ForeignKey("item.item_id"),
         nullable=False
     )
 

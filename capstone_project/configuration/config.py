@@ -1,10 +1,9 @@
-
 import os
 from pathlib import Path
 from dotenv import load_dotenv
 
-ENV_FILE = Path(__file__).with_name(".env")
-load_dotenv(ENV_FILE)
+# Load the .env file from this folder
+load_dotenv(Path(__file__).with_name(".env"))
 
 DATABASE_URL = os.environ.get(
     "DATABASE_URL",

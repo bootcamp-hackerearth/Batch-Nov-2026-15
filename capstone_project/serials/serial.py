@@ -1,7 +1,6 @@
-
 from datetime import datetime
 
-from sqlalchemy import Integer, String, DateTime, ForeignKey
+from sqlalchemy import String, DateTime, ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column
 
 from database import Base
@@ -15,15 +14,15 @@ class Serial(Base):
         primary_key=True
     )
 
-    item_id: Mapped[int] = mapped_column(
-        Integer,
+    item_id: Mapped[str] = mapped_column(
+        String(50),
+        ForeignKey("item.item_id"),
         nullable=False
     )
 
     po_id: Mapped[int] = mapped_column(
         ForeignKey("production_order.po_id"),
-        nullable=False,
-        index = True
+        nullable=False
     )
 
     produced_at: Mapped[datetime] = mapped_column(
