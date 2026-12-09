@@ -1,0 +1,7 @@
+$kind: http-request
+url: http://127.0.0.1:5000/api/items
+method: POST
+body:
+  type: json
+  content: '{"name": "Aluminum Sheet", "quantity": 75}'
+order: 2000

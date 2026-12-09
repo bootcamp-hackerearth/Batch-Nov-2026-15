@@ -1,0 +1,7 @@
+$kind: http-request
+url: http://127.0.0.1:5000/api/items
+method: POST
+body:
+  type: json
+  content: '{"name": "Bolt", "quantity": -5}'
+order: 4000
