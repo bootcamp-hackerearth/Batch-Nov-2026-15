@@ -2,7 +2,7 @@
 
 To install Flask, create a Hello World route, implement GET and POST endpoints using JSON, handle HTTP status codes, and test all endpoints using Postman.
 
-## 2. Project Setup
+## 1. Project Setup
 
 ### Step 1: Create Project Folder
 
@@ -47,13 +47,13 @@ Verified the installation:
 python -m flask --version
 ```
 
-## 3. Git Ignore Configuration
+## 2. Git Ignore Configuration
 
 Created a `.gitignore` file to exclude unnecessary files from Git tracking.
 
 **Purpose:** Prevents virtual environments, temporary files, and sensitive configuration files from being pushed to GitHub.
 
-## 4. Flask Application Development
+## 3. Flask Application Development
 
 Created `app.py` and imported Flask modules.
 
@@ -104,11 +104,7 @@ Implemented an endpoint to create a new lot using JSON input.
 
 **Status Code:** 201 Created
 
-![alt text](screenshots/post.png)
-
 Invalid input returns 400 Bad Request.
-
-![alt text](screenshots/bad_req.png)
 
 ### Step 4: Run Flask Application
 
@@ -126,7 +122,7 @@ http://127.0.0.1:5000
 
 Debug mode was enabled for development.
 
-## 5. Postman API Testing
+## 4. Postman API Testing
 
 Used Postman to test the Flask endpoints.
 
@@ -165,17 +161,8 @@ Used Postman to test the Flask endpoints.
 }
 ```
 
-**Expected Response:**
+![alt text](screenshots/post.png)
 
-```json
-{
-    "message": "Lot created successfully",
-    "lot": {
-        "lot_id": "LOT001",
-        "item_id": "WOOD001",
-        "quantity": 100
-    }
-}
 ```
 
 - Status: 201 Created
@@ -190,7 +177,10 @@ Sent incomplete JSON data:
     "item_id": "WOOD002"
 }
 ```
-## 6. HTTP Status Codes
+
+![alt text](screenshots/bad_req.png)
+
+## 5. HTTP Status Codes
 
 | Status Code | Meaning | Usage |
 |---|---|---|
