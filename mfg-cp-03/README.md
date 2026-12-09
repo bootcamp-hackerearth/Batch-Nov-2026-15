@@ -41,6 +41,7 @@ Python 3.10 or newer (developed on 3.12). No runtime dependencies. `pytest` for 
 ```bash
 python -m venv .venv
 source .venv/bin/activate            # Windows: .venv\Scripts\activate
+python -m pip install python-dotenv
 pip install -r requirements.txt
 cp .env.example .env                 # optional - defaults already match TDD section 19
 ```
@@ -53,7 +54,7 @@ There is no database, backend server or front-end in Sprint 1: data lives in an 
 ```bash
 pytest                       # all tests, including T-08 on ~1 million links (~15 s)
 pytest -m "not slow"         # everything except T-08
-python -m traceability.demo  # scripted walk-through of F-01..F-08 with printed trace + recall output
+python -m traceability.menu_demo  # scripted walk-through of F-01..F-08 with printed trace + recall output
 ```
 
 Acceptance tests from the BRD map to tests as follows (full matrix in `docs/traceability_matrix.md`):
