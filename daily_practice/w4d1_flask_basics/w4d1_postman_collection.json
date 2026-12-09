@@ -1,0 +1,53 @@
+{
+  "info": {
+    "name": "W4D1 - Flask Basics & HTTP Essentials",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Hello Route (200 OK)",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:5000/"
+      }
+    },
+    {
+      "name": "2. List All Items (200 OK)",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:5000/api/items"
+      }
+    },
+    {
+      "name": "3. Get Single Item - Not Found (404)",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:5000/api/items/99"
+      }
+    },
+    {
+      "name": "4. Create Item - Valid Input (201 Created)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Aluminum Sheet\",\n  \"qty\": 75\n}"
+        },
+        "url": "http://127.0.0.1:5000/api/items"
+      }
+    },
+    {
+      "name": "5. Create Item - Invalid Input (400 Bad Request)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"\",\n  \"qty\": -5\n}"
+        },
+        "url": "http://127.0.0.1:5000/api/items"
+      }
+    }
+  ]
+}
