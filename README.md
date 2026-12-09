@@ -20,12 +20,11 @@ A Python-based shop-floor traceability and lot genealogy system that tracks raw 
 .\.venv\Scripts\Activate.ps1
 
 # 2. Launch interactive CLI menu
-python -m traceability.menu
+python -m traceability.menu_demo
 
 # 3. Run unit tests
 pytest -v
 ```
 
-## POD 15 Contributors
-- Vethavarshini Rajakumar (`@vethavarshini`)
-- Rajnish Kumar (`@Rajnishtheone`)
+## POD 15 Contributor
+- arun (`@Arunitdy`)
