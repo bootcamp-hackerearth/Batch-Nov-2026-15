@@ -1,0 +1,66 @@
+{
+  "info": {
+    "name": "W4D3 - CRUD APIs, Validation & CORS",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. List Students + CORS Header (200 OK)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Origin", "value": "http://localhost:5001" }],
+        "url": "http://127.0.0.1:5000/api/students"
+      }
+    },
+    {
+      "name": "2. Create Student - Valid (201 Created)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Amith\",\n  \"email\": \"amith@ust.com\",\n  \"pod\": \"Pod 15\"\n}"
+        },
+        "url": "http://127.0.0.1:5000/api/students"
+      }
+    },
+    {
+      "name": "3. Create Student - Invalid Email (400 Validation Error)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Faiz\",\n  \"email\": \"invalid-email\",\n  \"pod\": \"Pod 15\"\n}"
+        },
+        "url": "http://127.0.0.1:5000/api/students"
+      }
+    },
+    {
+      "name": "4. Update Student ID 3 (200 OK)",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"pod\": \"Pod 15 - Backend\"\n}"
+        },
+        "url": "http://127.0.0.1:5000/api/students/3"
+      }
+    },
+    {
+      "name": "5. Delete Student ID 3 (200 OK)",
+      "request": {
+        "method": "DELETE",
+        "url": "http://127.0.0.1:5000/api/students/3"
+      }
+    },
+    {
+      "name": "6. Get Missing Student ID 99 (404 JSON Handler)",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:5000/api/students/99"
+      }
+    }
+  ]
+}
