@@ -11,6 +11,7 @@ from .shipments.ship import create_shipment
 from .store import TraceabilityStore
 from .trace.backward import trace_backward
 from .trace.forward import trace_forward
+from .trace.recall import recall_scope
 
 
 def run_demo():
@@ -43,7 +44,7 @@ def run_demo():
         store,
         po_id="PO-100",
         item_id="PUMP",
-        qty_planned=2,
+        qty_planned=3,
     )
 
     consume_lot(
@@ -64,7 +65,7 @@ def run_demo():
     # STEP 3: Register Finished Products
     serial_numbers = []
 
-    for number in (1, 2):
+    for number in (1, 2, 3):
         serial = build_serial(
             "PUMP",
             date(2026, 12, 4),
@@ -90,8 +91,8 @@ def run_demo():
     create_shipment(
         store,
         "SHIP-100",
-        "CUSTOMER-A",
-        [{"serial_no": serial_numbers[0]}],
+        "CUST-A",
+        [{"serial_no": serial_numbers[0]},{"serial_no": serial_numbers[1]},],
         date(2026, 12, 4),
     )
 
@@ -141,7 +142,21 @@ def run_demo():
     print("\n==============================================")
     print("        COMPLETED")
     print("==============================================")
+        # STEP 7: Recall Scope
+    recall = recall_scope(store, steel.lot_number)
 
+    print("\nSTEP 7: RECALL SCOPE")
+    print("----------------------------------------------")
+    print("Affected Lot:", recall["lot_number"])
+    print("Affected Customers:", recall["customers"])
+    print("Products Still in Stock:", recall["serials_in_stock"])
+
+    unshipped_serial = serial_numbers[2]
+
+    return {
+        "recall": recall,
+        "unshipped_serial": unshipped_serial,
+    }
 
 
 if __name__ == "__main__":

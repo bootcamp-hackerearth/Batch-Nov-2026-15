@@ -89,7 +89,7 @@ def setup_demo():
     create_shipment(
         store,
         "SHIP-100",
-        "CUSTOMER-A",
+        "CUST-A",
         [{"serial_no": serials[0]}],
         date.today()
     )
