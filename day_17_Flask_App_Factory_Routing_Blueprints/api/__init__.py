@@ -1,30 +1,21 @@
 
-from flask import Flask, jsonify
+from flask import Flask
+from config import DevelopmentConfig, TestConfig, ProductionConfig
 
 
-class DefaultConfig:
-    TESTING = False
-    APP_NAME = "Production Traceability API"
-
-
-def create_app(config_object=None) -> Flask:
-
+def create_app(config_object="development"):
     app = Flask(__name__)
 
-    # Load configuration
-    if config_object is None:
-        app.config.from_object(DefaultConfig)
-    elif isinstance(config_object, dict):
-        app.config.from_mapping(config_object)
-    else:
-        app.config.from_object(config_object)
+    configs = {
+        "development": DevelopmentConfig,
+        "testing": TestConfig,
+        "production": ProductionConfig
+    }
 
-    # GET route
-    @app.route("/", methods=["GET"])
-    def home():
-        return jsonify({
-            "message": "Application Factory is working!",
-            "app_name": app.config["APP_NAME"]
-        })
+    app.config.from_object(configs[config_object])
+
+    # Register trainee routes
+    from api.routes.trainees import register_trainee_routes
+    register_trainee_routes(app)
 
     return app
