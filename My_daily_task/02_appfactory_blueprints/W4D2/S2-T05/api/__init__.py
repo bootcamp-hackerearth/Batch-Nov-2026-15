@@ -1,0 +1,1 @@
+from api.routes.trainees import register_trainee_routes
