@@ -56,7 +56,6 @@ def create_shipment():
 
         shipment = Shipment(ship_id=ship_id, customer_id=customer_id)
         session.add(shipment)
-        # Flush shipment first so fk_shipline_shipment succeeds
         session.flush()
 
         created_lines: list[ShipmentLine] = []

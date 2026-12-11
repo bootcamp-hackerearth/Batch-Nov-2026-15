@@ -104,7 +104,6 @@ def create_serial():
             status=status,
         )
         session.add(serial)
-        # Flush serial row first so fk_link_serial succeeds
         session.flush()
 
         link = GenealogyLink(
