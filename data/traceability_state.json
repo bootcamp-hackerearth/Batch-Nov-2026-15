@@ -1,0 +1,119 @@
+{
+  "lots": {
+    "LOT-001": {
+      "lot_id": "LOT-001",
+      "item_id": "STEEL-01",
+      "supplier_id": "SUP-A",
+      "lot_number": "BATCH-101",
+      "qty": 0.0,
+      "status": "consumed"
+    },
+    "LOT-002": {
+      "lot_id": "LOT-002",
+      "item_id": "STEEL-01",
+      "supplier_id": "SUP-A",
+      "lot_number": "BATCH-102",
+      "qty": 25.0,
+      "status": "released",
+      "hold_reason": "surface rust chek",
+      "qa_approval_ref": "QA-PASS-2026"
+    },
+    "LOT-003": {
+      "lot_id": "LOT-003",
+      "item_id": "COPPER-01",
+      "supplier_id": "SUP-B",
+      "lot_number": "BATCH-201",
+      "qty": 50.0,
+      "status": "available"
+    },
+    "LOT-001-S1": {
+      "lot_id": "LOT-001-S1",
+      "item_id": "STEEL-01",
+      "supplier_id": "SUP-A",
+      "qty": 20.0,
+      "status": "available"
+    },
+    "LOT-001-S2": {
+      "lot_id": "LOT-001-S2",
+      "item_id": "STEEL-01",
+      "supplier_id": "SUP-A",
+      "qty": 0.0,
+      "status": "consumed"
+    },
+    "LOT-004": {
+      "lot_id": "LOT-004",
+      "item_id": "STEEL-01",
+      "supplier_id": "SUP-A",
+      "qty": 40.0,
+      "status": "available"
+    },
+    "FIN-501": {
+      "lot_id": "FIN-501",
+      "item_id": "GEAR-X",
+      "qty": 20.0,
+      "status": "available",
+      "po_id": "PO-2026-01",
+      "serial_numbers": [
+        "GEARX-20261205-000001-9"
+      ]
+    }
+  },
+  "serials": {
+    "GEARX-20261205-000001-9": {
+      "serial_no": "GEARX-20261205-000001-9",
+      "lot_id": "FIN-501"
+    }
+  },
+  "shipments": {
+    "SHIP-01": {
+      "ship_id": "SHIP-01",
+      "customer_id": "RAJ",
+      "lot_id": "FIN-501",
+      "qty": 20.0
+    }
+  },
+  "genealogy_links": [
+    {
+      "type": "split",
+      "parent_lot_id": "LOT-001",
+      "child_lot_id": "LOT-001-S1",
+      "qty": 60.0
+    },
+    {
+      "type": "split",
+      "parent_lot_id": "LOT-001",
+      "child_lot_id": "LOT-001-S2",
+      "qty": 40.0
+    },
+    {
+      "type": "merge",
+      "parent_lot_id": "LOT-001",
+      "child_lot_id": "LOT-004",
+      "qty": 0.0
+    },
+    {
+      "type": "merge",
+      "parent_lot_id": "LOT-001-S2",
+      "child_lot_id": "LOT-004",
+      "qty": 40.0
+    },
+    {
+      "type": "consume",
+      "parent_lot_id": "LOT-001-S1",
+      "child_lot_id": "FIN-501",
+      "qty": 40.0,
+      "po_id": "PO-2026-01"
+    }
+  ],
+  "production_orders": {
+    "PO-2026-01": {
+      "po_id": "PO-2026-01",
+      "item_id": "GEAR-X",
+      "qty_planned": 40.0,
+      "qty_good": 40.0,
+      "status": "completed",
+      "started_at": "2026-12-05T15:26:37+00:00",
+      "finished_at": "2026-12-05T15:26:37+00:00"
+    }
+  }
+}
