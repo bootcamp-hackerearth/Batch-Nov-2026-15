@@ -4,6 +4,10 @@ from flask_cors import CORS
 from .config import DevelopmentConfig
 from .students import students_bp
 from .lots import lots_bp
+from .production_orders import production_orders_bp
+from .shipments import shipments_bp
+from .serials import serials_bp
+
 
 def create_app(config_class=DevelopmentConfig):
     """Create and configure the Flask application."""
@@ -13,10 +17,15 @@ def create_app(config_class=DevelopmentConfig):
 
     CORS(app, origins=["http://localhost:5001"])
 
+
+
     # Register Blueprints
     app.register_blueprint(students_bp)
     app.register_blueprint(lots_bp)
-    
+    app.register_blueprint(production_orders_bp)
+    app.register_blueprint(serials_bp)
+    app.register_blueprint(shipments_bp)
+
     # Handle bad requests
     @app.errorhandler(400)
     def bad_request(error):
