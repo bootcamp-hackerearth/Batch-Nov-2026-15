@@ -3,19 +3,20 @@ from flask import Flask, jsonify
 from flask_cors import CORS
 from .config import DevelopmentConfig
 from .students import students_bp
-
+from .lots import lots_bp
 
 def create_app(config_class=DevelopmentConfig):
     """Create and configure the Flask application."""
     app = Flask(__name__)
 
     app.config.from_object(config_class)
-    
+
     CORS(app, origins=["http://localhost:5001"])
 
     # Register Blueprints
     app.register_blueprint(students_bp)
-
+    app.register_blueprint(lots_bp)
+    
     # Handle bad requests
     @app.errorhandler(400)
     def bad_request(error):
