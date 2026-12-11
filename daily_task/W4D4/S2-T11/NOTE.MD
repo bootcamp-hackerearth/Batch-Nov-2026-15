@@ -38,4 +38,4 @@ Created three tables:
 
 The following screenshot shows MySQL Workbench connected to the database and successfully displaying records from the books, members, and loans tables.
 
-![MySQL Workbench execution screenshot](image.png)
+![MySQL Workbench execution screenshot](img.png)
