@@ -62,6 +62,7 @@ class GenealogyLink(Base):
         nullable=True
     )
 
+
     qty: Mapped[float] = mapped_column(
         Numeric(12, 3),
         nullable=False
