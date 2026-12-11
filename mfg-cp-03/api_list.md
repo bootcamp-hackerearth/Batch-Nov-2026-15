@@ -19,16 +19,3 @@
 | 8 | POST | `/api/v1/production-orders/{po_id}/consume` | Record raw-material consumption |
 | 9 | POST | `/api/v1/serials/` | Register a finished-product serial number |
 | 10 | POST | `/api/v1/shipments/` | Create a shipment |
-
-## 3. Manufacturing API Summary
-
-| Feature | Functionality |
-|---|---|
-| Lot Management | Creates and splits material lots |
-| Production Consumption | Records raw-material lots consumed by production orders |
-| Serial Registration | Registers finished products with validated serial numbers |
-| Shipment Management | Ships finished serials or material lots to customers |
-
-**Note:** Student APIs are part of the supporting CRUD exercise. The manufacturing traceability APIs are part of the MFG-CP-03 project implementation.
-
-**Total APIs listed: 10**
