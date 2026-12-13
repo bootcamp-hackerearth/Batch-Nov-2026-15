@@ -24,8 +24,3 @@ Developed a REST API to manage student records using Flask and an in-memory list
 - Verified successful responses and HTTP status codes.
 - Tested failure scenarios such as invalid input, missing fields, and non-existing student IDs.
 - Verified CORS response headers.
-
-![alt text](screenshots/image.png)
-![alt text](screenshots/image-1.png)
-![alt text](screenshots/image-2.png)
-![alt text](screenshots/image-3.png)
