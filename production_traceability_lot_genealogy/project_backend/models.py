@@ -56,10 +56,10 @@ class Lot(db.Model):
         default="available"
     )
 
-    supplier_id: Mapped[Optional[str]] = mapped_column(
-        String(100),
-        nullable=True
-    )
+    supplier_id: Mapped[str] = mapped_column(
+    String(100),
+    nullable=False
+)
 
     supplier_lot_no: Mapped[Optional[str]] = mapped_column(
         String(100),
