@@ -1,12 +1,20 @@
-
 import uuid
+from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 
 from flask import Flask, request, jsonify
 from sqlalchemy.exc import IntegrityError
 
 from config import Config
-from models import db, Lot, GenealogyLink
+from models import (
+    db,
+    Lot,
+    GenealogyLink,
+    ProductionOrder,
+    Serial,
+    Shipment,
+    ShipmentLine
+)
 
 
 app = Flask(__name__)
@@ -28,6 +36,10 @@ VALID_UNITS = {
     "ml": "ml"
 }
 
+
+# --------------------------------------------------
+# COMMON VALIDATION
+# --------------------------------------------------
 
 def validate_quantity(value):
     """Validate a positive quantity with at most 3 decimal places."""
@@ -65,6 +77,66 @@ def generate_child_lot_number(item_id, supplier_id):
             return lot_number
 
 
+def calculate_check_digit(serial_without_check):
+    """Calculate serial check digit using sum of digits modulo 10."""
+
+    digits = [
+        int(char)
+        for char in serial_without_check
+        if char.isdigit()
+    ]
+
+    return str(sum(digits) % 10)
+
+
+def validate_serial(serial_no):
+    """Validate serial format and check digit."""
+
+    parts = serial_no.split("-")
+
+    if len(parts) != 4:
+        raise ValueError("Invalid serial number format.")
+
+    product_code, date_part, sequence, check_digit = parts
+
+    if len(product_code) != 4 or not product_code.isalnum():
+        raise ValueError("Invalid product code in serial number.")
+
+    if len(date_part) != 8 or not date_part.isdigit():
+        raise ValueError("Invalid serial date.")
+
+    try:
+        datetime.strptime(date_part, "%Y%m%d")
+    except ValueError:
+        raise ValueError("Invalid serial date.")
+
+    if len(sequence) != 6 or not sequence.isdigit():
+        raise ValueError("Invalid serial sequence.")
+
+    if len(check_digit) != 1 or not check_digit.isdigit():
+        raise ValueError("Invalid serial check digit.")
+
+    expected_digit = calculate_check_digit(
+        "-".join(parts[:3])
+    )
+
+    if check_digit != expected_digit:
+        raise ValueError("Invalid serial check digit (R-08).")
+
+
+def get_json_object():
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return None
+
+    return data
+
+
+# --------------------------------------------------
+# HOME
+# --------------------------------------------------
+
 @app.route("/")
 def home():
     return "Production Traceability API is running!"
@@ -78,9 +150,9 @@ def home():
 @app.route("/api/v1/lots", methods=["POST"])
 def create_lot():
 
-    data = request.get_json(silent=True)
+    data = get_json_object()
 
-    if not isinstance(data, dict):
+    if data is None:
         return jsonify({
             "error": "A valid JSON object is required."
         }), 400
@@ -121,7 +193,6 @@ def create_lot():
         unit = VALID_UNITS[unit_input]
         quantity = validate_quantity(data["quantity"])
 
-        # Check duplicate lot number
         duplicate = Lot.query.filter_by(
             item_id=item_id,
             supplier_id=supplier_id,
@@ -151,9 +222,7 @@ def create_lot():
 
     except ValueError as error:
         db.session.rollback()
-        return jsonify({
-            "error": str(error)
-        }), 422
+        return jsonify({"error": str(error)}), 422
 
     except IntegrityError:
         db.session.rollback()
@@ -170,9 +239,9 @@ def create_lot():
 @app.route("/api/v1/lots/<string:lot_id>/split", methods=["POST"])
 def split_lot(lot_id):
 
-    data = request.get_json(silent=True)
+    data = get_json_object()
 
-    if not isinstance(data, dict):
+    if data is None:
         return jsonify({
             "error": "A valid JSON object is required."
         }), 400
@@ -187,9 +256,7 @@ def split_lot(lot_id):
     parent = db.session.get(Lot, lot_id)
 
     if parent is None:
-        return jsonify({
-            "error": "Parent lot not found."
-        }), 404
+        return jsonify({"error": "Parent lot not found."}), 404
 
     if parent.status == "hold":
         return jsonify({
@@ -205,26 +272,20 @@ def split_lot(lot_id):
         child_quantities = []
 
         for part in parts:
-
             if not isinstance(part, dict) or "quantity" not in part:
                 raise ValueError(
                     "Each part must contain a quantity."
                 )
 
-            quantity = validate_quantity(part["quantity"])
-            child_quantities.append(quantity)
+            child_quantities.append(
+                validate_quantity(part["quantity"])
+            )
 
-        total_quantity = sum(
-            child_quantities,
-            Decimal("0")
-        )
+        total_quantity = sum(child_quantities, Decimal("0"))
 
         if total_quantity != Decimal(str(parent.quantity)):
             return jsonify({
-                "error": (
-                    "Sum of child quantities must equal "
-                    "the parent lot quantity."
-                ),
+                "error": "Sum of child quantities must equal parent quantity.",
                 "parent_quantity": str(parent.quantity),
                 "children_total": str(total_quantity)
             }), 422
@@ -252,18 +313,17 @@ def split_lot(lot_id):
 
             new_lots.append(child_lot)
 
-            link = GenealogyLink(
-                link_type="split",
-                parent_lot_id=parent.lot_id,
-                child_lot_id=child_lot.lot_id,
-                qty=quantity
+            genealogy_links.append(
+                GenealogyLink(
+                    link_type="split",
+                    parent_lot_id=parent.lot_id,
+                    child_lot_id=child_lot.lot_id,
+                    qty=quantity
+                )
             )
-
-            genealogy_links.append(link)
 
         db.session.add_all(genealogy_links)
 
-        # Update parent after creating all child lots
         parent.quantity = Decimal("0")
         parent.status = "consumed"
 
@@ -277,16 +337,407 @@ def split_lot(lot_id):
 
     except ValueError as error:
         db.session.rollback()
-        return jsonify({
-            "error": str(error)
-        }), 422
+        return jsonify({"error": str(error)}), 422
 
     except IntegrityError:
         db.session.rollback()
         return jsonify({
-            "error": "Unable to create child lots due to a database constraint."
+            "error": "Unable to create child lots."
         }), 422
 
+
+# --------------------------------------------------
+# API 1
+# POST /api/v1/production-orders/<po_id>/consume
+# RECORD MATERIAL CONSUMPTION
+# --------------------------------------------------
+
+@app.route(
+    "/api/v1/production-orders/<string:po_id>/consume",
+    methods=["POST"]
+)
+def consume_material(po_id):
+
+    data = get_json_object()
+
+    if data is None:
+        return jsonify({
+            "error": "A valid JSON object is required."
+        }), 400
+
+    required_fields = ["lot_id", "operation_seq", "qty"]
+
+    for field in required_fields:
+        if field not in data or data[field] is None:
+            return jsonify({
+                "error": f"{field} is required."
+            }), 422
+
+    po = db.session.get(ProductionOrder, po_id)
+
+    if po is None:
+        return jsonify({
+            "error": "Production order not found."
+        }), 404
+
+    lot = db.session.get(Lot, str(data["lot_id"]).strip())
+
+    if lot is None:
+        return jsonify({
+            "error": "Lot not found."
+        }), 404
+
+    if lot.status == "hold":
+        return jsonify({
+            "error": "Cannot consume a lot that is on hold."
+        }), 409
+
+    if lot.status not in ("available", "released"):
+        return jsonify({
+            "error": "Lot is not available for consumption."
+        }), 409
+
+    try:
+        operation_seq = data["operation_seq"]
+
+        if (
+            isinstance(operation_seq, bool)
+            or not isinstance(operation_seq, int)
+            or operation_seq <= 0
+        ):
+            raise ValueError(
+                "operation_seq must be a positive integer."
+            )
+
+        quantity = validate_quantity(data["qty"])
+
+        if lot.item_id != po.item_id:
+            raise ValueError(
+                "Lot item_id does not match production order item_id."
+            )
+
+        available_quantity = Decimal(str(lot.quantity))
+
+        if quantity > available_quantity:
+            db.session.rollback()
+            return jsonify({
+                "error": "Consumption quantity exceeds available quantity.",
+                "available_quantity": str(available_quantity)
+            }), 422
+
+        lot.quantity = available_quantity - quantity
+
+        if lot.quantity == 0:
+            lot.status = "consumed"
+
+        link = GenealogyLink(
+            link_type="consume",
+            parent_lot_id=lot.lot_id,
+            po_id=po.po_id,
+            operation_seq=operation_seq,
+            qty=quantity
+        )
+
+        db.session.add(link)
+        db.session.commit()
+
+        return jsonify({
+            "link_id": link.link_id
+        }), 201
+
+    except ValueError as error:
+        db.session.rollback()
+        return jsonify({"error": str(error)}), 422
+
+    except IntegrityError:
+        db.session.rollback()
+        return jsonify({
+            "error": "Unable to record material consumption."
+        }), 422
+
+
+# --------------------------------------------------
+# API 2
+# POST /api/v1/serials
+# REGISTER FINISHED SERIAL
+# --------------------------------------------------
+
+@app.route("/api/v1/serials", methods=["POST"])
+def register_serial():
+
+    data = get_json_object()
+
+    if data is None:
+        return jsonify({
+            "error": "A valid JSON object is required."
+        }), 400
+
+    required_fields = ["serial_no", "item_id", "po_id"]
+
+    for field in required_fields:
+        if field not in data or data[field] is None:
+            return jsonify({
+                "error": f"{field} is required."
+            }), 422
+
+    serial_no = str(data["serial_no"]).strip().upper()
+    item_id = str(data["item_id"]).strip().upper()
+    po_id = str(data["po_id"]).strip()
+
+    if not serial_no or not item_id or not po_id:
+        return jsonify({
+            "error": "All fields are mandatory."
+        }), 422
+
+    try:
+        validate_serial(serial_no)
+
+        po = db.session.get(ProductionOrder, po_id)
+
+        if po is None:
+            return jsonify({
+                "error": "Production order not found."
+            }), 404
+
+        if po.item_id != item_id:
+            return jsonify({
+                "error": "Item ID does not match production order."
+            }), 422
+
+        existing = db.session.get(Serial, serial_no)
+
+        if existing:
+            return jsonify({
+                "error": "Serial number already exists."
+            }), 422
+
+        serial = Serial(
+            serial_no=serial_no,
+            item_id=item_id,
+            po_id=po_id
+        )
+
+        db.session.add(serial)
+        db.session.commit()
+
+        return jsonify({
+            "serial_no": serial.serial_no
+        }), 201
+
+    except ValueError as error:
+        db.session.rollback()
+        return jsonify({"error": str(error)}), 422
+
+    except IntegrityError:
+        db.session.rollback()
+        return jsonify({
+            "error": "Unable to register serial."
+        }), 422
+
+
+# --------------------------------------------------
+# API 3
+# POST /api/v1/shipments
+# CREATE SHIPMENT
+# --------------------------------------------------
+
+@app.route("/api/v1/shipments", methods=["POST"])
+def create_shipment():
+
+    data = get_json_object()
+
+    if data is None:
+        return jsonify({
+            "error": "A valid JSON object is required."
+        }), 400
+
+    required_fields = ["ship_id", "customer_id", "lines"]
+
+    for field in required_fields:
+        if field not in data or data[field] is None:
+            return jsonify({
+                "error": f"{field} is required."
+            }), 422
+
+    ship_id = str(data["ship_id"]).strip()
+    customer_id = str(data["customer_id"]).strip()
+    lines = data["lines"]
+
+    if not ship_id or not customer_id:
+        return jsonify({
+            "error": "ship_id and customer_id cannot be empty."
+        }), 422
+
+    if not isinstance(lines, list) or not lines:
+        return jsonify({
+            "error": "At least one shipment line is required."
+        }), 422
+
+    if db.session.get(Shipment, ship_id):
+        return jsonify({
+            "error": "Shipment ID already exists."
+        }), 409
+
+    try:
+        shipment = Shipment(
+            ship_id=ship_id,
+            customer_id=customer_id,
+            ship_date=date.today()
+        )
+
+        db.session.add(shipment)
+        db.session.flush()
+
+        for line in lines:
+
+            if not isinstance(line, dict):
+                raise ValueError(
+                    "Each shipment line must be a JSON object."
+                )
+
+            serial_no = line.get("serial_no")
+            lot_id = line.get("lot_id")
+
+            # Exactly one reference is required.
+            if bool(serial_no) == bool(lot_id):
+                raise ValueError(
+                    "Each line must contain either serial_no or lot_id."
+                )
+
+            # --------------------------------------
+            # SERIAL-BASED SHIPMENT
+            # --------------------------------------
+
+            if serial_no:
+
+                serial_no = str(serial_no).strip().upper()
+
+                serial = db.session.get(Serial, serial_no)
+
+                if serial is None:
+                    raise ValueError(
+                        f"Serial {serial_no} not found."
+                    )
+
+                if serial.status != "produced":
+                    raise ValueError(
+                        f"Serial {serial_no} is not available for shipment."
+                    )
+
+                qty = validate_quantity(line.get("qty", 1))
+
+                if qty != Decimal("1"):
+                    raise ValueError(
+                        "Serial-based shipment quantity must be 1."
+                    )
+
+                # Check directly linked genealogy lots for holds.
+                links = GenealogyLink.query.filter_by(
+                    serial_no=serial_no
+                ).all()
+
+                for link in links:
+
+                    linked_lot_ids = [
+                        link.parent_lot_id,
+                        link.child_lot_id
+                    ]
+
+                    for linked_lot_id in linked_lot_ids:
+
+                        if linked_lot_id is None:
+                            continue
+
+                        linked_lot = db.session.get(
+                            Lot, linked_lot_id
+                        )
+
+                        if linked_lot and linked_lot.status == "hold":
+                            db.session.rollback()
+                            return jsonify({
+                                "error": (
+                                    f"Serial {serial_no} is linked "
+                                    "to a lot on hold."
+                                )
+                            }), 409
+
+                shipment_line = ShipmentLine(
+                    ship_id=ship_id,
+                    serial_no=serial_no,
+                    qty=qty
+                )
+
+                serial.status = "shipped"
+
+            # --------------------------------------
+            # LOT-BASED SHIPMENT
+            # --------------------------------------
+
+            else:
+
+                lot_id = str(lot_id).strip()
+
+                lot = db.session.get(Lot, lot_id)
+
+                if lot is None:
+                    raise ValueError(
+                        f"Lot {lot_id} not found."
+                    )
+
+                if lot.status == "hold":
+                    db.session.rollback()
+                    return jsonify({
+                        "error": f"Lot {lot_id} is on hold."
+                    }), 409
+
+                if lot.status not in ("available", "released"):
+                    raise ValueError(
+                        f"Lot {lot_id} is not available for shipment."
+                    )
+
+                qty = validate_quantity(line.get("qty"))
+
+                available_quantity = Decimal(str(lot.quantity))
+
+                if qty > available_quantity:
+                    raise ValueError(
+                        f"Shipment quantity exceeds available quantity "
+                        f"for lot {lot_id}."
+                    )
+
+                lot.quantity = available_quantity - qty
+
+                if lot.quantity == 0:
+                    lot.status = "consumed"
+
+                shipment_line = ShipmentLine(
+                    ship_id=ship_id,
+                    lot_id=lot_id,
+                    qty=qty
+                )
+
+            db.session.add(shipment_line)
+
+        db.session.commit()
+
+        return jsonify({
+            "ship_id": ship_id
+        }), 201
+
+    except ValueError as error:
+        db.session.rollback()
+        return jsonify({"error": str(error)}), 422
+
+    except IntegrityError:
+        db.session.rollback()
+        return jsonify({
+            "error": "Unable to create shipment due to a database constraint."
+        }), 422
+
+
+# --------------------------------------------------
+# RUN APPLICATION
+# --------------------------------------------------
 
 if __name__ == "__main__":
 

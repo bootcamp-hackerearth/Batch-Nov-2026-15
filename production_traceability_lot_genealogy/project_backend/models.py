@@ -1,14 +1,13 @@
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timezone, date
 from typing import Optional
-from sqlalchemy import ForeignKey
-from sqlalchemy import Date
 
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import (
     String,
     Numeric,
     DateTime,
+    Date,
     CheckConstraint,
     UniqueConstraint,
     ForeignKey,
@@ -270,10 +269,10 @@ class Shipment(db.Model):
         nullable=False
     )
 
-    ship_date: Mapped[datetime] = mapped_column(
-        Date,
-        nullable=False
-    )
+    ship_date: Mapped[date] = mapped_column(
+    Date,
+    nullable=False
+)
 
 
 # SHIPMENT LINE TABLE
