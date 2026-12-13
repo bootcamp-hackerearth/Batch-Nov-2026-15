@@ -2,6 +2,7 @@ import uuid
 from datetime import datetime, timezone
 from typing import Optional
 from sqlalchemy import ForeignKey
+from sqlalchemy import Date
 
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import (
@@ -250,5 +251,73 @@ class GenealogyLink(db.Model):
         CheckConstraint(
             "qty IS NULL OR qty >= 0",
             name="check_genealogy_quantity"
+        ),
+    )
+    
+
+# SHIPMENT TABLE
+class Shipment(db.Model):
+
+    __tablename__ = "shipment"
+
+    ship_id: Mapped[str] = mapped_column(
+        String(100),
+        primary_key=True
+    )
+
+    customer_id: Mapped[str] = mapped_column(
+        String(100),
+        nullable=False
+    )
+
+    ship_date: Mapped[datetime] = mapped_column(
+        Date,
+        nullable=False
+    )
+
+
+# SHIPMENT LINE TABLE
+class ShipmentLine(db.Model):
+
+    __tablename__ = "shipment_line"
+
+    line_id: Mapped[str] = mapped_column(
+        String(36),
+        primary_key=True,
+        default=lambda: str(uuid.uuid4())
+    )
+
+    ship_id: Mapped[str] = mapped_column(
+        String(100),
+        ForeignKey("shipment.ship_id"),
+        nullable=False
+    )
+
+    serial_no: Mapped[Optional[str]] = mapped_column(
+        String(100),
+        ForeignKey("serial.serial_no"),
+        nullable=True
+    )
+
+    lot_id: Mapped[Optional[str]] = mapped_column(
+        String(36),
+        ForeignKey("lot.lot_id"),
+        nullable=True
+    )
+
+    qty: Mapped[float] = mapped_column(
+        Numeric(12, 3),
+        nullable=False
+    )
+
+    __table_args__ = (
+        CheckConstraint(
+            "qty > 0",
+            name="check_shipment_quantity"
+        ),
+        CheckConstraint(
+            "(serial_no IS NOT NULL AND lot_id IS NULL) OR "
+            "(serial_no IS NULL AND lot_id IS NOT NULL)",
+            name="check_shipment_line_reference"
         ),
     )

@@ -1,6 +1,15 @@
+
 from flask import Flask
 from config import Config
-from models import db, Lot, ProductionOrder
+from models import (
+    db,
+    Lot,
+    ProductionOrder,
+    Serial,
+    GenealogyLink,
+    Shipment,
+    ShipmentLine
+)
 
 app = Flask(__name__)
 app.config.from_object(Config)
