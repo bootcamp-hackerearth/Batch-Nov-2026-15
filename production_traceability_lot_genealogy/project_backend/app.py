@@ -13,7 +13,7 @@ from models import (
     ProductionOrder,
     Serial,
     Shipment,
-    ShipmentLine
+    ShipmentLine,
 )
 
 
@@ -733,6 +733,329 @@ def create_shipment():
         return jsonify({
             "error": "Unable to create shipment due to a database constraint."
         }), 422
+
+
+
+# --------------------------------------------------
+# API 4
+# GET /api/v1/trace/backward
+# BACKWARD TRACE
+# --------------------------------------------------
+
+@app.route("/api/v1/trace/backward", methods=["GET"])
+def backward_trace():
+
+    serial_no = request.args.get("serial")
+    lot_id = request.args.get("lot")
+
+    if bool(serial_no) == bool(lot_id):
+        return jsonify({
+            "error": "Provide either serial or lot."
+        }), 400
+
+    lots_found = {}
+    orders_found = {}
+    visited_lots = set()
+
+    max_depth = 20
+    actual_depth = 0
+
+    # Starting from a serial
+    if serial_no:
+
+        serial_no = serial_no.strip().upper()
+
+        serial = db.session.get(Serial, serial_no)
+
+        if serial is None:
+            return jsonify({
+                "error": "Serial not found."
+            }), 404
+
+        initial_po_ids = {serial.po_id}
+
+        # Find genealogy links directly associated with serial
+        serial_links = GenealogyLink.query.filter_by(
+            serial_no=serial_no
+        ).all()
+
+        initial_lot_ids = {
+            link.parent_lot_id
+            for link in serial_links
+            if link.parent_lot_id
+        }
+
+        for link in serial_links:
+            if link.po_id:
+                initial_po_ids.add(link.po_id)
+
+    # Starting from a lot
+    else:
+
+        lot_id = lot_id.strip()
+
+        start_lot = db.session.get(Lot, lot_id)
+
+        if start_lot is None:
+            return jsonify({
+                "error": "Lot not found."
+            }), 404
+
+        initial_po_ids = set()
+        initial_lot_ids = {lot_id}
+
+    # Find production orders and their consumed lots
+    for po_id in initial_po_ids:
+
+        if not po_id:
+            continue
+
+        po = db.session.get(ProductionOrder, po_id)
+
+        if po:
+            orders_found[po_id] = po
+
+        links = GenealogyLink.query.filter_by(
+            po_id=po_id
+        ).all()
+
+        for link in links:
+            if link.parent_lot_id:
+                initial_lot_ids.add(link.parent_lot_id)
+
+    # Backward traversal using BFS
+    queue = [
+        (current_lot_id, 0)
+        for current_lot_id in initial_lot_ids
+    ]
+
+    while queue:
+
+        current_lot_id, current_depth = queue.pop(0)
+
+        if current_lot_id in visited_lots:
+            continue
+
+        if current_depth > max_depth:
+            continue
+
+        visited_lots.add(current_lot_id)
+        actual_depth = max(actual_depth, current_depth)
+
+        current_lot = db.session.get(
+            Lot,
+            current_lot_id
+        )
+
+        if current_lot is None:
+            continue
+
+        lots_found[current_lot_id] = current_lot
+
+        # Find links where current lot is a child
+        links = GenealogyLink.query.filter_by(
+            child_lot_id=current_lot_id
+        ).all()
+
+        for link in links:
+
+            if link.po_id:
+                po = db.session.get(
+                    ProductionOrder,
+                    link.po_id
+                )
+
+                if po:
+                    orders_found[po.po_id] = po
+
+            if link.parent_lot_id:
+                queue.append((
+                    link.parent_lot_id,
+                    current_depth + 1
+                ))
+
+    return jsonify({
+        "lots": [
+            {
+                "lot_id": lot.lot_id,
+                "lot_number": lot.lot_number,
+                "item_id": lot.item_id,
+                "quantity": str(lot.quantity),
+                "unit": lot.unit
+            }
+            for lot in lots_found.values()
+        ],
+        "production_orders": [
+            {
+                "po_id": po.po_id,
+                "item_id": po.item_id
+            }
+            for po in orders_found.values()
+        ],
+        "depth": actual_depth
+    }), 200
+
+
+# --------------------------------------------------
+# API 5
+# GET /api/v1/trace/forward
+# FORWARD TRACE
+# --------------------------------------------------
+
+@app.route("/api/v1/trace/forward", methods=["GET"])
+def forward_trace():
+
+    lot_id = request.args.get("lot")
+
+    if not lot_id or not lot_id.strip():
+        return jsonify({
+            "error": "lot parameter is required."
+        }), 400
+
+    lot_id = lot_id.strip()
+
+    start_lot = db.session.get(Lot, lot_id)
+
+    if start_lot is None:
+        return jsonify({
+            "error": "Lot not found."
+        }), 404
+
+    lots_found = {}
+    orders_found = {}
+    serials_found = {}
+    shipments_found = {}
+    customers_found = {}
+
+    visited_lots = set()
+    queue = [lot_id]
+
+    # Forward traversal through genealogy
+    while queue:
+
+        current_lot_id = queue.pop(0)
+
+        if current_lot_id in visited_lots:
+            continue
+
+        visited_lots.add(current_lot_id)
+
+        current_lot = db.session.get(
+            Lot,
+            current_lot_id
+        )
+
+        if current_lot is None:
+            continue
+
+        lots_found[current_lot_id] = current_lot
+
+        # Find genealogy links where this lot is a parent
+        links = GenealogyLink.query.filter_by(
+            parent_lot_id=current_lot_id
+        ).all()
+
+        for link in links:
+
+            # Find production orders
+            if link.po_id:
+
+                po = db.session.get(
+                    ProductionOrder,
+                    link.po_id
+                )
+
+                if po:
+                    orders_found[po.po_id] = po
+
+            # Find child lots
+            if link.child_lot_id:
+
+                queue.append(link.child_lot_id)
+
+            # Find directly linked serials
+            if link.serial_no:
+
+                serial = db.session.get(
+                    Serial,
+                    link.serial_no
+                )
+
+                if serial:
+                    serials_found[serial.serial_no] = serial
+
+    # Find serials created from the affected production orders
+    for po_id in orders_found:
+
+        serials = Serial.query.filter_by(
+            po_id=po_id
+        ).all()
+
+        for serial in serials:
+            serials_found[serial.serial_no] = serial
+
+    # Find shipments containing affected lots or serials
+    shipment_lines = ShipmentLine.query.all()
+
+    affected_ship_ids = set()
+
+    for line in shipment_lines:
+
+        if (
+            line.lot_id in lots_found
+            or line.serial_no in serials_found
+        ):
+            affected_ship_ids.add(line.ship_id)
+
+    # Find shipment and customer details
+    for ship_id in affected_ship_ids:
+
+        shipment = db.session.get(
+            Shipment,
+            ship_id
+        )
+
+        if shipment is None:
+            continue
+
+        shipments_found[ship_id] = shipment
+
+        customers_found[shipment.customer_id] = {
+    "customer_id": shipment.customer_id
+}
+
+    return jsonify({
+
+        "production_orders": [
+            {
+                "po_id": po.po_id,
+                "item_id": po.item_id
+            }
+            for po in orders_found.values()
+        ],
+
+        "serials": [
+            {
+                "serial_no": serial.serial_no,
+                "item_id": serial.item_id,
+                "po_id": serial.po_id,
+                "status": serial.status
+            }
+            for serial in serials_found.values()
+        ],
+
+        "shipments": [
+            {
+                "ship_id": shipment.ship_id,
+                "customer_id": shipment.customer_id,
+                "ship_date": str(shipment.ship_date)
+            }
+            for shipment in shipments_found.values()
+        ],
+
+        "customers": list(customers_found.values())
+
+    }), 200
 
 
 # --------------------------------------------------
