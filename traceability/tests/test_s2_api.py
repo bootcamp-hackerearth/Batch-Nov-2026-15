@@ -18,10 +18,14 @@ def _cleanup_test_records() -> None:
         "TS2-RAW-1",
         "TS2-RAW-1-S1",
         "TS2-RAW-1-S2",
+        "TS2-REC-BAD",
+        "TS2-REC-BAD-S1",
+        "TS2-REC-BAD-S2",
+        "TS2-REC-CLEAN",
     )
-    po_ids = ("TS2-PO-1", "TS2-PO-TRACE")
-    serial_nos = ("TS2-20261211-000001-6", "TS2-20261214-000001-9")
-    ship_ids = ("TS2-SHIP-1", "TS2-SHIP-2", "TS2-SHIP-TRACE")
+    po_ids = ("TS2-PO-1", "TS2-PO-TRACE", "TS2-PO-REC")
+    serial_nos = ("TS2-20261211-000001-6", "TS2-20261214-000001-9", "TS2-20261214-000010-9")
+    ship_ids = ("TS2-SHIP-1", "TS2-SHIP-2", "TS2-SHIP-TRACE", "TS2-SHIP-BAD", "TS2-SHIP-CLEAN")
 
     with SessionLocal() as session:
         session.execute(delete(ShipmentLine).where(ShipmentLine.ship_id.in_(ship_ids)))
@@ -262,7 +266,6 @@ def test_s2_t18_hold_release_and_merge_lots(api_client):
 
 
 def test_s2_t21_backward_and_forward_trace(api_client):
-    # 1. Receive raw lot & split into two branches
     assert api_client.post(
         "/api/v1/lots",
         json={
@@ -285,7 +288,6 @@ def test_s2_t21_backward_and_forward_trace(api_client):
         },
     ).status_code == 201
 
-    # 2. Consume S1 into PO & serialize finished unit
     assert api_client.post(
         "/api/v1/production-orders",
         json={"po_id": "TS2-PO-TRACE", "item_id": "TS2-VALVE", "qty_planned": 20},
@@ -306,7 +308,6 @@ def test_s2_t21_backward_and_forward_trace(api_client):
         },
     ).status_code == 201
 
-    # 3. Ship both the serial and a portion of S2 (verifies unpruned R-05 forward trace)
     assert api_client.post(
         "/api/v1/shipments",
         json={
@@ -319,7 +320,6 @@ def test_s2_t21_backward_and_forward_trace(api_client):
         },
     ).status_code == 201
 
-    # 4. Forward trace from TS2-RAW-1 (R-05: must traverse both branches without pruning)
     res_fwd = api_client.get("/api/v1/trace/forward/TS2-RAW-1")
     assert res_fwd.status_code == 200
     fwd = res_fwd.get_json()
@@ -329,7 +329,6 @@ def test_s2_t21_backward_and_forward_trace(api_client):
     assert any(s["serial_no"] == "TS2-20261214-000001-9" for s in fwd["serials"])
     assert any(sh["ship_id"] == "TS2-SHIP-TRACE" for sh in fwd["shipments"])
 
-    # 5. Backward trace from finished serial back to root raw lot TS2-RAW-1
     res_bwd = api_client.get("/api/v1/trace/backward/TS2-20261214-000001-9")
     assert res_bwd.status_code == 200
     bwd = res_bwd.get_json()
@@ -339,5 +338,95 @@ def test_s2_t21_backward_and_forward_trace(api_client):
     upstream_ids = {l["lot_id"] for l in bwd["upstream_lots"]}
     assert {"TS2-RAW-1", "TS2-RAW-1-S1"}.issubset(upstream_ids)
 
-    # 6. Unknown target returns 404
     assert api_client.get("/api/v1/trace/backward/UNKNOWN-ID").status_code == 404
+
+
+def test_s2_t24_recall_scope_isolation(api_client):
+    # 1. Contaminate raw batch TS2-REC-BAD -> split -> consume -> serialize -> ship to CUST-IMPACTED
+    assert api_client.post(
+        "/api/v1/lots",
+        json={
+            "lot_id": "TS2-REC-BAD",
+            "item_id": "TS2-ALLOY",
+            "lot_number": "ALLOY-BAD-01",
+            "quantity": 100,
+            "supplier_id": "SUP-ALLOY",
+            "supplier_lot_no": "AL-BAD",
+        },
+    ).status_code == 201
+
+    assert api_client.post(
+        "/api/v1/lots/TS2-REC-BAD/split",
+        json={
+            "parts": [
+                {"lot_id": "TS2-REC-BAD-S1", "quantity": 60},
+                {"lot_id": "TS2-REC-BAD-S2", "quantity": 40},
+            ]
+        },
+    ).status_code == 201
+
+    assert api_client.post(
+        "/api/v1/production-orders",
+        json={"po_id": "TS2-PO-REC", "item_id": "TS2-PUMP", "qty_planned": 10},
+    ).status_code == 201
+
+    assert api_client.post(
+        "/api/v1/production-orders/TS2-PO-REC/consume",
+        json={"consumptions": [{"lot_id": "TS2-REC-BAD-S1", "qty": 60}]},
+    ).status_code == 201
+
+    assert api_client.post(
+        "/api/v1/serials",
+        json={
+            "serial_no": "TS2-20261214-000010-9",
+            "item_id": "TS2-PUMP",
+            "po_id": "TS2-PO-REC",
+            "lot_id": "TS2-REC-BAD-S1",
+        },
+    ).status_code == 201
+
+    assert api_client.post(
+        "/api/v1/shipments",
+        json={
+            "ship_id": "TS2-SHIP-BAD",
+            "customer_id": "CUST-IMPACTED",
+            "lines": [{"serial_no": "TS2-20261214-000010-9"}],
+        },
+    ).status_code == 201
+
+    # 2. Unrelated clean batch shipped to CUST-UNRELATED (must NOT appear in recall scope per R-06)
+    assert api_client.post(
+        "/api/v1/lots",
+        json={
+            "lot_id": "TS2-REC-CLEAN",
+            "item_id": "TS2-ALLOY",
+            "lot_number": "ALLOY-CLEAN-01",
+            "quantity": 50,
+            "supplier_id": "SUP-ALLOY",
+            "supplier_lot_no": "AL-CLEAN",
+        },
+    ).status_code == 201
+
+    assert api_client.post(
+        "/api/v1/shipments",
+        json={
+            "ship_id": "TS2-SHIP-CLEAN",
+            "customer_id": "CUST-UNRELATED",
+            "lines": [{"lot_id": "TS2-REC-CLEAN", "qty": 20}],
+        },
+    ).status_code == 201
+
+    # 3. Query recall scope for TS2-REC-BAD and verify strict R-06 isolation
+    res_rec = api_client.get("/api/v1/recall-scope/TS2-REC-BAD")
+    assert res_rec.status_code == 200
+    rec = res_rec.get_json()
+
+    impacted_lot_ids = {lt["lot_id"] for lt in rec["impacted_lots"]}
+    assert impacted_lot_ids == {"TS2-REC-BAD", "TS2-REC-BAD-S1", "TS2-REC-BAD-S2"}
+    assert "TS2-REC-CLEAN" not in impacted_lot_ids
+
+    assert rec["remaining_stock_qty"] == 40.0
+    assert [s["serial_no"] for s in rec["impacted_serials"]] == ["TS2-20261214-000010-9"]
+    assert [sh["ship_id"] for sh in rec["impacted_shipments"]] == ["TS2-SHIP-BAD"]
+    assert rec["impacted_customers"] == ["CUST-IMPACTED"]
+    assert "CUST-UNRELATED" not in rec["impacted_customers"]

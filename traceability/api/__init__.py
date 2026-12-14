@@ -4,6 +4,7 @@ from flask_cors import CORS
 from werkzeug.exceptions import HTTPException
 from traceability.api.blueprints.lots import lots_bp
 from traceability.api.blueprints.production_orders import po_bp
+from traceability.api.blueprints.recall import recall_bp
 from traceability.api.blueprints.serials import serials_bp
 from traceability.api.blueprints.shipments import shipments_bp
 from traceability.api.blueprints.trace import trace_bp
@@ -19,6 +20,7 @@ def create_app() -> Flask:
     app.register_blueprint(serials_bp)
     app.register_blueprint(shipments_bp)
     app.register_blueprint(trace_bp)
+    app.register_blueprint(recall_bp)
 
     @app.get("/api/v1/health")
     def health():
