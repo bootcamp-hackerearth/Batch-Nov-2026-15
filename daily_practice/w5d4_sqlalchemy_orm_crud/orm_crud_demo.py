@@ -1,3 +1,6 @@
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from sqlalchemy import Integer, String, create_engine, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker
@@ -49,3 +52,4 @@ def run_orm_crud_demo() -> None:
 
 if __name__ == "__main__":
     run_orm_crud_demo()
+
