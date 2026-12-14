@@ -1,0 +1,12 @@
+{
+  "info": {
+    "name": "MFG-CP-03 Traceability REST API (Sprint 2)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    { "name": "Health Check", "request": { "method": "GET", "url": "http://127.0.0.1:5000/api/v1/health" } },
+    { "name": "List Lots", "request": { "method": "GET", "url": "http://127.0.0.1:5000/api/v1/lots" } },
+    { "name": "Forward Trace", "request": { "method": "GET", "url": "http://127.0.0.1:5000/api/v1/trace/forward/LOT-101" } },
+    { "name": "Recall Scope", "request": { "method": "GET", "url": "http://127.0.0.1:5000/api/v1/recall-scope/LOT-101" } }
+  ]
+}
