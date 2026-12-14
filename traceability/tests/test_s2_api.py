@@ -15,10 +15,13 @@ def _cleanup_test_records() -> None:
         "TS2-LOT-M2",
         "TS2-LOT-OTHER",
         "TS2-LOT-MERGED",
+        "TS2-RAW-1",
+        "TS2-RAW-1-S1",
+        "TS2-RAW-1-S2",
     )
-    po_ids = ("TS2-PO-1",)
-    serial_nos = ("TS2-20261211-000001-6",)
-    ship_ids = ("TS2-SHIP-1", "TS2-SHIP-2")
+    po_ids = ("TS2-PO-1", "TS2-PO-TRACE")
+    serial_nos = ("TS2-20261211-000001-6", "TS2-20261214-000001-9")
+    ship_ids = ("TS2-SHIP-1", "TS2-SHIP-2", "TS2-SHIP-TRACE")
 
     with SessionLocal() as session:
         session.execute(delete(ShipmentLine).where(ShipmentLine.ship_id.in_(ship_ids)))
@@ -52,7 +55,6 @@ def api_client():
 
 
 def test_s2_t12_and_t15_end_to_end_mysql_api(api_client):
-    # 1. S2-T12: Receive lot (201) & reject duplicate R-03 (422)
     res_lot = api_client.post(
         "/api/v1/lots",
         json={
@@ -80,7 +82,6 @@ def test_s2_t12_and_t15_end_to_end_mysql_api(api_client):
     assert res_dup.status_code == 422
     assert res_dup.get_json()["rule"] == "R-03"
 
-    # 2. S2-T12: Split lot rejects unbalanced sum R-01 (422) & accepts 60/40 split (201)
     res_bad_split = api_client.post(
         "/api/v1/lots/TS2-LOT-1/split",
         json={"parts": [{"quantity": 60}, {"quantity": 30}]},
@@ -100,7 +101,6 @@ def test_s2_t12_and_t15_end_to_end_mysql_api(api_client):
     assert res_split.status_code == 201
     assert res_split.get_json()["parent_lot"]["status"] == "depleted"
 
-    # Create a held lot and verify R-02 blocks split, consume, and ship (409)
     res_hold = api_client.post(
         "/api/v1/lots",
         json={
@@ -116,7 +116,6 @@ def test_s2_t12_and_t15_end_to_end_mysql_api(api_client):
     assert res_hold.status_code == 201
     assert api_client.post("/api/v1/lots/TS2-LOT-HOLD/split", json={"parts": [{"quantity": 50}, {"quantity": 30}]}).status_code == 409
 
-    # 3. S2-T15: Create PO & consume lot (201), block held lot (409)
     res_po = api_client.post(
         "/api/v1/production-orders",
         json={"po_id": "TS2-PO-1", "item_id": "TS2-FIN", "qty_planned": 50},
@@ -138,7 +137,6 @@ def test_s2_t12_and_t15_end_to_end_mysql_api(api_client):
     assert res_consume_hold.status_code == 409
     assert res_consume_hold.get_json()["rule"] == "R-02"
 
-    # 4. S2-T15: Serial R-08 check digit rejection (422) & creation (201)
     res_bad_serial = api_client.post(
         "/api/v1/serials",
         json={
@@ -162,7 +160,6 @@ def test_s2_t12_and_t15_end_to_end_mysql_api(api_client):
     )
     assert res_serial.status_code == 201
 
-    # 5. S2-T15: Shipment creation (201) & held lot block (409)
     res_ship = api_client.post(
         "/api/v1/shipments",
         json={
@@ -190,7 +187,6 @@ def test_s2_t12_and_t15_end_to_end_mysql_api(api_client):
 
 
 def test_s2_t18_hold_release_and_merge_lots(api_client):
-    # Create two compatible lots and one mismatched lot
     for payload in (
         {
             "lot_id": "TS2-LOT-M1",
@@ -219,7 +215,6 @@ def test_s2_t18_hold_release_and_merge_lots(api_client):
     ):
         assert api_client.post("/api/v1/lots", json=payload).status_code == 201
 
-    # Place TS2-LOT-M1 on hold (F-08) -> blocks merge (R-02)
     res_hold = api_client.post(
         "/api/v1/lots/TS2-LOT-M1/hold",
         json={"reason": "Surface scratch inspection", "qa_ref": "QA-901"},
@@ -234,7 +229,6 @@ def test_s2_t18_hold_release_and_merge_lots(api_client):
     assert res_merge_held.status_code == 409
     assert res_merge_held.get_json()["rule"] == "R-02"
 
-    # Release requires qa_approval_ref (F-08)
     assert api_client.post("/api/v1/lots/TS2-LOT-M1/release", json={}).status_code == 422
 
     res_release = api_client.post(
@@ -244,7 +238,6 @@ def test_s2_t18_hold_release_and_merge_lots(api_client):
     assert res_release.status_code == 200
     assert res_release.get_json()["lot"]["status"] == "released"
 
-    # Mismatched item_id/supplier_id merge is rejected per R-04 (422)
     res_mismatch = api_client.post(
         "/api/v1/lots/merge",
         json={"source_lot_ids": ["TS2-LOT-M1", "TS2-LOT-OTHER"]},
@@ -252,7 +245,6 @@ def test_s2_t18_hold_release_and_merge_lots(api_client):
     assert res_mismatch.status_code == 422
     assert res_mismatch.get_json()["rule"] == "R-04"
 
-    # Valid merge of TS2-LOT-M1 (30) + TS2-LOT-M2 (45) -> TS2-LOT-MERGED (75)
     res_merge = api_client.post(
         "/api/v1/lots/merge",
         json={
@@ -267,3 +259,85 @@ def test_s2_t18_hold_release_and_merge_lots(api_client):
     assert body["merged_lot"]["quantity"] == 75.0
     assert all(s["status"] == "depleted" and s["quantity"] == 0.0 for s in body["source_lots"])
     assert len(body["genealogy_links"]) == 2
+
+
+def test_s2_t21_backward_and_forward_trace(api_client):
+    # 1. Receive raw lot & split into two branches
+    assert api_client.post(
+        "/api/v1/lots",
+        json={
+            "lot_id": "TS2-RAW-1",
+            "item_id": "TS2-TITANIUM",
+            "lot_number": "RAW-TI-01",
+            "quantity": 100,
+            "supplier_id": "SUP-TI",
+            "supplier_lot_no": "TI-99",
+        },
+    ).status_code == 201
+
+    assert api_client.post(
+        "/api/v1/lots/TS2-RAW-1/split",
+        json={
+            "parts": [
+                {"lot_id": "TS2-RAW-1-S1", "quantity": 60},
+                {"lot_id": "TS2-RAW-1-S2", "quantity": 40},
+            ]
+        },
+    ).status_code == 201
+
+    # 2. Consume S1 into PO & serialize finished unit
+    assert api_client.post(
+        "/api/v1/production-orders",
+        json={"po_id": "TS2-PO-TRACE", "item_id": "TS2-VALVE", "qty_planned": 20},
+    ).status_code == 201
+
+    assert api_client.post(
+        "/api/v1/production-orders/TS2-PO-TRACE/consume",
+        json={"consumptions": [{"lot_id": "TS2-RAW-1-S1", "qty": 25, "operation_seq": 1}]},
+    ).status_code == 201
+
+    assert api_client.post(
+        "/api/v1/serials",
+        json={
+            "serial_no": "TS2-20261214-000001-9",
+            "item_id": "TS2-VALVE",
+            "po_id": "TS2-PO-TRACE",
+            "lot_id": "TS2-RAW-1-S1",
+        },
+    ).status_code == 201
+
+    # 3. Ship both the serial and a portion of S2 (verifies unpruned R-05 forward trace)
+    assert api_client.post(
+        "/api/v1/shipments",
+        json={
+            "ship_id": "TS2-SHIP-TRACE",
+            "customer_id": "CUST-GLOBEX",
+            "lines": [
+                {"serial_no": "TS2-20261214-000001-9"},
+                {"lot_id": "TS2-RAW-1-S2", "qty": 15},
+            ],
+        },
+    ).status_code == 201
+
+    # 4. Forward trace from TS2-RAW-1 (R-05: must traverse both branches without pruning)
+    res_fwd = api_client.get("/api/v1/trace/forward/TS2-RAW-1")
+    assert res_fwd.status_code == 200
+    fwd = res_fwd.get_json()
+    downstream_ids = {l["lot_id"] for l in fwd["downstream_lots"]}
+    assert {"TS2-RAW-1-S1", "TS2-RAW-1-S2"}.issubset(downstream_ids)
+    assert any(p["po_id"] == "TS2-PO-TRACE" for p in fwd["production_orders"])
+    assert any(s["serial_no"] == "TS2-20261214-000001-9" for s in fwd["serials"])
+    assert any(sh["ship_id"] == "TS2-SHIP-TRACE" for sh in fwd["shipments"])
+
+    # 5. Backward trace from finished serial back to root raw lot TS2-RAW-1
+    res_bwd = api_client.get("/api/v1/trace/backward/TS2-20261214-000001-9")
+    assert res_bwd.status_code == 200
+    bwd = res_bwd.get_json()
+    assert bwd["target_type"] == "serial"
+    root_ids = {l["lot_id"] for l in bwd["root_raw_lots"]}
+    assert "TS2-RAW-1" in root_ids
+    upstream_ids = {l["lot_id"] for l in bwd["upstream_lots"]}
+    assert {"TS2-RAW-1", "TS2-RAW-1-S1"}.issubset(upstream_ids)
+
+    # 6. Unknown target returns 404
+    assert api_client.get("/api/v1/trace/backward/UNKNOWN-ID").status_code == 404

@@ -6,6 +6,7 @@ from traceability.api.blueprints.lots import lots_bp
 from traceability.api.blueprints.production_orders import po_bp
 from traceability.api.blueprints.serials import serials_bp
 from traceability.api.blueprints.shipments import shipments_bp
+from traceability.api.blueprints.trace import trace_bp
 
 
 def create_app() -> Flask:
@@ -17,6 +18,7 @@ def create_app() -> Flask:
     app.register_blueprint(po_bp)
     app.register_blueprint(serials_bp)
     app.register_blueprint(shipments_bp)
+    app.register_blueprint(trace_bp)
 
     @app.get("/api/v1/health")
     def health():
