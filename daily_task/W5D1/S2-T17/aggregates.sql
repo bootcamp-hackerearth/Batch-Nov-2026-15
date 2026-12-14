@@ -45,7 +45,7 @@ FROM members m
 INNER JOIN loans l
     ON m.member_id = l.member_id
 GROUP BY m.member_id, m.name;
- S
+ 
 -- Query 8: Find members having more than one loan
 SELECT
     m.member_id,
