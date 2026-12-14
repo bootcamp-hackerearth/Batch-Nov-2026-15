@@ -6,7 +6,16 @@ from traceability.db.models import GenealogyLink, Lot, ProductionOrder, Serial, 
 
 
 def _cleanup_test_records() -> None:
-    lot_ids = ("TS2-LOT-1", "TS2-LOT-1-S1", "TS2-LOT-1-S2", "TS2-LOT-HOLD")
+    lot_ids = (
+        "TS2-LOT-1",
+        "TS2-LOT-1-S1",
+        "TS2-LOT-1-S2",
+        "TS2-LOT-HOLD",
+        "TS2-LOT-M1",
+        "TS2-LOT-M2",
+        "TS2-LOT-OTHER",
+        "TS2-LOT-MERGED",
+    )
     po_ids = ("TS2-PO-1",)
     serial_nos = ("TS2-20261211-000001-6",)
     ship_ids = ("TS2-SHIP-1", "TS2-SHIP-2")
@@ -178,3 +187,83 @@ def test_s2_t12_and_t15_end_to_end_mysql_api(api_client):
     )
     assert res_ship_hold.status_code == 409
     assert res_ship_hold.get_json()["rule"] == "R-02"
+
+
+def test_s2_t18_hold_release_and_merge_lots(api_client):
+    # Create two compatible lots and one mismatched lot
+    for payload in (
+        {
+            "lot_id": "TS2-LOT-M1",
+            "item_id": "TS2-STEEL",
+            "lot_number": "BATCH-M1",
+            "quantity": 30,
+            "supplier_id": "SUP-TS2",
+            "supplier_lot_no": "SUP-M1",
+        },
+        {
+            "lot_id": "TS2-LOT-M2",
+            "item_id": "TS2-STEEL",
+            "lot_number": "BATCH-M2",
+            "quantity": 45,
+            "supplier_id": "SUP-TS2",
+            "supplier_lot_no": "SUP-M2",
+        },
+        {
+            "lot_id": "TS2-LOT-OTHER",
+            "item_id": "TS2-ALUM",
+            "lot_number": "BATCH-OTHER",
+            "quantity": 20,
+            "supplier_id": "SUP-OTHER",
+            "supplier_lot_no": "SUP-O1",
+        },
+    ):
+        assert api_client.post("/api/v1/lots", json=payload).status_code == 201
+
+    # Place TS2-LOT-M1 on hold (F-08) -> blocks merge (R-02)
+    res_hold = api_client.post(
+        "/api/v1/lots/TS2-LOT-M1/hold",
+        json={"reason": "Surface scratch inspection", "qa_ref": "QA-901"},
+    )
+    assert res_hold.status_code == 200
+    assert res_hold.get_json()["lot"]["status"] == "hold"
+
+    res_merge_held = api_client.post(
+        "/api/v1/lots/merge",
+        json={"source_lot_ids": ["TS2-LOT-M1", "TS2-LOT-M2"]},
+    )
+    assert res_merge_held.status_code == 409
+    assert res_merge_held.get_json()["rule"] == "R-02"
+
+    # Release requires qa_approval_ref (F-08)
+    assert api_client.post("/api/v1/lots/TS2-LOT-M1/release", json={}).status_code == 422
+
+    res_release = api_client.post(
+        "/api/v1/lots/TS2-LOT-M1/release",
+        json={"qa_approval_ref": "QA-APR-2026-01"},
+    )
+    assert res_release.status_code == 200
+    assert res_release.get_json()["lot"]["status"] == "released"
+
+    # Mismatched item_id/supplier_id merge is rejected per R-04 (422)
+    res_mismatch = api_client.post(
+        "/api/v1/lots/merge",
+        json={"source_lot_ids": ["TS2-LOT-M1", "TS2-LOT-OTHER"]},
+    )
+    assert res_mismatch.status_code == 422
+    assert res_mismatch.get_json()["rule"] == "R-04"
+
+    # Valid merge of TS2-LOT-M1 (30) + TS2-LOT-M2 (45) -> TS2-LOT-MERGED (75)
+    res_merge = api_client.post(
+        "/api/v1/lots/merge",
+        json={
+            "source_lot_ids": ["TS2-LOT-M1", "TS2-LOT-M2"],
+            "target_lot_id": "TS2-LOT-MERGED",
+            "lot_number": "BATCH-MERGED-01",
+            "reason": "Consolidate verified steel lots",
+        },
+    )
+    assert res_merge.status_code == 201
+    body = res_merge.get_json()
+    assert body["merged_lot"]["quantity"] == 75.0
+    assert all(s["status"] == "depleted" and s["quantity"] == 0.0 for s in body["source_lots"])
+    assert len(body["genealogy_links"]) == 2

@@ -216,3 +216,194 @@ def split_lot(lot_id: str):
             "genealogy_links": created_links,
         }), 201
 
+
+@lots_bp.post("/<string:lot_id>/hold")
+def hold_lot(lot_id: str):
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({"error": "Bad Request", "message": "Request body must be valid JSON"}), 400
+
+    reason = str(data.get("reason", "")).strip()
+    qa_ref = str(data.get("qa_ref", "")).strip() or None
+    if not reason:
+        return jsonify({
+            "error": "Validation Error",
+            "rule": "F-08",
+            "message": "Field 'reason' is required when placing a lot on QA hold",
+        }), 422
+
+    with SessionLocal() as session:
+        lot = session.get(Lot, lot_id)
+        if not lot:
+            return jsonify({"error": "Not Found", "message": f"Lot '{lot_id}' not found"}), 404
+
+        if lot.status == "hold":
+            return jsonify({"error": "Conflict", "message": f"Lot '{lot_id}' is already on hold"}), 409
+
+        if lot.status in ("consumed", "depleted") or lot.quantity <= Decimal("0"):
+            return jsonify({
+                "error": "Conflict",
+                "message": f"Lot '{lot_id}' has status '{lot.status}' and cannot be placed on hold",
+            }), 409
+
+        lot.status = "hold"
+        session.commit()
+        session.refresh(lot)
+
+        return jsonify({
+            "lot": lot.to_dict(),
+            "hold_reason": reason,
+            "qa_ref": qa_ref,
+        }), 200
+
+
+@lots_bp.post("/<string:lot_id>/release")
+def release_lot(lot_id: str):
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({"error": "Bad Request", "message": "Request body must be valid JSON"}), 400
+
+    qa_approval_ref = str(data.get("qa_approval_ref", "")).strip()
+    if not qa_approval_ref:
+        return jsonify({
+            "error": "Validation Error",
+            "rule": "F-08",
+            "message": "Field 'qa_approval_ref' is required to release a lot from QA hold",
+        }), 422
+
+    with SessionLocal() as session:
+        lot = session.get(Lot, lot_id)
+        if not lot:
+            return jsonify({"error": "Not Found", "message": f"Lot '{lot_id}' not found"}), 404
+
+        if lot.status != "hold":
+            return jsonify({
+                "error": "Conflict",
+                "message": f"Lot '{lot_id}' is not on hold (current status: '{lot.status}')",
+            }), 409
+
+        lot.status = "released"
+        session.commit()
+        session.refresh(lot)
+
+        return jsonify({
+            "lot": lot.to_dict(),
+            "qa_approval_ref": qa_approval_ref,
+        }), 200
+
+
+@lots_bp.post("/merge")
+def merge_lots():
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({"error": "Bad Request", "message": "Request body must be valid JSON"}), 400
+
+    raw_ids = data.get("source_lot_ids")
+    if not isinstance(raw_ids, list) or len(raw_ids) < 2:
+        return jsonify({
+            "error": "Unprocessable Entity",
+            "rule": "F-04",
+            "message": "Field 'source_lot_ids' must contain at least 2 distinct lot IDs",
+        }), 422
+
+    source_ids = [str(lid).strip() for lid in raw_ids if str(lid).strip()]
+    if len(source_ids) < 2 or len(set(source_ids)) != len(source_ids):
+        return jsonify({
+            "error": "Unprocessable Entity",
+            "rule": "F-04",
+            "message": "All 'source_lot_ids' must be non-empty and distinct",
+        }), 422
+
+    target_lot_id = str(data.get("target_lot_id", "")).strip() or str(uuid4())
+    target_lot_no = str(data.get("lot_number", "")).strip() or f"MERGE-{target_lot_id[:8].upper()}"
+    reason = str(data.get("reason", "Merged compatible lots")).strip()
+
+    with SessionLocal() as session:
+        if session.get(Lot, target_lot_id):
+            return jsonify({
+                "error": "Unprocessable Entity",
+                "message": f"Target lot_id '{target_lot_id}' already exists",
+            }), 422
+
+        source_lots: list[Lot] = []
+        for sid in source_ids:
+            lot = session.get(Lot, sid)
+            if not lot:
+                return jsonify({"error": "Not Found", "message": f"Source lot '{sid}' not found"}), 404
+            source_lots.append(lot)
+
+        # Enforce R-02: No held lots can be merged
+        for lot in source_lots:
+            if lot.status == "hold":
+                return jsonify({
+                    "error": "Conflict",
+                    "rule": "R-02",
+                    "message": f"Source lot '{lot.lot_id}' is on hold and cannot be merged",
+                }), 409
+            if lot.status in ("consumed", "depleted") or lot.quantity <= Decimal("0"):
+                return jsonify({
+                    "error": "Conflict",
+                    "message": f"Source lot '{lot.lot_id}' has status '{lot.status}' and cannot be merged",
+                }), 409
+
+        # Enforce R-04: Merged lots must share the same item_id and supplier_id
+        first = source_lots[0]
+        for lot in source_lots[1:]:
+            if lot.item_id != first.item_id or lot.supplier_id != first.supplier_id:
+                return jsonify({
+                    "error": "Unprocessable Entity",
+                    "rule": "R-04",
+                    "message": (
+                        f"Cannot merge lots with mismatched item_id/supplier_id: "
+                        f"({first.item_id}, {first.supplier_id}) vs ({lot.item_id}, {lot.supplier_id})"
+                    ),
+                }), 422
+
+        total_qty = sum((lot.quantity for lot in source_lots), Decimal("0.000")).quantize(Decimal("0.001"))
+
+        merged_lot = Lot(
+            lot_id=target_lot_id,
+            item_id=first.item_id,
+            lot_number=target_lot_no,
+            quantity=total_qty,
+            unit=first.unit,
+            status="available",
+            supplier_id=first.supplier_id,
+            supplier_lot_no=first.supplier_lot_no,
+        )
+        session.add(merged_lot)
+        # Flush merged_lot first so fk_link_child_lot succeeds
+        session.flush()
+
+        created_links: list[dict] = []
+        source_snapshots: list[dict] = []
+
+        for src in source_lots:
+            src_qty = src.quantity
+            link = GenealogyLink(
+                link_id=str(uuid4()),
+                link_type="merge",
+                parent_lot_id=src.lot_id,
+                child_lot_id=merged_lot.lot_id,
+                qty=src_qty,
+                reason=reason,
+            )
+            session.add(link)
+            created_links.append(link.to_dict())
+
+            src.quantity = Decimal("0.000")
+            src.status = "depleted"
+            source_snapshots.append(src.to_dict())
+
+        try:
+            session.commit()
+            session.refresh(merged_lot)
+        except IntegrityError as exc:
+            session.rollback()
+            return jsonify({"error": "Unprocessable Entity", "message": str(exc.orig)}), 422
+
+        return jsonify({
+            "merged_lot": merged_lot.to_dict(),
+            "source_lots": source_snapshots,
+            "genealogy_links": created_links,
+        }), 201
