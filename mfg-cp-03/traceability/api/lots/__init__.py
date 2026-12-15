@@ -2,7 +2,7 @@
 from datetime import datetime, timezone
 from decimal import Decimal
 from uuid import uuid4
-
+from sqlalchemy.exc import IntegrityError
 from flask import Blueprint, jsonify, request
 
 from traceability.database.connection import SessionLocal
@@ -25,7 +25,7 @@ lots_bp = Blueprint(
 )
 
 
-@lots_bp.route("/", methods=["POST"])
+@lots_bp.route("/", methods=["POST"], strict_slashes=False)
 def create_lot_api():
     data = request.get_json(silent=True)
 
@@ -79,9 +79,15 @@ def create_lot_api():
             )
 
             session.add(lot)
-            session.commit()
+            try:
+                session.commit()
+            except IntegrityError:
+                session.rollback()
+                raise ValidationError(
+                    "duplicate lot_number for item and supplier"
+                )
 
-            return jsonify({"lot_id": lot.lot_id}), 201
+            return jsonify({"lot_id": lot.lot_id}), 201 
 
     except ValidationError as error:
         return jsonify(error.to_dict()), 422

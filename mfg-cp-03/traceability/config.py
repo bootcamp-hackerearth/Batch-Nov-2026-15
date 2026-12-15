@@ -3,13 +3,12 @@ import os
 
 from dotenv import load_dotenv
 
-# Load environment variables from .env
 load_dotenv()
 
 # Database configuration
 DATABASE_URL = os.environ.get(
     "DATABASE_URL",
-    "postgresql://localhost/traceability"
+    "mysql+pymysql://root@localhost:3306/traceability"
 )
 
 # Serial configuration

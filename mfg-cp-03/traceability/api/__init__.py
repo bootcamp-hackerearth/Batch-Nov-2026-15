@@ -1,8 +1,7 @@
 
 from flask import Flask, jsonify
 from flask_cors import CORS
-from .config import DevelopmentConfig
-from .students import students_bp
+from .config import DevelopmentConfig 
 from .lots import lots_bp
 from .production_orders import production_orders_bp
 from .shipments import shipments_bp
@@ -19,8 +18,7 @@ def create_app(config_class=DevelopmentConfig):
 
 
 
-    # Register Blueprints
-    app.register_blueprint(students_bp)
+    # Register Blueprints 
     app.register_blueprint(lots_bp)
     app.register_blueprint(production_orders_bp)
     app.register_blueprint(serials_bp)

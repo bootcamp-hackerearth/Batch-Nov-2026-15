@@ -1,5 +1,5 @@
 
-from sqlalchemy import CheckConstraint, DateTime, Numeric, String, Text
+from sqlalchemy import CheckConstraint, DateTime, Numeric, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
 from traceability.database.base import Base
@@ -13,6 +13,11 @@ class Lot(Base):
             "status IN ('available', 'hold', 'released', 'consumed')",
             name="ck_lot_status"
         ),
+        CheckConstraint("quantity >= 0", name="ck_lot_qty_non_negative"),
+        UniqueConstraint(
+            "item_id", "lot_number", "supplier_id",
+            name="uq_lot_item_number_supplier"
+        ),
     )
 
     lot_id: Mapped[str] = mapped_column(
@@ -20,9 +25,9 @@ class Lot(Base):
         primary_key=True
     )
 
-    item_id: Mapped[str] = mapped_column(Text, nullable=False)
+    item_id: Mapped[str] = mapped_column(String(100), nullable=False)
 
-    lot_number: Mapped[str] = mapped_column(Text, nullable=False)
+    lot_number: Mapped[str] = mapped_column(String(100), nullable=False)
 
     quantity: Mapped[float] = mapped_column(
         Numeric(12, 3),
@@ -34,7 +39,7 @@ class Lot(Base):
     status: Mapped[str] = mapped_column(Text, nullable=False)
 
     supplier_id: Mapped[str | None] = mapped_column(
-        Text,
+        String(100),
         nullable=True
     )
 

@@ -67,7 +67,14 @@ class GenealogyLink(Base):
         Numeric(12, 3),
         nullable=False
     )
+    
+    reason: Mapped[str | None] = mapped_column(Text, nullable=True)
 
+    corrects_link_id: Mapped[str | None] = mapped_column(
+        String(36),
+        ForeignKey("genealogy_link.link_id"),
+        nullable=True
+    )
     created_at: Mapped[object] = mapped_column(
         DateTime(timezone=True),
         nullable=False

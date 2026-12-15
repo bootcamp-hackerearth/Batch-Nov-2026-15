@@ -30,7 +30,7 @@ def teardown_module(module):
 def test_defaults_match_tdd_section_19():
     c = reload_config({})
     assert (c.DATABASE_URL, c.SERIAL_PREFIX_LENGTH, c.RECALL_MAX_DEPTH, c.TRACE_TIMEOUT_SECONDS) == \
-           ("postgresql://localhost/traceability", 4, 20, 300)
+           ("mysql+pymysql://root@localhost:3306/traceability", 4, 20, 300)
 
 
 def test_environment_overrides_defaults_and_values_are_ints():
