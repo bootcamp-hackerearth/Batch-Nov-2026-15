@@ -40,3 +40,34 @@ class Builder:
 @pytest.fixture
 def b(store):
     return Builder(store)
+
+@pytest.fixture
+def api_env(monkeypatch):
+    """A test web client plus a throwaway in-memory database for API tests."""
+    from sqlalchemy import create_engine
+    from sqlalchemy.orm import sessionmaker
+    from sqlalchemy.pool import StaticPool
+
+    import traceability.api.lots as lots_api
+    import traceability.api.production_orders as po_api
+    import traceability.api.serials as serials_api
+    import traceability.api.shipments as shipments_api
+    import traceability.api.trace as trace_api
+    from traceability.api import create_app
+    from traceability.database.base import Base
+
+    engine = create_engine(
+        "sqlite://",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
+    Base.metadata.create_all(engine)
+    TestSession = sessionmaker(bind=engine, autoflush=False, autocommit=False)
+
+    for module in (lots_api, po_api, serials_api, shipments_api, trace_api):
+        monkeypatch.setattr(module, "SessionLocal", TestSession)
+
+    app = create_app()
+    app.config["TESTING"] = True
+    yield app.test_client(), TestSession
+    engine.dispose()
