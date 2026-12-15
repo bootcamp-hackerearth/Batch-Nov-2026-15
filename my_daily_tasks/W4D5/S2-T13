@@ -1,0 +1,222 @@
+# SQL DML, Queries & Transactions
+
+## 1. SQL DML (Data Manipulation Language)
+
+DML is used to manipulate the data stored inside database tables.
+
+### INSERT
+Used to add new records into a table.
+
+```sql
+INSERT INTO books (title, author, price)
+VALUES ('Python Basics', 'John', 450);
+```
+
+### UPDATE
+Used to modify existing records.
+
+```sql
+UPDATE books
+SET price = 500
+WHERE book_id = 1;
+```
+
+### DELETE
+Used to remove records from a table.
+
+```sql
+DELETE FROM books
+WHERE book_id = 1;
+```
+
+**Note:** Always use WHERE with UPDATE and DELETE to avoid affecting every row.
+
+---
+
+## 2. SQL Queries
+
+Queries are used to retrieve and filter data from tables.
+
+### SELECT
+Retrieves data from a table.
+
+```sql
+SELECT * FROM books;
+
+SELECT title, author FROM books;
+```
+
+### WHERE
+Filters records based on a condition.
+
+```sql
+SELECT * FROM books
+WHERE price > 300;
+```
+
+### ORDER BY
+Sorts the results.
+
+```sql
+SELECT * FROM books
+ORDER BY price DESC;
+```
+
+- ASC – Ascending order.
+- DESC – Descending order.
+
+### LIMIT
+Restricts the number of returned records.
+
+```sql
+SELECT * FROM books
+LIMIT 5;
+```
+
+### DISTINCT
+Returns unique values.
+
+```sql
+SELECT DISTINCT author FROM books;
+```
+
+### Aggregate Functions
+
+Used to perform calculations on multiple records.
+
+| Function | Purpose |
+|---|---|
+| COUNT() | Counts records |
+| SUM() | Calculates total |
+| AVG() | Calculates average |
+| MAX() | Finds maximum |
+| MIN() | Finds minimum |
+
+Example:
+
+```sql
+SELECT AVG(price) FROM books;
+```
+
+### GROUP BY
+Groups records with the same values.
+
+```sql
+SELECT author, COUNT(*)
+FROM books
+GROUP BY author;
+```
+
+### HAVING
+Filters grouped results.
+
+```sql
+SELECT author, COUNT(*)
+FROM books
+GROUP BY author
+HAVING COUNT(*) > 1;
+```
+
+### JOIN
+Combines data from multiple related tables.
+
+**INNER JOIN:** Returns matching records from both tables.
+
+```sql
+SELECT books.title, loans.loan_date
+FROM books
+INNER JOIN loans
+ON books.book_id = loans.book_id;
+```
+
+---
+
+## 3. SQL Transactions
+
+A transaction is a group of SQL operations treated as one logical unit.
+
+Transactions help maintain data consistency.
+
+### ACID Properties
+
+| Property | Meaning |
+|---|---|
+| Atomicity | All operations succeed or none do |
+| Consistency | Database remains valid |
+| Isolation | Transactions don't interfere improperly |
+| Durability | Committed changes are permanent |
+
+### COMMIT
+Saves the transaction permanently.
+
+```sql
+START TRANSACTION;
+
+UPDATE books
+SET price = 500
+WHERE book_id = 1;
+
+COMMIT;
+```
+
+### ROLLBACK
+Cancels uncommitted changes.
+
+```sql
+START TRANSACTION;
+
+DELETE FROM books
+WHERE book_id = 1;
+
+ROLLBACK;
+```
+
+### SAVEPOINT
+Creates a point to which we can roll back within a transaction.
+
+```sql
+START TRANSACTION;
+
+UPDATE books
+SET price = 500
+WHERE book_id = 1;
+
+SAVEPOINT sp1;
+
+UPDATE books
+SET price = 600
+WHERE book_id = 2;
+
+ROLLBACK TO sp1;
+
+COMMIT;
+```
+
+---
+
+## 4. Important Differences
+
+| Command | Purpose |
+|---|---|
+| INSERT | Add data |
+| UPDATE | Modify data |
+| DELETE | Remove data |
+| SELECT | Retrieve data |
+| COMMIT | Save changes |
+| ROLLBACK | Undo uncommitted changes |
+
+## 5. Quick Revision
+
+- DML is used to manipulate table data.
+- SELECT retrieves records.
+- WHERE filters records.
+- ORDER BY sorts records.
+- GROUP BY groups similar records.
+- HAVING filters grouped data.
+- JOIN combines related tables.
+- Transactions maintain database consistency.
+- COMMIT saves changes.
+- ROLLBACK undoes uncommitted changes.
+- SAVEPOINT allows partial rollback.
+
+**Remember:** DML focuses on the data inside tables, while transactions help control how changes are saved or reversed.
