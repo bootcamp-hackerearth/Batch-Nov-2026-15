@@ -1057,6 +1057,171 @@ def forward_trace():
 
     }), 200
 
+@app.route(
+    "/api/v1/lots/<string:lot_id>/hold",
+    methods=["POST"]
+)
+def place_lot_on_hold(lot_id):
+
+    data = get_json_object()
+
+    if data is None:
+        return jsonify({"error": "Valid JSON object is required."}), 400
+
+    reason = data.get("reason")
+
+    if not isinstance(reason, str) or not reason.strip():
+        return jsonify({"error": "Reason is required."}), 422
+
+    lot = db.session.get(Lot, lot_id)
+
+    if lot is None:
+        return jsonify({"error": "Lot not found."}), 404
+
+    if lot.status == "consumed":
+        return jsonify({"error": "Consumed lot cannot be placed on hold."}), 409
+
+    if lot.status == "hold":
+        return jsonify({"error": "Lot is already on hold."}), 409
+
+    lot.status = "hold"
+    db.session.commit()
+
+    return jsonify({"status": lot.status}), 200
+
+@app.route("/api/v1/recall-scope", methods=["GET"])
+def recall_scope():
+
+    lot_number = request.args.get("lot_number")
+
+    if not lot_number or not lot_number.strip():
+        return jsonify({
+            "error": "lot_number is required."
+        }), 400
+
+    # Find original lot
+    start_lot = Lot.query.filter_by(
+        lot_number=lot_number.strip()
+    ).first()
+
+    if start_lot is None:
+        return jsonify({
+            "error": "Lot not found."
+        }), 404
+
+    affected_lots = {}
+    affected_serials = {}
+    affected_orders = {}
+
+    visited = set()
+    queue = [start_lot.lot_id]
+
+    # Forward genealogy traversal
+    while queue:
+
+        current_lot_id = queue.pop(0)
+
+        if current_lot_id in visited:
+            continue
+
+        visited.add(current_lot_id)
+
+        lot = db.session.get(Lot, current_lot_id)
+
+        if lot is None:
+            continue
+
+        affected_lots[current_lot_id] = lot
+
+        links = GenealogyLink.query.filter_by(
+            parent_lot_id=current_lot_id
+        ).all()
+
+        for link in links:
+
+            if link.child_lot_id:
+                queue.append(link.child_lot_id)
+
+            if link.po_id:
+                affected_orders[link.po_id] = True
+
+            if link.serial_no:
+                serial = db.session.get(
+                    Serial, link.serial_no
+                )
+
+                if serial:
+                    affected_serials[serial.serial_no] = serial
+
+    # Find serials created from affected production orders
+    for po_id in affected_orders:
+
+        serials = Serial.query.filter_by(
+            po_id=po_id
+        ).all()
+
+        for serial in serials:
+            affected_serials[serial.serial_no] = serial
+
+    # Find shipments containing affected lots or serials
+    shipment_lines = ShipmentLine.query.all()
+
+    affected_shipments = {}
+    affected_customers = {}
+
+    for line in shipment_lines:
+
+        if (
+            line.lot_id in affected_lots
+            or line.serial_no in affected_serials
+        ):
+
+            shipment = db.session.get(
+                Shipment, line.ship_id
+            )
+
+            if shipment:
+                affected_shipments[shipment.ship_id] = shipment
+
+                affected_customers[shipment.customer_id] = {
+                    "customer_id": shipment.customer_id
+                }
+
+    # Calculate remaining stock
+    in_stock_qty = sum(
+        (
+            lot.quantity
+            for lot in affected_lots.values()
+            if lot.status in ("available", "released", "hold")
+        ),
+        Decimal("0")
+    )
+
+    return jsonify({
+
+        "serials": [
+            {
+                "serial_no": serial.serial_no,
+                "item_id": serial.item_id,
+                "status": serial.status
+            }
+            for serial in affected_serials.values()
+        ],
+
+        "shipments": [
+            {
+                "ship_id": shipment.ship_id,
+                "customer_id": shipment.customer_id,
+                "ship_date": str(shipment.ship_date)
+            }
+            for shipment in affected_shipments.values()
+        ],
+
+        "customers": list(affected_customers.values()),
+
+        "in_stock_qty": float(in_stock_qty)
+
+    }), 200
 
 # --------------------------------------------------
 # RUN APPLICATION
