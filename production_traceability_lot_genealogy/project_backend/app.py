@@ -9,6 +9,7 @@ from models import ProductionOrder
 from routes.serial_routes import serial_bp
 from models import Serial
 from routes.shipment_routes import shipment_bp
+from routes.hold_routes import hold_bp
 
 
 
@@ -29,6 +30,8 @@ def create_app(test_config=None):
     app.register_blueprint(serial_bp)
     
     app.register_blueprint(shipment_bp)
+    
+    app.register_blueprint(hold_bp)
     
     
 
