@@ -1,14 +1,16 @@
 import uuid
 from datetime import datetime, timezone
-
+from decimal import Decimal
 from typing import Optional
+
 from sqlalchemy import (
     String, Numeric, DateTime,
-    CheckConstraint, UniqueConstraint, ForeignKey
+    CheckConstraint, ForeignKey
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
-from . import db
+from extensions import db
+
 
 class GenealogyLink(db.Model):
 
@@ -54,15 +56,20 @@ class GenealogyLink(db.Model):
         nullable=True
     )
 
-    qty: Mapped[Optional[float]] = mapped_column(
+    qty: Mapped[Optional[Decimal]] = mapped_column(
         Numeric(12, 3),
         nullable=True
     )
 
+    reason: Mapped[Optional[str]] = mapped_column(
+        String(255),
+        nullable=True
+    )
+
     created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True),
+        DateTime,
         nullable=False,
-        default=lambda: datetime.now(timezone.utc)
+        default=lambda: datetime.now(timezone.utc).replace(tzinfo=None)
     )
 
     __table_args__ = (
