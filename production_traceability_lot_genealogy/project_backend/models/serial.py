@@ -1,14 +1,11 @@
-import uuid
+
 from datetime import datetime, timezone
 
-from typing import Optional
-from sqlalchemy import (
-    String, Numeric, DateTime,
-    CheckConstraint, UniqueConstraint, ForeignKey
-)
+from sqlalchemy import String, DateTime, Boolean, ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column
 
-from . import db
+from extensions import db
+
 
 class Serial(db.Model):
 
@@ -31,20 +28,19 @@ class Serial(db.Model):
     )
 
     produced_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True),
+        DateTime,
         nullable=False,
-        default=lambda: datetime.now(timezone.utc)
+        default=lambda: datetime.now(timezone.utc).replace(tzinfo=None)
     )
 
     status: Mapped[str] = mapped_column(
-        String(20),
-        nullable=False,
-        default="produced"
-    )
+    String(20),
+    nullable=False,
+    default="produced"
+)
 
-    __table_args__ = (
-        CheckConstraint(
-            "status IN ('produced', 'shipped', 'scrapped')",
-            name="check_serial_status"
-        ),
+    shipped: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        default=False
     )
