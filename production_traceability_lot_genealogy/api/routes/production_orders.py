@@ -1,6 +1,7 @@
 from datetime import datetime, timezone
 from flask import Blueprint, jsonify, request
 from db.models import ProductionOrderModel, db
+from db.models import GenealogyLinkModel, LotModel, ProductionOrderModel, db
 
 po_bp = Blueprint("production_orders", __name__, url_prefix="/api/v1/production-orders")
 
@@ -72,3 +73,41 @@ def update_production_order(po_id: int):
 
     db.session.commit()
     return jsonify(po.to_dict()), 200
+
+@po_bp.route("/<int:po_id>/consume", methods=["POST"])
+def consume_lot_for_po(po_id: int):
+    po = db.session.get(ProductionOrderModel, po_id)
+    if not po:
+        return jsonify({"error": f"Production order {po_id} not found"}), 404
+
+    data = request.get_json(silent=True) or {}
+    lot_id = data.get("lot_id")
+    operation_seq = data.get("operation_seq")
+    qty = data.get("qty")
+
+    if not lot_id or isinstance(qty, bool) or not isinstance(qty, (int, float)) or qty <= 0:
+        return jsonify({"error": "Fields 'lot_id' and positive 'qty' are required"}), 422
+
+    lot = db.session.get(LotModel, lot_id)
+    if not lot:
+        return jsonify({"error": f"Lot {lot_id} not found"}), 404
+    if lot.status == "hold":
+        return jsonify({"error": f"Lot {lot_id} is on hold and cannot be consumed"}), 409
+    if float(lot.quantity) < float(qty):
+        return jsonify({"error": "Consumption qty exceeds available lot quantity"}), 422
+
+    lot.quantity = float(lot.quantity) - float(qty)
+    if lot.quantity <= 0:
+        lot.quantity = 0
+        lot.status = "consumed"
+
+    link = GenealogyLinkModel(
+        link_type="CONSUMPTION",
+        parent_lot_id=lot_id,
+        po_id=po_id,
+        operation_seq=operation_seq,
+        qty=qty,
+    )
+    db.session.add(link)
+    db.session.commit()
+    return jsonify({"link_id": link.link_id}), 201

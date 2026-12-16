@@ -9,23 +9,25 @@ def create_app(config_class=DevelopmentConfig) -> Flask:
     app = Flask(__name__)
     app.config.from_object(config_class)
 
-    # Initialize extensions
     db.init_app(app)
     CORS(app, resources={r"/api/*": {"origins": "*"}})
+
     from api.routes.health import health_bp
     from api.routes.lots import lots_bp
     from api.routes.production_orders import po_bp
     from api.routes.holds import holds_bp
     from api.routes.shipments import shipments_bp
+    from api.routes.serials import serials_bp
+    from api.routes.trace import trace_bp
 
     app.register_blueprint(health_bp)
     app.register_blueprint(lots_bp)
     app.register_blueprint(po_bp)
     app.register_blueprint(holds_bp)
     app.register_blueprint(shipments_bp)
+    app.register_blueprint(serials_bp)
+    app.register_blueprint(trace_bp)
 
-
-    # Centralized JSON error handlers
     @app.errorhandler(400)
     def bad_request(error):
         return jsonify({"error": "Bad Request", "message": str(error)}), 400

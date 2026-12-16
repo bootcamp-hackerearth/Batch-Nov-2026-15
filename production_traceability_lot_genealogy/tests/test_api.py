@@ -118,3 +118,64 @@ def test_shipments_create_and_block_held_lot(client):
         "lines": [{"lot_id": lot_id, "qty": 10}],
     })
     assert blocked.status_code == 409
+
+def test_tdd_split_consume_serial_trace_and_recall(client):
+    lot_res = client.post("/api/v1/lots", json={
+        "item_id": 101,
+        "lot_number": "LOT-TDD-001",
+        "quantity": 100,
+        "unit": "kg",
+        "supplier_id": 10,
+    })
+    parent_id = lot_res.get_json()["lot_id"]
+
+    bad_split = client.post(f"/api/v1/lots/{parent_id}/split", json={"parts": [{"quantity": 60}, {"quantity": 50}]})
+    assert bad_split.status_code == 422
+
+    split_res = client.post(f"/api/v1/lots/{parent_id}/split", json={"parts": [{"quantity": 60}, {"quantity": 40}]})
+    assert split_res.status_code == 201
+    child1_id, child2_id = split_res.get_json()["child_lot_ids"]
+
+    po_res = client.post("/api/v1/production-orders", json={"item_id": 201, "qty_planned": 10})
+    po_id = po_res.get_json()["po_id"]
+
+    # Hold & release child1
+    assert client.post(f"/api/v1/lots/{child1_id}/hold", json={"reason": "QA"}).status_code == 200
+    assert client.post(
+        f"/api/v1/production-orders/{po_id}/consume",
+        json={"lot_id": child1_id, "operation_seq": 10, "qty": 20},
+    ).status_code == 409
+    assert client.post(f"/api/v1/lots/{child1_id}/release", json={}).status_code == 422
+    assert client.post(f"/api/v1/lots/{child1_id}/release", json={"quality_approval_ref": "QA-OK-1"}).status_code == 200
+
+    # Consume child1, register serial, and ship
+    cons_res = client.post(
+        f"/api/v1/production-orders/{po_id}/consume",
+        json={"lot_id": child1_id, "operation_seq": 10, "qty": 20},
+    )
+    assert cons_res.status_code == 201
+
+    assert client.post("/api/v1/serials", json={"serial_no": "ITEM01-20261216-000001-9", "item_id": 201, "po_id": po_id}).status_code == 422
+    from traceability.serials.check_digit import calculate_check_digit
+    prefix = "ITEM01-20261216-000001"
+    valid_serial = f"{prefix}-{calculate_check_digit(prefix)}"
+    assert client.post("/api/v1/serials", json={"serial_no": valid_serial, "item_id": 201, "po_id": po_id}).status_code == 201
+
+    ship_res = client.post("/api/v1/shipments", json={
+        "customer_id": 5001,
+        "lines": [{"serial_no": valid_serial, "qty": 1}],
+    })
+    assert ship_res.status_code == 201
+
+    # Backward, Forward, and Recall Scope
+    back = client.get(f"/api/v1/trace/backward?serial={valid_serial}").get_json()
+    assert parent_id in back["lots"] and child1_id in back["lots"]
+    assert po_id in back["production_orders"]
+
+    fwd = client.get(f"/api/v1/trace/forward?lot={parent_id}").get_json()
+    assert valid_serial in fwd["serials"]
+    assert 5001 in fwd["customers"]
+
+    recall = client.get("/api/v1/recall-scope?lot_number=LOT-TDD-001").get_json()
+    assert valid_serial in recall["serials"]
+    assert recall["in_stock_qty"] == 40.0
