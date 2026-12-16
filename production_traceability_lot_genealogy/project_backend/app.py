@@ -6,6 +6,9 @@ from routes.lot_routes import lot_bp
 from models import Lot, GenealogyLink
 from routes.production_routes import production_bp
 from models import ProductionOrder
+from routes.serial_routes import serial_bp
+from models import Serial
+from routes.shipment_routes import shipment_bp
 
 
 
@@ -22,6 +25,12 @@ def create_app(test_config=None):
     app.register_blueprint(lot_bp)
     
     app.register_blueprint(production_bp)
+    
+    app.register_blueprint(serial_bp)
+    
+    app.register_blueprint(shipment_bp)
+    
+    
 
 
     @app.route("/", methods=["GET"])
