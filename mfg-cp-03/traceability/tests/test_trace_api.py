@@ -6,7 +6,7 @@ import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
-
+import traceability.api.recall as recall_api
 from traceability.api import create_app
 import traceability.api.trace as trace_api
 from traceability.database.base import Base
@@ -43,7 +43,11 @@ def api_client(monkeypatch):
         "SessionLocal",
         TestSessionLocal,
     )
-
+    monkeypatch.setattr(
+        recall_api,
+        "SessionLocal",
+        TestSessionLocal,
+    )
     app = create_app()
     app.config["TESTING"] = True
 
@@ -290,3 +294,40 @@ def test_backward_trace_by_finished_lot(trace_data):
     assert "RAW-LOT-001" in result["lots"]
     assert "PO-TEST-001" in result["production_orders"]
     assert result["depth"] == 1
+
+
+
+
+
+
+
+
+
+
+def test_recall_scope_by_lot_number(trace_data):
+    response = trace_data.get(
+        "/api/v1/recall-scope?lot_number=RAW-001"
+    )
+
+    assert response.status_code == 200
+
+    result = response.get_json()
+
+    assert "FG01-20261203-000001-0" in result["serials"]
+    assert "SHIP-TEST-001" in result["shipments"]
+    assert "CUSTOMER-TEST-001" in result["customers"]
+    assert result["in_stock_qty"] == "100.000"
+
+
+def test_recall_scope_unknown_lot_number(trace_data):
+    response = trace_data.get(
+        "/api/v1/recall-scope?lot_number=UNKNOWN"
+    )
+
+    assert response.status_code == 404
+
+
+def test_recall_scope_missing_lot_number(trace_data):
+    response = trace_data.get("/api/v1/recall-scope")
+
+    assert response.status_code == 422

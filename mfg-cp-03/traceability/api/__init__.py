@@ -7,6 +7,7 @@ from .production_orders import production_orders_bp
 from .shipments import shipments_bp
 from .serials import serials_bp
 from .trace import trace_bp
+from .recall import recall_bp
 
 def create_app(config_class=DevelopmentConfig):
     """Create and configure the Flask application."""
@@ -24,7 +25,8 @@ def create_app(config_class=DevelopmentConfig):
     app.register_blueprint(serials_bp)
     app.register_blueprint(shipments_bp)
     app.register_blueprint(trace_bp)
-
+    app.register_blueprint(recall_bp)
+    
     # Handle bad requests
     @app.errorhandler(400)
     def bad_request(error):

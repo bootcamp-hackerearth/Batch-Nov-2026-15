@@ -7,7 +7,7 @@ from traceability.production.consume import consume_lot
 from traceability.production.orders import create_production_order
 from traceability.serials.serial import build_serial, register_serial
 from traceability.store import TraceabilityStore
-
+import traceability.api.recall as recall_api
 
 @pytest.fixture
 def store():
@@ -64,7 +64,7 @@ def api_env(monkeypatch):
     Base.metadata.create_all(engine)
     TestSession = sessionmaker(bind=engine, autoflush=False, autocommit=False)
 
-    for module in (lots_api, po_api, serials_api, shipments_api, trace_api):
+    for module in (lots_api, po_api, serials_api, shipments_api, trace_api, recall_api,):
         monkeypatch.setattr(module, "SessionLocal", TestSession)
 
     app = create_app()

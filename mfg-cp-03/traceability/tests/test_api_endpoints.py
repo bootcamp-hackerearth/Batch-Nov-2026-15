@@ -63,3 +63,104 @@ def test_t07_wrong_check_digit_is_422(api_env):
         "serial_no": "FG01-20260115-000001-0",   # correct digit is 9
         "item_id": "FG01", "po_id": "PO-1"})
     assert r.status_code == 422
+
+
+
+def test_place_lot_on_hold(api_env):
+    client, Session = api_env
+    lot_id = make_lot(client)
+
+    response = client.post(
+        f"/api/v1/lots/{lot_id}/hold",
+        json={"reason": "Quality inspection"}
+    )
+
+    assert response.status_code == 200
+    assert response.get_json()["status"] == "hold"
+
+    with Session() as session:
+        lot = session.get(Lot, lot_id)
+        assert lot.status == "hold"
+
+
+def test_place_consumed_lot_on_hold_returns_409(api_env):
+    client, Session = api_env
+    lot_id = make_lot(client)
+
+    with Session() as session:
+        lot = session.get(Lot, lot_id)
+        lot.status = "consumed"
+        session.commit()
+
+    response = client.post(
+        f"/api/v1/lots/{lot_id}/hold",
+        json={"reason": "Quality inspection"}
+    )
+
+    assert response.status_code == 409
+
+
+def test_place_unknown_lot_on_hold_returns_404(api_env):
+    client, _ = api_env
+
+    response = client.post(
+        "/api/v1/lots/UNKNOWN-LOT/hold",
+        json={"reason": "Quality inspection"}
+    )
+
+    assert response.status_code == 404
+
+
+
+def test_release_lot_from_hold(api_env):
+    client, Session = api_env
+    lot_id = make_lot(client)
+
+    # First place the lot on hold.
+    hold_response = client.post(
+        f"/api/v1/lots/{lot_id}/hold",
+        json={"reason": "Quality inspection"}
+    )
+    assert hold_response.status_code == 200
+
+    # Then release it with an approval reference.
+    response = client.post(
+        f"/api/v1/lots/{lot_id}/release",
+        json={"quality_approval_ref": "QA-APPROVAL-001"}
+    )
+
+    assert response.status_code == 200
+    assert response.get_json()["status"] == "released"
+
+    with Session() as session:
+        lot = session.get(Lot, lot_id)
+        assert lot.status == "released"
+
+
+def test_release_lot_without_approval_reference_returns_422(api_env):
+    client, _ = api_env
+    lot_id = make_lot(client)
+
+    client.post(
+        f"/api/v1/lots/{lot_id}/hold",
+        json={"reason": "Quality inspection"}
+    )
+
+    response = client.post(
+        f"/api/v1/lots/{lot_id}/release",
+        json={}
+    )
+
+    assert response.status_code == 422
+
+
+def test_release_lot_not_on_hold_returns_409(api_env):
+    client, _ = api_env
+    lot_id = make_lot(client)
+
+    response = client.post(
+        f"/api/v1/lots/{lot_id}/release",
+        json={"quality_approval_ref": "QA-APPROVAL-001"}
+    )
+
+    assert response.status_code == 409

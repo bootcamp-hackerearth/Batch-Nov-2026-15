@@ -239,6 +239,49 @@ def split_lot_api(lot_id):
             return jsonify({
                 "child_lot_ids": child_lot_ids
             }), 201
+    
+    except ValidationError as error:
+        return jsonify(error.to_dict()), 422
+
+    except ConflictError as error:
+        return jsonify(error.to_dict()), 409
+
+    except NotFoundError as error:
+        return jsonify(error.to_dict()), 404
+
+
+
+@lots_bp.route("/<string:lot_id>/hold", methods=["POST"])
+def place_hold_api(lot_id):
+    data = request.get_json(silent=True)
+
+    if data is None:
+        data = {}
+
+    if not isinstance(data, dict):
+        error = ValidationError("request body must be a JSON object")
+        return jsonify(error.to_dict()), 422
+
+    try:
+        reason = clean_text(
+            data.get("reason"), "reason", required=False
+        )
+
+        with SessionLocal() as session:
+            lot = session.get(DBLot, lot_id)
+
+            if lot is None:
+                raise NotFoundError("lot not found")
+
+            if lot.status == "consumed":
+                raise ConflictError(
+                    "consumed lot cannot be put on hold"
+                )
+
+            lot.status = "hold"
+            session.commit()
+
+            return jsonify({"status": "hold"}), 200
 
     except ValidationError as error:
         return jsonify(error.to_dict()), 422
@@ -248,3 +291,44 @@ def split_lot_api(lot_id):
 
     except NotFoundError as error:
         return jsonify(error.to_dict()), 404
+
+
+@lots_bp.route("/<string:lot_id>/release", methods=["POST"])
+def release_hold_api(lot_id):
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        error = ValidationError("request body must be a JSON object")
+        return jsonify(error.to_dict()), 422
+
+    try:
+        quality_approval_ref = clean_text(
+            data.get("quality_approval_ref"),
+            "quality_approval_ref"
+        )
+
+        with SessionLocal() as session:
+            lot = session.get(DBLot, lot_id)
+
+            if lot is None:
+                raise NotFoundError("lot not found")
+
+            if lot.status != "hold":
+                raise ConflictError(
+                    "lot is not on hold"
+                )
+
+            lot.status = "released"
+            session.commit()
+
+            return jsonify({"status": "released"}), 200
+
+    except ValidationError as error:
+        return jsonify(error.to_dict()), 422
+
+    except ConflictError as error:
+        return jsonify(error.to_dict()), 409
+
+    except NotFoundError as error:
+        return jsonify(error.to_dict()), 404
+
