@@ -74,6 +74,7 @@ def create_lot():
 
     return jsonify({"lot_id": lot.lot_id}), 201
 
+
 @lots_bp.route("/<string:lot_id>/split", methods=["POST"])
 def split_lot(lot_id):
     data = request.get_json(silent=True)
@@ -122,7 +123,6 @@ def split_lot(lot_id):
         }), 422
 
     child_lots = []
-    genealogy_links = []
 
     for index, quantity in enumerate(quantities, start=1):
         child_lot_number = f"{parent.lot_number}-S{index}"
@@ -152,7 +152,7 @@ def split_lot(lot_id):
         child_lots.append(child)
 
     try:
-        for child, quantity in zip(child_lots, quantities):
+        for child in child_lots:
             db.session.add(child)
 
         db.session.flush()
@@ -164,7 +164,6 @@ def split_lot(lot_id):
                 child_lot_id=child.lot_id,
                 qty=quantity
             )
-            genealogy_links.append(link)
             db.session.add(link)
 
         parent.status = "consumed"
@@ -179,3 +178,73 @@ def split_lot(lot_id):
         "child_lot_ids": [child.lot_id for child in child_lots]
     }), 201
 
+
+@lots_bp.route("/<string:lot_id>/hold", methods=["POST"])
+def hold_lot(lot_id):
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return jsonify({"error": "Request body must be valid JSON"}), 422
+
+    reason = data.get("reason")
+
+    if not isinstance(reason, str) or not reason.strip():
+        return jsonify({"error": "reason is required"}), 422
+
+    lot = db.session.get(Lot, lot_id)
+
+    if lot is None:
+        return jsonify({"error": "Lot not found"}), 404
+
+    if lot.status == "consumed":
+        return jsonify({"error": "A consumed lot cannot be placed on hold"}), 409
+
+    if lot.status != "available":
+        return jsonify({"error": "Only available lots can be placed on hold"}), 409
+
+    try:
+        lot.status = "hold"
+        lot.hold_reason = reason.strip()
+
+        db.session.commit()
+
+    except Exception:
+        db.session.rollback()
+        raise
+
+    return jsonify({"status": "hold"}), 200
+
+
+@lots_bp.route("/<string:lot_id>/release", methods=["POST"])
+def release_lot(lot_id):
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return jsonify({"error": "Request body must be valid JSON"}), 422
+
+    approval_ref = data.get("quality_approval_ref")
+
+    if not isinstance(approval_ref, str) or not approval_ref.strip():
+        return jsonify({
+            "error": "quality_approval_ref is required"
+        }), 422
+
+    lot = db.session.get(Lot, lot_id)
+
+    if lot is None:
+        return jsonify({"error": "Lot not found"}), 404
+
+    if lot.status != "hold":
+        return jsonify({"error": "Only lots on hold can be released"}), 409
+
+    try:
+        lot.status = "released"
+        lot.quality_approval_ref = approval_ref.strip()
+
+        db.session.commit()
+
+    except Exception:
+        db.session.rollback()
+        raise
+
+    return jsonify({"status": "released"}), 200
