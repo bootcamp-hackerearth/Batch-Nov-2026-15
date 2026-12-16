@@ -5,7 +5,7 @@ from typing import Optional
 
 from sqlalchemy import (
     String, Numeric, DateTime,
-    CheckConstraint, ForeignKey
+    CheckConstraint, ForeignKey, Index
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -73,12 +73,14 @@ class GenealogyLink(db.Model):
     )
 
     __table_args__ = (
-        CheckConstraint(
-            "link_type IN ('consume', 'split', 'merge', 'pack', 'ship')",
-            name="check_genealogy_link_type"
-        ),
-        CheckConstraint(
-            "qty IS NULL OR qty >= 0",
-            name="check_genealogy_quantity"
-        ),
-    )
+    CheckConstraint(
+        "link_type IN ('consume', 'split', 'merge', 'pack', 'ship')",
+        name="check_genealogy_link_type"
+    ),
+    CheckConstraint(
+        "qty IS NULL OR qty >= 0",
+        name="check_genealogy_quantity"
+    ),
+    Index("ix_genealogy_parent_lot_id", "parent_lot_id"),
+    Index("ix_genealogy_child_lot_id", "child_lot_id"),
+)

@@ -56,19 +56,29 @@ def place_hold_route(lot_id):
         return jsonify({"error": str(e)}), 400
 
 
+
 @hold_bp.route("/<string:hold_id>/release", methods=["POST"])
 def release_hold_route(hold_id):
+    data = request.get_json()
+
+    if not isinstance(data, dict):
+        return jsonify({"error": "JSON object is required"}), 400
+
+    # TDD Section 14: Missing quality approval reference -> 422
+    approval_reference = data.get("quality_approval_reference")
+
+    if (
+        not isinstance(approval_reference, str)
+        or not approval_reference.strip()
+    ):
+        return jsonify({
+            "error": "Quality approval reference is required"
+        }), 422
+
     try:
-        data = request.get_json()
-
-        if not isinstance(data, dict):
-            return jsonify({"error": "JSON object is required"}), 400
-
         hold = release_lot_hold(
             hold_id=hold_id,
-            quality_approval_reference=data.get(
-                "quality_approval_reference"
-            ),
+            quality_approval_reference=approval_reference,
             release_reason=data.get("release_reason")
         )
 
@@ -78,7 +88,7 @@ def release_hold_route(hold_id):
         }), 200
 
     except ValueError as e:
-        return jsonify({"error": str(e)}), 422
+        return jsonify({"error": str(e)}), 400
 
 
 @hold_bp.route("/lots/<string:lot_id>", methods=["GET"])

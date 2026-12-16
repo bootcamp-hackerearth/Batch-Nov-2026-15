@@ -123,7 +123,7 @@ def test_release_requires_quality_approval(client):
         }
     )
 
-    assert release.status_code == 400
+    assert release.status_code == 422
 
 
 def test_release_lot_hold(client):
