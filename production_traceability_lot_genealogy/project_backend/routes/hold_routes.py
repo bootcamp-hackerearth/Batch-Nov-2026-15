@@ -78,7 +78,7 @@ def release_hold_route(hold_id):
         }), 200
 
     except ValueError as e:
-        return jsonify({"error": str(e)}), 400
+        return jsonify({"error": str(e)}), 422
 
 
 @hold_bp.route("/lots/<string:lot_id>", methods=["GET"])
