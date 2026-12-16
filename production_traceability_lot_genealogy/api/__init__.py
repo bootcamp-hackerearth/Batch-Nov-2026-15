@@ -12,16 +12,18 @@ def create_app(config_class=DevelopmentConfig) -> Flask:
     # Initialize extensions
     db.init_app(app)
     CORS(app, resources={r"/api/*": {"origins": "*"}})
-
-
-# Register blueprints
     from api.routes.health import health_bp
     from api.routes.lots import lots_bp
     from api.routes.production_orders import po_bp
+    from api.routes.holds import holds_bp
+    from api.routes.shipments import shipments_bp
 
     app.register_blueprint(health_bp)
     app.register_blueprint(lots_bp)
     app.register_blueprint(po_bp)
+    app.register_blueprint(holds_bp)
+    app.register_blueprint(shipments_bp)
+
 
     # Centralized JSON error handlers
     @app.errorhandler(400)
