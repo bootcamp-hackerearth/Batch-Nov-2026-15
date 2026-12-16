@@ -254,3 +254,36 @@ def test_split_and_merge_genealogy(client):
         link.reason == "Testing genealogy merge"
         for link in merge_links
     )
+
+
+def test_invalid_split_quantity(client):
+    parent = create_lot(
+        client, "ITEM-005", "LOT-PARENT-005", 100, "SUP-005"
+    )
+
+    parent_id = parent.json["lot"]["lot_id"]
+
+    response = client.post(
+        "/api/lots/{}/split".format(parent_id),
+        json={
+            "child_lots": [
+                {
+                    "lot_number": "LOT-CHILD-501",
+                    "item_id": "ITEM-005",
+                    "quantity": 40,
+                    "unit": "kg",
+                    "supplier_id": "SUP-005"
+                },
+                {
+                    "lot_number": "LOT-CHILD-502",
+                    "item_id": "ITEM-005",
+                    "quantity": 50,
+                    "unit": "kg",
+                    "supplier_id": "SUP-005"
+                }
+            ],
+            "reason": "Testing invalid split"
+        }
+    )
+
+    assert response.status_code == 400
