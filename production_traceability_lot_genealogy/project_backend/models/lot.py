@@ -65,6 +65,11 @@ class Lot(db.Model):
         nullable=False,
         default=lambda: datetime.now(timezone.utc).replace(tzinfo=None)
     )
+    
+    notes: Mapped[Optional[str]] = mapped_column(
+    String(255),
+    nullable=True
+)
 
     __table_args__ = (
         CheckConstraint(
