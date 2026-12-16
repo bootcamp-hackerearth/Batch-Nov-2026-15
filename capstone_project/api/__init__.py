@@ -20,7 +20,13 @@ def create_app():
 
     from api import models
     from api.routes.lots import lots_bp
+    from api.routes.production import production_bp
+    from api.routes.serials import serials_bp
+    from api.routes.shipments import shipments_bp
 
     app.register_blueprint(lots_bp)
+    app.register_blueprint(production_bp)
+    app.register_blueprint(serials_bp)
+    app.register_blueprint(shipments_bp)
 
     return app
