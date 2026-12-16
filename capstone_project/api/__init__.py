@@ -1,4 +1,3 @@
-
 import os
 
 from dotenv import load_dotenv
@@ -18,6 +17,10 @@ def create_app():
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
     db.init_app(app)
+
     from api import models
+    from api.routes.lots import lots_bp
+
+    app.register_blueprint(lots_bp)
 
     return app
