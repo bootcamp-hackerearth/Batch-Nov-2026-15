@@ -1,6 +1,5 @@
-from flask_sqlalchemy import SQLAlchemy
 
-db = SQLAlchemy()
+from extensions import db
 
 from .lot import Lot
 from .production_order import ProductionOrder
