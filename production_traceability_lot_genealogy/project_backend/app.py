@@ -1,7 +1,7 @@
 
 from flask import Flask, jsonify
 
-from extensions import db
+from extensions import db, migrate
 from routes.lot_routes import lot_bp
 from models import Lot, GenealogyLink
 from routes.production_routes import production_bp
@@ -23,6 +23,8 @@ def create_app(test_config=None):
         app.config.update(test_config)
 
     db.init_app(app)
+    
+    migrate.init_app(app, db)
 
     app.register_blueprint(lot_bp)
     
