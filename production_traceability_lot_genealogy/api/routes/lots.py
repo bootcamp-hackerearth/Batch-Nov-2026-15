@@ -1,6 +1,5 @@
 from flask import Blueprint, jsonify, request
 from sqlalchemy.exc import IntegrityError
-from db.models import LotModel, db
 from datetime import datetime, timezone
 from db.models import GenealogyLinkModel, HoldModel, LotModel, db
 

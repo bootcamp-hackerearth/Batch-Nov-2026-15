@@ -1,6 +1,5 @@
 from datetime import datetime, timezone
 from flask import Blueprint, jsonify, request
-from db.models import ProductionOrderModel, db
 from db.models import GenealogyLinkModel, LotModel, ProductionOrderModel, db
 
 po_bp = Blueprint("production_orders", __name__, url_prefix="/api/v1/production-orders")

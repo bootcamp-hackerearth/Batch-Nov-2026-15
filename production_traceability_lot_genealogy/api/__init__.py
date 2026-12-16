@@ -1,8 +1,11 @@
 from flask import Flask, jsonify
 from flask_cors import CORS
+from flask_migrate import Migrate
 
 from config import DevelopmentConfig
 from db.models import db
+
+migrate = Migrate()
 
 
 def create_app(config_class=DevelopmentConfig) -> Flask:
@@ -10,6 +13,7 @@ def create_app(config_class=DevelopmentConfig) -> Flask:
     app.config.from_object(config_class)
 
     db.init_app(app)
+    migrate.init_app(app, db)
     CORS(app, resources={r"/api/*": {"origins": "*"}})
 
     from api.routes.health import health_bp

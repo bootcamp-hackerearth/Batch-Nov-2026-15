@@ -49,29 +49,86 @@ This project addresses the problem by maintaining accurate lot and serial geneal
 ## 5. Project Structure
 
 ```text
-traceability/
-    data/
-        synthetic_generator.py
-    holds/
-        hold.py
-    lots/
-        lot.py
-        lot_operations.py
-    production/
-        consumption.py
-        production_order.py
-    serials/
-        check_digit.py
-        serial.py
-    shipments/
-        shipment.py
-        shipment_line.py
-    trace/
-        backward.py
-        forward.py
-        genealogy_link.py
-        recall.py
-api/
-tests/
-data/
-    synthetic/
+production_traceability_lot_genealogy/
+├── api/
+│   ├── __init__.py
+│   └── routes/
+│       ├── health.py
+│       ├── holds.py
+│       ├── lots.py
+│       ├── production_orders.py
+│       ├── serials.py
+│       ├── shipments.py
+│       └── trace.py
+├── db/
+│   ├── models.py
+│   ├── schema.sql
+│   ├── seed.sql
+│   ├── queries.sql
+│   ├── aggregates.sql
+│   ├── joins.sql
+│   └── subqueries.sql
+├── migrations/
+│   ├── env.py
+│   └── versions/
+├── traceability/
+│   ├── data/synthetic_generator.py
+│   ├── holds/hold.py
+│   ├── lots/{lot.py, lot_operations.py}
+│   ├── production/{consumption.py, production_order.py}
+│   ├── serials/{check_digit.py, serial.py}
+│   ├── shipments/{shipment.py, shipment_line.py}
+│   └── trace/{backward.py, forward.py, genealogy_link.py, recall.py}
+├── tests/
+├── cli.py
+├── config.py
+├── .env.example
+├── requirements.txt
+└── postman_collection.json
+```
+
+## 6. Setup, Migrations & Running
+
+1. Copy `.env.example` to `.env` and set `DATABASE_URL` and `SECRET_KEY`.
+2. Install dependencies:
+   ```powershell
+   pip install -r requirements.txt
+   ```
+3. Apply database migrations:
+   ```powershell
+   flask --app api:create_app db upgrade
+   ```
+4. Start the Flask API server:
+   ```powershell
+   flask --app api:create_app run --debug
+   ```
+5. Run the interactive CLI demo:
+   ```powershell
+   python cli.py
+   ```
+6. Run the automated test suite (63 tests covering `T-01`–`T-08`):
+   ```powershell
+   python -m pytest -v
+   ```
+
+## 7. API Endpoints (TDD Section 14)
+
+| Method | Endpoint | Purpose |
+| :--- | :--- | :--- |
+| `GET` | `/api/v1/health` | Service health & MySQL connectivity check |
+| `POST` | `/api/v1/lots` | Create a lot at goods receipt |
+| `POST` | `/api/v1/lots/{lot_id}/split` | Split a lot into child lots |
+| `POST` | `/api/v1/lots/{lot_id}/hold` | Place a lot on quality hold |
+| `POST` | `/api/v1/lots/{lot_id}/release` | Release a lot from hold (`quality_approval_ref` required) |
+| `POST` | `/api/v1/production-orders/{po_id}/consume` | Record lot consumption on a production order |
+| `POST` | `/api/v1/serials` | Register a finished serial (check-digit validated) |
+| `POST` | `/api/v1/shipments` | Create a customer shipment (blocks held lots) |
+| `GET` | `/api/v1/trace/backward?serial=\|lot=` | Backward trace to source lots and production orders |
+| `GET` | `/api/v1/trace/forward?lot=` | Forward trace to POs, serials, shipments, and customers |
+| `GET` | `/api/v1/recall-scope?lot_number=` | Recall scope report and remaining available in-stock qty |
+
+## 8. Key Design Decisions
+
+- **Genealogy Storage:** Relational MySQL tables (`genealogy_link`) with indexed `parent_lot_id`, `child_lot_id`, `po_id`, and `serial_no` columns for ACID integrity and fast BFS traversal.
+- **Serial Format & Check Digit:** `PRODUCT-YYYYMMDD-NNNNNN-C`, where `C = sum(digits) mod 10`, validated at registration (`R-08`).
+- **Lot Splits:** Modeled as new child `lot` records linked via append-only `SPLIT` rows in `genealogy_link`, marking the parent lot `consumed` (`quantity = 0`) to prevent double-counting.
