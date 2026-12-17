@@ -134,3 +134,60 @@ def consume_lot_api(po_id):
 
     except NotFoundError as error:
         return jsonify(error.to_dict()), 404
+
+
+@production_orders_bp.route("/", methods=["POST"])
+def create_production_order_api():
+
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return jsonify({
+            "error": "request body must be a JSON object"
+        }), 422
+
+    try:
+        po_id = clean_text(data.get("po_id"), "po_id")
+        item_id = clean_text(data.get("item_id"), "item_id")
+        qty_planned = to_quantity(
+            data.get("qty_planned"), "qty_planned"
+        )
+
+        if qty_planned <= 0:
+            raise ValidationError(
+                "qty_planned must be greater than zero"
+            )
+
+        with SessionLocal() as session:
+
+            existing = session.get(DBProductionOrder, po_id)
+
+            if existing is not None:
+                raise ConflictError(
+                    "production order already exists"
+                )
+
+            production_order = DBProductionOrder(
+                po_id=po_id,
+                item_id=item_id,
+                qty_planned=qty_planned,
+                qty_good=Decimal("0.000"),
+                started_at=datetime.now(timezone.utc),
+                finished_at=None
+            )
+
+            session.add(production_order)
+            session.commit()
+
+            return jsonify({
+                "po_id": po_id,
+                "item_id": item_id,
+                "qty_planned": str(qty_planned),
+                "qty_good": "0.000"
+            }), 201
+
+    except ValidationError as error:
+        return jsonify(error.to_dict()), 422
+
+    except ConflictError as error:
+        return jsonify(error.to_dict()), 409

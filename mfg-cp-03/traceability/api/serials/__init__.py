@@ -82,6 +82,10 @@ def register_serial_api():
             # Insert serial first so the genealogy foreign key is valid.
             session.flush()
 
+
+            # Update the production order's good quantity.
+            production_order.qty_good += Decimal("1.000")
+
             session.add(genealogy_link)
             session.commit()
 
