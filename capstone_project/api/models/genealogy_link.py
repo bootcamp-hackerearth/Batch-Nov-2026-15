@@ -20,15 +20,15 @@ class GenealogyLink(db.Model):
         String(20), nullable=False
     )
     parent_lot_id: Mapped[str | None] = mapped_column(
-        String(36), ForeignKey("lot.lot_id"), nullable=True
+        String(36), ForeignKey("lot.lot_id"), nullable=True , index = True
     )
     child_lot_id: Mapped[str | None] = mapped_column(
-        String(36), ForeignKey("lot.lot_id"), nullable=True
+        String(36), ForeignKey("lot.lot_id"), nullable=True , index = True
     )
     po_id: Mapped[str | None] = mapped_column(
         String(100),
         ForeignKey("production_order.po_id"),
-        nullable=True
+        nullable=True , index = True
     )
     operation_seq: Mapped[int | None] = mapped_column(
         Integer, nullable=True
