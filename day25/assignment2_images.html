@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Assignment 2 - Images</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header><h1>Assignment 2: Images, Described Properly</h1><nav><a href="index.html">Home</a><a href="assignment1_links.html">Links</a><a href="assignment3_media.html">Media</a><a href="assignment4_table.html">Table</a></nav></header>
+<main>
+  <figure>
+    <img src="images/trainee-team.svg" srcset="images/trainee-team.svg 400w, images/trainee-team-large.svg 800w" sizes="(max-width: 600px) 100vw, 600px" width="600" height="300" loading="lazy" alt="Three trainees working together at a computer during a project session.">
+    <figcaption>Trainees collaborating during a project session in the training lab.</figcaption>
+  </figure>
+  <!-- The alt text tells a screen reader user that three trainees are working together at a computer. -->
+  <img src="images/project-board.svg" width="600" height="300" loading="lazy" alt="A project board showing tasks arranged under To Do, In Progress and Completed columns.">
+  <!-- The alt text explains the visible project board and its three task columns. -->
+  <img src="images/decorative-divider.svg" width="600" height="24" alt="">
+  <!-- This divider is decorative and adds no information, so an empty alt prevents unnecessary announcement. -->
+  <!-- srcset lets the browser choose a suitable resolution; a narrower viewport can use the 400w candidate, while a wider display can use the 800w candidate. -->
+  <!-- Reflection: The first image's alt text describes the people, activity and setting rather than simply saying "an image". -->
+</main></body></html>

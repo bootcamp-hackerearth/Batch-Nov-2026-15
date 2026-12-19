@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Assignment 4 - Accessible Table</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header><h1>Assignment 4: A Real, Accessible Table</h1><nav><a href="index.html">Home</a><a href="assignment1_links.html">Links</a><a href="assignment2_images.html">Images</a><a href="assignment3_media.html">Media</a></nav></header>
+<main>
+<table>
+  <caption>UST ELEVATE Trainee Gradebook</caption>
+  <thead>
+    <tr><th scope="col">Trainee Name</th><th scope="col">Batch</th><th scope="col">Score</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">Arun M</th><td>POD 15</td><td>88</td></tr>
+    <tr><th scope="row">Anjali</th><td>POD 15</td><td>92</td></tr>
+    <tr><th scope="row">Rahul</th><td>POD 16</td><td>76</td></tr>
+    <tr><th scope="row">Meera</th><td>POD 16</td><td>84</td></tr>
+  </tbody>
+  <tfoot><tr><th colspan="2" scope="row">Average Score</th><td>85</td></tr></tfoot>
+</table>
+<!-- A page header with navigation and a content area may look like rows and columns, but it is page layout, not tabular data. CSS Flexbox or Grid should be used instead of a table. -->
+<!-- scope="row" makes the trainee name a row header, so assistive technology can announce it along with each value in that trainee's row. -->
+<!-- Reflection: The accessibility tree should identify the caption, column headers and row headers. If header cells were td, they would not be identified as headers and data cells would lose clear header associations. -->
+</main></body></html>
