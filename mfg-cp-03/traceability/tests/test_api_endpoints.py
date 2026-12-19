@@ -55,6 +55,10 @@ def test_t03_consumption_on_hold_is_409(api_env):
     r = client.post("/api/v1/production-orders/PO-1/consume",
                     json={"lot_id": lot_id, "operation_seq": 1, "qty": 5})
     assert r.status_code == 409
+    with Session() as s:
+        lot = s.get(Lot, lot_id)
+        assert lot.quantity == 100
+        assert lot.status == "hold"
 
 
 def test_t07_wrong_check_digit_is_422(api_env):
