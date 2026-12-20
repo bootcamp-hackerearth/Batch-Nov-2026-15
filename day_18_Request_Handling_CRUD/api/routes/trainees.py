@@ -90,17 +90,70 @@ def find_trainee(trainee_id: int) -> Optional[Trainee]:
 # GET: List All Trainees
 
 
+
+# =====================================
+# GET: List, Filter and Paginate Trainees
+# =====================================
+
 @trainees_bp.route("/trainees", methods=["GET"])
 def get_trainees():
 
+    # Read query parameters
+    status = request.args.get("status")
+
+    page = request.args.get("page", default=1, type=int)
+    per_page = request.args.get("per_page", default=10, type=int)
+
+    # Validate pagination values
+    if page < 1:
+        return failure("Page must be at least 1", 400)
+
+    if per_page < 1:
+        return failure("Per page must be at least 1", 400)
+
+    # Start with all trainees
+    filtered_trainees = trainees.copy()
+
+    # Apply filtering BEFORE pagination
+    if status == "passing":
+        filtered_trainees = [
+            trainee for trainee in filtered_trainees
+            if trainee.score >= 60
+        ]
+
+    elif status is not None:
+        return failure("Invalid status filter", 400)
+
+    # Total after filtering, before pagination
+    total = len(filtered_trainees)
+
+    # Calculate pagination indexes
+    start = (page - 1) * per_page
+    end = start + per_page
+
+    # Apply pagination
+    paginated_trainees = filtered_trainees[start:end]
+
+    # Convert dataclass objects to dictionaries
     trainee_list = [
-        trainee.to_dict() for trainee in trainees
+        trainee.to_dict()
+        for trainee in paginated_trainees
     ]
 
-    return success(
+    # Return response envelope with pagination metadata
+    response, code = success(
         data=trainee_list,
         message="Trainees retrieved successfully"
     )
+
+    response_data = response.get_json()
+
+    response_data["page"] = page
+    response_data["per_page"] = per_page
+    response_data["total"] = total
+
+    return jsonify(response_data), code
+
 
 
 
