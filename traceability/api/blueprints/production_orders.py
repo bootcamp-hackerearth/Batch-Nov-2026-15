@@ -19,6 +19,25 @@ def _parse_decimal(value) -> Decimal | None:
         return None
 
 
+def _parse_operation_seq(value) -> tuple[bool, int | None]:
+    if value is None:
+        return True, None
+    if isinstance(value, (bool, float)):
+        return False, None
+    if isinstance(value, int):
+        return (True, value) if value >= 1 else (False, None)
+    if isinstance(value, str):
+        stripped = value.strip()
+        if not stripped:
+            return False, None
+        try:
+            parsed = int(stripped)
+        except ValueError:
+            return False, None
+        return (True, parsed) if parsed >= 1 else (False, None)
+    return False, None
+
+
 @po_bp.get("")
 def list_production_orders():
     with SessionLocal() as session:
@@ -112,7 +131,7 @@ def consume_lots(po_id: str):
 
             lot_id = str(entry.get("lot_id", "")).strip()
             qty = _parse_decimal(entry.get("qty"))
-            op_seq = entry.get("operation_seq")
+            op_seq_valid, parsed_op_seq = _parse_operation_seq(entry.get("operation_seq"))
 
             if not lot_id or qty is None or qty <= Decimal("0"):
                 session.rollback()
@@ -120,6 +139,13 @@ def consume_lots(po_id: str):
                     "error": "Validation Error",
                     "rule": "R-01",
                     "message": f"Item {idx} requires valid 'lot_id' and positive 'qty'",
+                }), 422
+
+            if not op_seq_valid:
+                session.rollback()
+                return jsonify({
+                    "error": "Validation Error",
+                    "message": f"Item {idx} field 'operation_seq' must be a positive integer",
                 }), 422
 
             lot = session.get(Lot, lot_id)
@@ -153,7 +179,7 @@ def consume_lots(po_id: str):
                 link_type="consume",
                 parent_lot_id=lot.lot_id,
                 po_id=po.po_id,
-                operation_seq=int(op_seq) if op_seq is not None else None,
+                operation_seq=parsed_op_seq,
                 qty=qty,
                 reason=f"Consumed into {po.po_id}",
             )

@@ -7,6 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from traceability.db.database import SessionLocal
 from traceability.db.models import GenealogyLink, Lot, ProductionOrder, Serial
+from traceability.serials.serial import calculate_check_digit
 
 serials_bp = Blueprint("serials", __name__, url_prefix="/api/v1/serials")
 
@@ -18,13 +19,13 @@ def is_valid_serial_r08(serial_no: str) -> tuple[bool, str]:
     if not match:
         return False, "Serial must match format PRODUCT-YYYYMMDD-NNNNNN-C"
 
-    _, date_str, seq_str, check_char = match.groups()
+    product_str, date_str, seq_str, check_char = match.groups()
     try:
         datetime.strptime(date_str, "%Y%m%d")
     except ValueError:
         return False, f"Invalid calendar date '{date_str}' in serial number"
 
-    expected_digit = sum(int(ch) for ch in (date_str + seq_str)) % 10
+    expected_digit = calculate_check_digit(f"{product_str}-{date_str}-{seq_str}")
     if int(check_char) != expected_digit:
         return False, f"Invalid modulo-10 check digit '{check_char}' (expected '{expected_digit}')"
 
@@ -56,7 +57,9 @@ def create_serial():
     serial_no = str(data.get("serial_no", "")).strip().upper()
     item_id = str(data.get("item_id", "")).strip()
     po_id = str(data.get("po_id", "")).strip()
-    lot_id = str(data.get("lot_id", "")).strip() or None
+    raw_lot_id = data.get("lot_id")
+    lot_id = str(raw_lot_id).strip() if raw_lot_id is not None else ""
+    lot_id = lot_id or None
     status = str(data.get("status", "in_stock")).strip().lower() or "in_stock"
 
     if not serial_no or not item_id or not po_id:
@@ -65,7 +68,7 @@ def create_serial():
             "message": "Fields 'serial_no', 'item_id', and 'po_id' are required",
         }), 422
 
-    # Enforce R-08: Format & modulo-10 check digit
+    # Enforce R-08: Format & modulo-10 check digit (shared helper)
     valid_serial, err_msg = is_valid_serial_r08(serial_no)
     if not valid_serial:
         return jsonify({
@@ -85,10 +88,27 @@ def create_serial():
         if not po:
             return jsonify({"error": "Not Found", "message": f"ProductionOrder '{po_id}' not found"}), 404
 
+        if po.item_id != item_id:
+            return jsonify({
+                "error": "Unprocessable Entity",
+                "message": (
+                    f"Serial item_id '{item_id}' does not match "
+                    f"ProductionOrder '{po_id}' item_id '{po.item_id}'"
+                ),
+            }), 422
+
         if lot_id:
             lot = session.get(Lot, lot_id)
             if not lot:
                 return jsonify({"error": "Not Found", "message": f"Lot '{lot_id}' not found"}), 404
+            if lot.item_id != item_id:
+                return jsonify({
+                    "error": "Unprocessable Entity",
+                    "message": (
+                        f"Serial item_id '{item_id}' does not match "
+                        f"lot '{lot_id}' item_id '{lot.item_id}'"
+                    ),
+                }), 422
             if lot.status == "hold":
                 return jsonify({
                     "error": "Conflict",
