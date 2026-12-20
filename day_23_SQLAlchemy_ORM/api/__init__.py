@@ -21,7 +21,10 @@ def create_app():
     )
 
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
-
+    
+    app.config["SQLALCHEMY_ECHO"] = (
+    os.getenv("SQLALCHEMY_ECHO", "False").lower() == "true"
+)
     # Initialize SQLAlchemy
     db.init_app(app)
 
