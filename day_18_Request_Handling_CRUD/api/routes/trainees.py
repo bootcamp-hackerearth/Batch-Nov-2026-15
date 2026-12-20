@@ -7,10 +7,12 @@ from datetime import datetime
 
 trainees_bp = Blueprint("trainees", __name__)
 
+# In-memory storage
+trainees = []
 
-# =====================================
-# Task 1: Response Envelope Helpers
-# =====================================
+
+
+# Response Envelope Helpers
 
 def success(data=None, message=None, code=200):
     return jsonify({
@@ -28,9 +30,8 @@ def failure(message, code=400):
     }), code
 
 
-# =====================================
-# Task 2: Trainee Dataclass
-# =====================================
+
+# Trainee Dataclass
 
 @dataclass
 class Trainee:
@@ -48,13 +49,8 @@ class Trainee:
         }
 
 
-# In-memory trainee storage
-trainees = []
+# Validation Function
 
-
-# =====================================
-# Payload Validation
-# =====================================
 
 def validate_trainee_payload(data: Optional[Dict]) -> Optional[str]:
 
@@ -79,32 +75,78 @@ def validate_trainee_payload(data: Optional[Dict]) -> Optional[str]:
     return None
 
 
-# =====================================
-# POST /trainees
-# =====================================
+# Find Trainee Helper
+
+
+def find_trainee(trainee_id: int) -> Optional[Trainee]:
+
+    for trainee in trainees:
+        if trainee.id == trainee_id:
+            return trainee
+
+    return None
+
+
+# GET: List All Trainees
+
+
+@trainees_bp.route("/trainees", methods=["GET"])
+def get_trainees():
+
+    trainee_list = [
+        trainee.to_dict() for trainee in trainees
+    ]
+
+    return success(
+        data=trainee_list,
+        message="Trainees retrieved successfully"
+    )
+
+
+
+# GET: Get One Trainee
+
+
+@trainees_bp.route("/trainees/<int:trainee_id>", methods=["GET"])
+def get_trainee(trainee_id):
+
+    trainee = find_trainee(trainee_id)
+
+    if trainee is None:
+        return failure("Trainee not found", 404)
+
+    return success(
+        data=trainee.to_dict(),
+        message="Trainee retrieved successfully"
+    )
+
+
+# POST: Create Trainee
+
 
 @trainees_bp.route("/trainees", methods=["POST"])
 def create_trainee():
 
     data = request.get_json(silent=True)
 
-    # Validate request payload
     error = validate_trainee_payload(data)
 
     if error:
         return failure(error, 400)
 
-    # Create Trainee object
+    new_id = max(
+        [trainee.id for trainee in trainees],
+        default=0
+    ) + 1
+
     trainee = Trainee(
-        id=len(trainees) + 1,
+        id=new_id,
         name=data["name"].strip(),
         score=data["score"]
     )
 
-    # Store trainee in memory
     trainees.append(trainee)
 
-    # Always serialize using to_dict()
     return success(
         data=trainee.to_dict(),
         message="Trainee created successfully",
@@ -112,16 +154,101 @@ def create_trainee():
     )
 
 
-# =====================================
-# GET /trainees
-# =====================================
+# PUT: Replace Entire Trainee
 
-@trainees_bp.route("/trainees", methods=["GET"])
-def get_trainees():
 
-    trainee_list = [trainee.to_dict() for trainee in trainees]
+@trainees_bp.route("/trainees/<int:trainee_id>", methods=["PUT"])
+def replace_trainee(trainee_id):
+
+    trainee = find_trainee(trainee_id)
+
+    if trainee is None:
+        return failure("Trainee not found", 404)
+
+    data = request.get_json(silent=True)
+
+    error = validate_trainee_payload(data)
+
+    if error:
+        return failure(error, 400)
+
+    # Replace all editable fields
+    trainee.name = data["name"].strip()
+    trainee.score = data["score"]
 
     return success(
-        data=trainee_list,
-        message="Trainees retrieved successfully"
+        data=trainee.to_dict(),
+        message="Trainee replaced successfully"
     )
+
+
+
+# PATCH: Update Selected Fields
+
+@trainees_bp.route("/trainees/<int:trainee_id>", methods=["PATCH"])
+def update_trainee(trainee_id):
+
+    trainee = find_trainee(trainee_id)
+
+    if trainee is None:
+        return failure("Trainee not found", 404)
+
+    data = request.get_json(silent=True)
+
+    if data is None:
+        return failure("Request body is required", 400)
+
+    if not isinstance(data, dict):
+        return failure("Request body must be a JSON object", 400)
+
+    if not data:
+        return failure("At least one field is required", 400)
+
+    # Reject unsupported fields
+    allowed_fields = {"name", "score"}
+
+    if not set(data.keys()).issubset(allowed_fields):
+        return failure("Only name and score can be updated", 400)
+
+    # Validate name only if supplied
+    if "name" in data:
+        if not isinstance(data["name"], str) or not data["name"].strip():
+            return failure("Name must be a non-empty string", 400)
+
+    # Validate score only if supplied
+    if "score" in data:
+        if type(data["score"]) is not int:
+            return failure("Score must be an integer", 400)
+
+        if not 0 <= data["score"] <= 100:
+            return failure("Score must be between 0 and 100", 400)
+
+    # Update only the supplied fields
+    if "name" in data:
+        trainee.name = data["name"].strip()
+
+    if "score" in data:
+        trainee.score = data["score"]
+
+    return success(
+        data=trainee.to_dict(),
+        message="Trainee updated successfully"
+    )
+
+
+
+# DELETE: Delete Trainee
+
+
+@trainees_bp.route("/trainees/<int:trainee_id>", methods=["DELETE"])
+def delete_trainee(trainee_id):
+
+    trainee = find_trainee(trainee_id)
+
+    if trainee is None:
+        return failure("Trainee not found", 404)
+
+    trainees.remove(trainee)
+
+    # HTTP 204 must have no response body
+    return "", 204
