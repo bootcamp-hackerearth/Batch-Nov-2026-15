@@ -7,7 +7,11 @@ from models.trainee import Trainee
 
 
 trainees_bp = Blueprint("trainees", __name__)
-
+from api.errors import (
+    TraineeValidationError,
+    TraineeNotFoundError,
+    ScoreRangeError
+)
 
 # =====================================
 # RESPONSE ENVELOPE HELPERS
@@ -53,7 +57,7 @@ def validate_trainee_payload(data):
         return "Score must be an integer"
 
     if not 0 <= data["score"] <= 100:
-        return "Score must be between 0 and 100"
+        raise ScoreRangeError("Score must be between 0 and 100")
 
     return None
 
@@ -248,7 +252,7 @@ def update_trainee(trainee_id):
             return failure("Score must be an integer", 400)
 
         if not 0 <= data["score"] <= 100:
-            return failure("Score must be between 0 and 100", 400)
+         raise ScoreRangeError("Score must be between 0 and 100")
 
     # Update only supplied fields
     if "name" in data:

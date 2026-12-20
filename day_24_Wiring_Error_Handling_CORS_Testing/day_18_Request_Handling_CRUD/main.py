@@ -14,12 +14,15 @@ from api.errors import (
 )
 
 
-def create_app():
+def create_app(config_object=None):
 
     app = Flask(__name__)
 
     # Load configuration
-    app.config.from_object(Config)
+    if config_object is None:
+        app.config.from_object(Config)
+    else:
+        app.config.from_object(config_object)
 
     # Initialize database
     db.init_app(app)
@@ -49,7 +52,7 @@ def create_app():
             "message": "Internal server error"
         }), 500
 
-    # Specific handler: Score range error
+    # Score range error
     @app.errorhandler(ScoreRangeError)
     def handle_score_range_error(error):
         return jsonify({
@@ -58,7 +61,7 @@ def create_app():
             "message": str(error)
         }), 422
 
-    # Specific handler: Validation error
+    # Validation error
     @app.errorhandler(TraineeValidationError)
     def handle_validation_error(error):
         return jsonify({
@@ -67,7 +70,7 @@ def create_app():
             "message": str(error)
         }), 400
 
-    # Specific handler: Trainee not found
+    # Trainee not found
     @app.errorhandler(TraineeNotFoundError)
     def handle_trainee_not_found(error):
         return jsonify({
@@ -76,7 +79,7 @@ def create_app():
             "message": str(error)
         }), 404
 
-    # Base handler: Other trainee errors
+    # Base trainee error
     @app.errorhandler(TraineeError)
     def handle_trainee_error(error):
         return jsonify({
@@ -85,16 +88,9 @@ def create_app():
             "message": str(error)
         }), 400
 
-    # Temporary route to test 500 error
-    @app.route("/debug/broken")
-    def broken_route():
-        raise RuntimeError("Deliberate test error")
-
     return app
 
 
-app = create_app()
-
-
 if __name__ == "__main__":
+    app = create_app()
     app.run(debug=False)

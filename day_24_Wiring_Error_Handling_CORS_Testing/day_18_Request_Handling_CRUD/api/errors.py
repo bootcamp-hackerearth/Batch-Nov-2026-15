@@ -1,4 +1,3 @@
-
 class TraineeError(Exception):
     pass
 
