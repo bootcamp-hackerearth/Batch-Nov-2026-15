@@ -2,5 +2,7 @@ Flask
 Flask-SQLAlchemy
 SQLAlchemy
 PyMySQL
-python-dotenv
 cryptography
+Flask-Migrate
+python-dotenv
+pytest
