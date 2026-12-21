@@ -1,34 +1,12 @@
-
 import pytest
 from datetime import datetime
 from decimal import Decimal
-
-from app import create_app
 from extensions import db
 from models.serial import Serial
 from models.lot import Lot
 from models.shipment import Shipment
 from models.shipment_line import ShipmentLine
 from models.genealogy_link import GenealogyLink
-
-
-@pytest.fixture
-def client():
-    app = create_app({
-        "TESTING": True,
-        "SQLALCHEMY_DATABASE_URI": "sqlite:///:memory:",
-        "SQLALCHEMY_TRACK_MODIFICATIONS": False
-    })
-
-    with app.app_context():
-        db.create_all()
-
-        with app.test_client() as test_client:
-            yield test_client
-
-        db.session.remove()
-        db.drop_all()
-
 
 def create_order(client):
     response = client.post("/api/production/orders", json={
