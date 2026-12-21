@@ -6,3 +6,5 @@ PyMySQL
 python-dotenv
 Flask
 Flask-CORS
+Flask-SQLAlchemy
+Flask-Migrate
