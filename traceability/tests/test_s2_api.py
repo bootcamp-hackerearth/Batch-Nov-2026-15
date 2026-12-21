@@ -24,7 +24,7 @@ def _cleanup_test_records() -> None:
         "TS2-REC-CLEAN",
     )
     po_ids = ("TS2-PO-1", "TS2-PO-TRACE", "TS2-PO-REC")
-    serial_nos = ("TS2-20261211-000001-6", "TS2-20261214-000001-9", "TS2-20261214-000010-9")
+    serial_nos = ("TS2-20261211-000001-8", "TS2-20261214-000001-1", "TS2-20261214-000010-1")
     ship_ids = ("TS2-SHIP-1", "TS2-SHIP-2", "TS2-SHIP-TRACE", "TS2-SHIP-BAD", "TS2-SHIP-CLEAN")
 
     with SessionLocal() as session:
@@ -156,7 +156,7 @@ def test_s2_t12_and_t15_end_to_end_mysql_api(api_client):
     res_serial = api_client.post(
         "/api/v1/serials",
         json={
-            "serial_no": "TS2-20261211-000001-6",
+            "serial_no": "TS2-20261211-000001-8",
             "item_id": "TS2-FIN",
             "po_id": "TS2-PO-1",
             "lot_id": "TS2-LOT-1-S1",
@@ -170,7 +170,7 @@ def test_s2_t12_and_t15_end_to_end_mysql_api(api_client):
             "ship_id": "TS2-SHIP-1",
             "customer_id": "CUST-ACME",
             "lines": [
-                {"serial_no": "TS2-20261211-000001-6"},
+                {"serial_no": "TS2-20261211-000001-8"},
                 {"lot_id": "TS2-LOT-1-S2", "qty": 15},
             ],
         },
@@ -301,7 +301,7 @@ def test_s2_t21_backward_and_forward_trace(api_client):
     assert api_client.post(
         "/api/v1/serials",
         json={
-            "serial_no": "TS2-20261214-000001-9",
+            "serial_no": "TS2-20261214-000001-1",
             "item_id": "TS2-VALVE",
             "po_id": "TS2-PO-TRACE",
             "lot_id": "TS2-RAW-1-S1",
@@ -314,7 +314,7 @@ def test_s2_t21_backward_and_forward_trace(api_client):
             "ship_id": "TS2-SHIP-TRACE",
             "customer_id": "CUST-GLOBEX",
             "lines": [
-                {"serial_no": "TS2-20261214-000001-9"},
+                {"serial_no": "TS2-20261214-000001-1"},
                 {"lot_id": "TS2-RAW-1-S2", "qty": 15},
             ],
         },
@@ -326,10 +326,10 @@ def test_s2_t21_backward_and_forward_trace(api_client):
     downstream_ids = {l["lot_id"] for l in fwd["downstream_lots"]}
     assert {"TS2-RAW-1-S1", "TS2-RAW-1-S2"}.issubset(downstream_ids)
     assert any(p["po_id"] == "TS2-PO-TRACE" for p in fwd["production_orders"])
-    assert any(s["serial_no"] == "TS2-20261214-000001-9" for s in fwd["serials"])
+    assert any(s["serial_no"] == "TS2-20261214-000001-1" for s in fwd["serials"])
     assert any(sh["ship_id"] == "TS2-SHIP-TRACE" for sh in fwd["shipments"])
 
-    res_bwd = api_client.get("/api/v1/trace/backward/TS2-20261214-000001-9")
+    res_bwd = api_client.get("/api/v1/trace/backward/TS2-20261214-000001-1")
     assert res_bwd.status_code == 200
     bwd = res_bwd.get_json()
     assert bwd["target_type"] == "serial"
@@ -378,7 +378,7 @@ def test_s2_t24_recall_scope_isolation(api_client):
     assert api_client.post(
         "/api/v1/serials",
         json={
-            "serial_no": "TS2-20261214-000010-9",
+            "serial_no": "TS2-20261214-000010-1",
             "item_id": "TS2-PUMP",
             "po_id": "TS2-PO-REC",
             "lot_id": "TS2-REC-BAD-S1",
@@ -390,7 +390,7 @@ def test_s2_t24_recall_scope_isolation(api_client):
         json={
             "ship_id": "TS2-SHIP-BAD",
             "customer_id": "CUST-IMPACTED",
-            "lines": [{"serial_no": "TS2-20261214-000010-9"}],
+            "lines": [{"serial_no": "TS2-20261214-000010-1"}],
         },
     ).status_code == 201
 
@@ -426,7 +426,7 @@ def test_s2_t24_recall_scope_isolation(api_client):
     assert "TS2-REC-CLEAN" not in impacted_lot_ids
 
     assert rec["remaining_stock_qty"] == 40.0
-    assert [s["serial_no"] for s in rec["impacted_serials"]] == ["TS2-20261214-000010-9"]
+    assert [s["serial_no"] for s in rec["impacted_serials"]] == ["TS2-20261214-000010-1"]
     assert [sh["ship_id"] for sh in rec["impacted_shipments"]] == ["TS2-SHIP-BAD"]
     assert rec["impacted_customers"] == ["CUST-IMPACTED"]
     assert "CUST-UNRELATED" not in rec["impacted_customers"]

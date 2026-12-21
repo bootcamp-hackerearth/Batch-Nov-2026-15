@@ -101,14 +101,6 @@ def create_serial():
             lot = session.get(Lot, lot_id)
             if not lot:
                 return jsonify({"error": "Not Found", "message": f"Lot '{lot_id}' not found"}), 404
-            if lot.item_id != item_id:
-                return jsonify({
-                    "error": "Unprocessable Entity",
-                    "message": (
-                        f"Serial item_id '{item_id}' does not match "
-                        f"lot '{lot_id}' item_id '{lot.item_id}'"
-                    ),
-                }), 422
             if lot.status == "hold":
                 return jsonify({
                     "error": "Conflict",
