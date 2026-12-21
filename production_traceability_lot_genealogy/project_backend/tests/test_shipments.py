@@ -95,7 +95,7 @@ def test_serial_status_updated_after_shipment(client):
         "serial_numbers": [serial_no]
     })
 
-    serial = Serial.query.get(serial_no)
+    serial = db.session.get(Serial, serial_no)
 
     assert serial.status == "shipped"
     assert serial.shipped is True
