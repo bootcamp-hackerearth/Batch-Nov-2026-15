@@ -64,14 +64,18 @@ def recall_scope_api():
                     if link.child_lot_id:
                         queue.append(link.child_lot_id)
 
-            # 3. Calculate available stock from reached lots.
+            # 3. Calculate remaining stock of the recalled item(s).
+            recalled_item_ids = {
+                lot.item_id for lot in matched_lots
+            }
+
             in_stock_qty = (
-                session.query(DBLot)
+                session.query(DBLot.quantity)
                 .filter(
                     DBLot.lot_id.in_(visited_lots),
-                    DBLot.status == "available",
+                    DBLot.item_id.in_(recalled_item_ids),
+                    DBLot.status.in_(["available", "released", "hold"]),
                 )
-                .with_entities(DBLot.quantity)
                 .all()
             )
 
