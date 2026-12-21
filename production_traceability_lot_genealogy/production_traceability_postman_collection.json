@@ -1,0 +1,689 @@
+{
+  "info": {
+    "name": "Production Traceability & Lot Genealogy - API Collection",
+    "description": "Postman requests prepared from the supplied Flask route, service, and model code. Includes Lot, Production, Serial, Shipment, and Traceability modules. Hold Management is intentionally excluded because its route/service implementation was not included; retain your existing Hold Management folder alongside these folders.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:5000",
+      "type": "string"
+    },
+    {
+      "key": "lot_id",
+      "value": "REPLACE-WITH-EXISTING-LOT-UUID",
+      "type": "string"
+    },
+    {
+      "key": "lot_id_1",
+      "value": "REPLACE-WITH-FIRST-LOT-UUID",
+      "type": "string"
+    },
+    {
+      "key": "lot_id_2",
+      "value": "REPLACE-WITH-SECOND-LOT-UUID",
+      "type": "string"
+    },
+    {
+      "key": "po_id",
+      "value": "PO-2026-001",
+      "type": "string"
+    },
+    {
+      "key": "serial_no",
+      "value": "REPLACE-WITH-EXISTING-SERIAL-NUMBER",
+      "type": "string"
+    },
+    {
+      "key": "ship_id",
+      "value": "REPLACE-WITH-SHIPMENT-ID",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Lot Management",
+      "description": "Create, retrieve, search, split, and merge lots.",
+      "item": [
+        {
+          "name": "Create Lot",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/lots",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "lots"
+              ]
+            },
+            "description": "Creates a lot. Required fields: item_id, lot_number, quantity, unit, supplier_id. Quantity must be positive and have at most 3 decimal places. Expected: 201.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"item_id\": \"ITEM-001\",\n  \"lot_number\": \"LOT-2026-001\",\n  \"quantity\": 100,\n  \"unit\": \"kg\",\n  \"supplier_id\": \"SUP-001\",\n  \"supplier_lot_no\": \"SUPLOT-001\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Lots",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/lots",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "lots"
+              ]
+            },
+            "description": "Returns all lots ordered by received date (newest first). Expected: 200."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Lot Details",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/lots/{{lot_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "lots",
+                "{{lot_id}}"
+              ]
+            },
+            "description": "Replace {{lot_id}} with an existing lot UUID. Expected: 200; unknown ID returns 404."
+          },
+          "response": []
+        },
+        {
+          "name": "Search Lots",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/lots?q=LOT-2026",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "lots"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "LOT-2026",
+                  "description": "Search by lot number, item ID, or supplier ID."
+                }
+              ]
+            },
+            "description": "Search requires a non-empty q query parameter. Expected: 200; missing/blank q returns 400."
+          },
+          "response": []
+        },
+        {
+          "name": "Split Lot",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/lots/{{lot_id}}/split",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "lots",
+                "{{lot_id}}",
+                "split"
+              ]
+            },
+            "description": "Child quantities must total the parent lot quantity. At least two child lots are required. Child item, supplier, and unit must match the parent. Parent must not be held or consumed. Expected: 201.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"child_lots\": [\n    {\n      \"lot_number\": \"LOT-2026-001-A\",\n      \"item_id\": \"ITEM-001\",\n      \"quantity\": 40,\n      \"unit\": \"kg\",\n      \"supplier_id\": \"SUP-001\",\n      \"supplier_lot_no\": \"SUPLOT-001-A\"\n    },\n    {\n      \"lot_number\": \"LOT-2026-001-B\",\n      \"item_id\": \"ITEM-001\",\n      \"quantity\": 60,\n      \"unit\": \"kg\",\n      \"supplier_id\": \"SUP-001\",\n      \"supplier_lot_no\": \"SUPLOT-001-B\"\n    }\n  ],\n  \"reason\": \"Production batch split\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Merge Lots",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/lots/merge",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "lots",
+                "merge"
+              ]
+            },
+            "description": "Use at least two distinct existing lots. All must have the same item, supplier, and unit, and be available or released. Expected: 201.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lot_ids\": [\n    \"{{lot_id_1}}\",\n    \"{{lot_id_2}}\"\n  ],\n  \"new_lot_number\": \"LOT-2026-MERGED-001\",\n  \"reason\": \"Combine compatible supplier lots\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Production Management",
+      "description": "Create production orders and record/view material consumption.",
+      "item": [
+        {
+          "name": "Create Production Order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/production/orders",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "production",
+                "orders"
+              ]
+            },
+            "description": "Required: po_id, item_id, qty_planned. qty_good defaults to 0. Dates, when supplied, must be ISO datetime strings. Planned quantity must be positive; good quantity must be between 0 and planned quantity. Expected: 201.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"po_id\": \"PO-2026-001\",\n  \"item_id\": \"ITEM-001\",\n  \"qty_planned\": 100,\n  \"qty_good\": 0,\n  \"started_at\": \"2026-12-21T09:00:00\",\n  \"finished_at\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Production Orders",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/production/orders",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "production",
+                "orders"
+              ]
+            },
+            "description": "Returns all production orders. Expected: 200."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Production Order Details",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/production/orders/{{po_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "production",
+                "orders",
+                "{{po_id}}"
+              ]
+            },
+            "description": "Replace {{po_id}} with an existing production order ID. Expected: 200; unknown ID returns 404."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Consumption History",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/production/orders/{{po_id}}/consumptions",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "production",
+                "orders",
+                "{{po_id}}",
+                "consumptions"
+              ]
+            },
+            "description": "Returns material consumption genealogy links for this production order. Expected: 200; unknown order returns 404."
+          },
+          "response": []
+        },
+        {
+          "name": "Record Material Consumption",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/production/orders/{{po_id}}/consumptions",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "production",
+                "orders",
+                "{{po_id}}",
+                "consumptions"
+              ]
+            },
+            "description": "Consumes quantity from an available or released lot. Held/consumed lots cannot be consumed; quantity cannot exceed available lot quantity. operation_seq is optional and must be a positive integer when provided. Expected: 201.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lot_id\": \"{{lot_id}}\",\n  \"quantity\": 10,\n  \"operation_seq\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Serial Management",
+      "description": "Generate, manually register, search, and retrieve serial numbers.",
+      "item": [
+        {
+          "name": "Generate Serials",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/serials/generate",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "serials",
+                "generate"
+              ]
+            },
+            "description": "Production order must exist. product_code must be exactly 4 alphanumeric characters. production_date uses YYYYMMDD. quantity must be a positive whole number (maximum 999999). Expected: 201. Generated serials are also linked to the production order.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"po_id\": \"{{po_id}}\",\n  \"product_code\": \"TEST\",\n  \"production_date\": \"20261221\",\n  \"quantity\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Register Serial Manually",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/serials/register",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "serials",
+                "register"
+              ]
+            },
+            "description": "Serial must follow PRODUCT-YYYYMMDD-NNNNNN-C format and have a valid check digit. The production order must exist. This sample check digit is valid for TEST-20261221-000001. Expected: 201.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"serial_no\": \"TEST-20261221-000001-7\",\n  \"po_id\": \"{{po_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Serials",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/serials",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "serials"
+              ]
+            },
+            "description": "Returns all serials ordered by produced date (newest first). Expected: 200."
+          },
+          "response": []
+        },
+        {
+          "name": "Search Serials",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/serials/search?q=TEST",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "serials",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "TEST",
+                  "description": "Search by serial number, production order ID, or item ID."
+                }
+              ]
+            },
+            "description": "Search requires a non-empty q query parameter. Expected: 200; missing/blank q returns 400."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Serial Details",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/serials/{{serial_no}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "serials",
+                "{{serial_no}}"
+              ]
+            },
+            "description": "Replace {{serial_no}} with an existing serial number. Expected: 200; unknown serial returns 404."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Shipment Management",
+      "description": "Create serial or bulk-lot shipments and retrieve shipment records.",
+      "item": [
+        {
+          "name": "Create Serial Shipment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/shipments/serial",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "shipments",
+                "serial"
+              ]
+            },
+            "description": "Requires customer_id, a non-empty serial_numbers array containing unique existing serials in produced and not-yet-shipped state, and ship_date in YYYY-MM-DD format. Expected: 201. Serial status becomes shipped.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer_id\": \"CUST-001\",\n  \"serial_numbers\": [\n    \"{{serial_no}}\"\n  ],\n  \"ship_date\": \"2026-12-21\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Bulk Lot Shipment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/shipments/bulk-lot",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "shipments",
+                "bulk-lot"
+              ]
+            },
+            "description": "Ships part of an existing lot. Held/consumed lots cannot be shipped and quantity cannot exceed available lot quantity. Expected: 201.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer_id\": \"CUST-001\",\n  \"lot_id\": \"{{lot_id}}\",\n  \"quantity\": 5,\n  \"ship_date\": \"2026-12-21\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Shipments",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/shipments",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "shipments"
+              ]
+            },
+            "description": "Returns all shipments ordered by ship date (newest first), including shipment lines. Expected: 200."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Shipment Details",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/shipments/{{ship_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "shipments",
+                "{{ship_id}}"
+              ]
+            },
+            "description": "Replace {{ship_id}} with an existing shipment ID (returned by create shipment). Expected: 200; unknown ID returns 404."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Traceability",
+      "description": "Backward trace, forward trace, and recall scope.",
+      "item": [
+        {
+          "name": "Get Backward Trace",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/trace/backward/{{lot_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "trace",
+                "backward",
+                "{{lot_id}}"
+              ]
+            },
+            "description": "Returns the target lot, upstream parent lots, and related genealogy links. Expected: 200; unknown lot returns 404."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Forward Trace",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/trace/forward/{{lot_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "trace",
+                "forward",
+                "{{lot_id}}"
+              ]
+            },
+            "description": "Returns the target lot, downstream child lots, and related genealogy links. Expected: 200; unknown lot returns 404."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Recall Scope",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/trace/recall/{{lot_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "trace",
+                "recall",
+                "{{lot_id}}"
+              ]
+            },
+            "description": "Returns downstream affected lots, affected_lot_count, genealogy links, and related serial numbers. Expected: 200; unknown lot returns 404."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
