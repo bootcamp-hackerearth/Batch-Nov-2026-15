@@ -43,11 +43,14 @@ def backward_trace_api():
             queue = deque()
             depth = 0
             def process_production_order(po_id, current_depth):
+
+                nonlocal depth
                 if po_id in visited_orders:
                     return
 
                 visited_orders.add(po_id)
                 production_orders.add(po_id)
+                depth = max(depth, current_depth)
 
                 consume_links = (
                     session.query(DBGenealogyLink)
@@ -90,7 +93,14 @@ def backward_trace_api():
                 visited_lots.add(current_lot_id)
                 lots_found.add(current_lot_id)
                 depth = max(depth, current_depth)
+                consume_links = session.query(DBGenealogyLink).filter(
+                    DBGenealogyLink.link_type == "consume",
+                    DBGenealogyLink.parent_lot_id == current_lot_id,
+                ).all()
 
+                for link in consume_links:
+                    if link.po_id:
+                        process_production_order(link.po_id, current_depth + 1)
                 parent_links = (
                     session.query(DBGenealogyLink)
                     .filter(
