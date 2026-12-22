@@ -1,0 +1,551 @@
+{
+  "info": {
+    "name": "MFG-CP-03 - Actual Data and Error Handling",
+    "description": "Requests populated from the user's uploaded mfg.zip. All URLs use the literal host and port http://127.0.0.1:5000; no collection or environment variables. The Error Handling folder contains negative test cases. Some write requests mutate existing data; read each request description before running.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 - Read and Trace APIs (actual IDs)",
+      "item": [
+        {
+          "name": "Backward trace by serial",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "http://127.0.0.1:5000/api/v1/trace/backward?serial=FG01-20261217-000001-3",
+            "description": "Uses the actual serial number from your uploaded collection."
+          }
+        },
+        {
+          "name": "Backward trace by lot",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "http://127.0.0.1:5000/api/v1/trace/backward?lot=6da5a3cb-83a7-4459-bb85-6d527bf36892",
+            "description": "Uses the actual lot ID from your uploaded collection."
+          }
+        },
+        {
+          "name": "Forward trace",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "http://127.0.0.1:5000/api/v1/trace/forward?lot=6da5a3cb-83a7-4459-bb85-6d527bf36892",
+            "description": "Uses the actual lot ID from your uploaded collection."
+          }
+        },
+        {
+          "name": "Recall scope",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "http://127.0.0.1:5000/api/v1/recall-scope?lot_number=STEEL-API-001",
+            "description": "Uses the actual lot number from your uploaded collection."
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Write APIs (actual payloads; may mutate data)",
+      "item": [
+        {
+          "name": "Create raw material lot",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"item_id\": \"STEEL\",\n  \"lot_number\": \"STEEL-API-001\",\n  \"quantity\": 100,\n  \"unit\": \"kg\",\n  \"supplier_id\": \"SUPPLIER-API-001\",\n  \"supplier_lot_no\": \"SUP-LOT-001\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "http://127.0.0.1:5000/api/v1/lots",
+            "description": "Uses the actual lot number and supplier data from your uploaded collection. If this lot already exists, the API is expected to return the duplicate-lot validation response (422)."
+          }
+        },
+        {
+          "name": "Create production order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"po_id\": \"PO-API-001\",\n  \"item_id\": \"FG01\",\n  \"qty_planned\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "http://127.0.0.1:5000/api/v1/production-orders/",
+            "description": "Uses the existing production-order ID from your uploaded collection. If it already exists, expect the duplicate-order conflict response (409)."
+          }
+        },
+        {
+          "name": "Consume lot for production order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lot_id\": \"6da5a3cb-83a7-4459-bb85-6d527bf36892\",\n  \"operation_seq\": 1,\n  \"qty\": 20\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "http://127.0.0.1:5000/api/v1/production-orders/PO-API-001/consume",
+            "description": "Uses the actual lot and production-order IDs. This changes the lot quantity; run only when the lot has sufficient usable stock."
+          }
+        },
+        {
+          "name": "Register finished-product serial",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"serial_no\": \"FG01-20261217-000001-3\",\n  \"item_id\": \"FG01\",\n  \"po_id\": \"PO-API-001\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "http://127.0.0.1:5000/api/v1/serials/",
+            "description": "Uses the actual serial and production-order ID. If the serial is already registered, expect a duplicate-serial conflict (409)."
+          }
+        },
+        {
+          "name": "Create shipment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ship_id\": \"SHIP-API-001\",\n  \"customer_id\": \"CUSTOMER-API-001\",\n  \"lines\": [\n    {\n      \"serial_no\": \"FG01-20261217-000001-3\",\n      \"qty\": 1\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "http://127.0.0.1:5000/api/v1/shipments/",
+            "description": "Uses the actual shipment, customer, and serial values. If the shipment or serial has already been shipped, expect a conflict (409)."
+          }
+        },
+        {
+          "name": "Split lot (60 + 40)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"parts\": [\n    {\n      \"quantity\": 60\n    },\n    {\n      \"quantity\": 40\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "http://127.0.0.1:5000/api/v1/lots/6da5a3cb-83a7-4459-bb85-6d527bf36892/split",
+            "description": "Copied from your uploaded request. It requires the lot to have quantity 100 and be in a splittable status. With the previously recorded consumption of 20, this payload will not balance and should be used as a validation test."
+          }
+        },
+        {
+          "name": "Place lot on hold",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Quality inspection pending\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "http://127.0.0.1:5000/api/v1/lots/6da5a3cb-83a7-4459-bb85-6d527bf36892/hold",
+            "description": "Uses the actual lot ID. Changes lot status; run only when you intend to place this lot on hold."
+          }
+        },
+        {
+          "name": "Release lot",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quality_approval_ref\": \"QA-APPROVAL-001\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "http://127.0.0.1:5000/api/v1/lots/6da5a3cb-83a7-4459-bb85-6d527bf36892/release",
+            "description": "Uses the actual lot ID and approval reference. The lot must currently be on hold."
+          }
+        },
+        {
+          "name": "Merge lots",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lot_ids\": [\n    \"REPLACE_WITH_FIRST_REAL_SOURCE_LOT_ID\",\n    \"REPLACE_WITH_SECOND_REAL_SOURCE_LOT_ID\"\n  ],\n  \"new_lot_number\": \"STEEL-MERGED-001\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "http://127.0.0.1:5000/api/v1/lots/merge",
+            "description": "Your uploaded merge request did not contain real source lot IDs. Replace these two body values with two existing compatible lot IDs before using this request."
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Error Handling Tests",
+      "item": [
+        {
+          "name": "Create duplicate lot (expect 422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"item_id\": \"STEEL\",\n  \"lot_number\": \"STEEL-API-001\",\n  \"quantity\": 100,\n  \"unit\": \"kg\",\n  \"supplier_id\": \"SUPPLIER-API-001\",\n  \"supplier_lot_no\": \"SUP-LOT-001\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "http://127.0.0.1:5000/api/v1/lots",
+            "description": "Expected: 422 duplicate lot number for the same item and supplier."
+          }
+        },
+        {
+          "name": "Create duplicate production order (expect 409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"po_id\": \"PO-API-001\",\n  \"item_id\": \"FG01\",\n  \"qty_planned\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "http://127.0.0.1:5000/api/v1/production-orders/",
+            "description": "Expected: 409 because this production-order ID already exists."
+          }
+        },
+        {
+          "name": "Consume from missing lot (expect 404)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lot_id\": \"00000000-0000-0000-0000-000000000000\",\n  \"operation_seq\": 1,\n  \"qty\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "http://127.0.0.1:5000/api/v1/production-orders/PO-API-001/consume",
+            "description": "Expected: 404 because the supplied lot ID does not exist."
+          }
+        },
+        {
+          "name": "Consume more than available (expect 422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lot_id\": \"6da5a3cb-83a7-4459-bb85-6d527bf36892\",\n  \"operation_seq\": 99,\n  \"qty\": 999999\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "http://127.0.0.1:5000/api/v1/production-orders/PO-API-001/consume",
+            "description": "Expected: 422 when this lot exists and is usable but does not have the requested quantity. If its status is held or consumed, the API may return 409 first."
+          }
+        },
+        {
+          "name": "Register serial with invalid check digit (expect 422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"serial_no\": \"FG01-20261217-000001-4\",\n  \"item_id\": \"FG01\",\n  \"po_id\": \"PO-API-001\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "http://127.0.0.1:5000/api/v1/serials/",
+            "description": "Expected: 422 for an invalid serial check digit."
+          }
+        },
+        {
+          "name": "Create shipment with missing serial (expect 404)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ship_id\": \"SHIP-ERROR-MISSING-SERIAL\",\n  \"customer_id\": \"CUSTOMER-API-001\",\n  \"lines\": [\n    {\n      \"serial_no\": \"FG01-20261217-999999-0\",\n      \"qty\": 1\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "http://127.0.0.1:5000/api/v1/shipments/",
+            "description": "Expected: 404 because the serial does not exist."
+          }
+        },
+        {
+          "name": "Backward trace without selector (expect 422)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "http://127.0.0.1:5000/api/v1/trace/backward",
+            "description": "Expected: 422 because exactly one of serial or lot must be supplied."
+          }
+        },
+        {
+          "name": "Backward trace with both selectors (expect 422)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "http://127.0.0.1:5000/api/v1/trace/backward?serial=FG01-20261217-000001-3&lot=6da5a3cb-83a7-4459-bb85-6d527bf36892",
+            "description": "Expected: 422 because exactly one of serial or lot must be supplied."
+          }
+        },
+        {
+          "name": "Backward trace with missing serial (expect 404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "http://127.0.0.1:5000/api/v1/trace/backward?serial=FG01-20261217-999999-0",
+            "description": "Expected: 404 because the serial does not exist."
+          }
+        },
+        {
+          "name": "Forward trace without lot (expect 422)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "http://127.0.0.1:5000/api/v1/trace/forward",
+            "description": "Expected: 422 because the lot query parameter is required."
+          }
+        },
+        {
+          "name": "Forward trace with missing lot (expect 404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "http://127.0.0.1:5000/api/v1/trace/forward?lot=00000000-0000-0000-0000-000000000000",
+            "description": "Expected: 404 because the lot ID does not exist."
+          }
+        },
+        {
+          "name": "Recall scope with unknown lot number (expect 404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "http://127.0.0.1:5000/api/v1/recall-scope?lot_number=LOT-NOT-FOUND-999",
+            "description": "Expected: 404 because no lot has this lot number."
+          }
+        },
+        {
+          "name": "Hold missing lot (expect 404)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Error handling test\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "http://127.0.0.1:5000/api/v1/lots/00000000-0000-0000-0000-000000000000/hold",
+            "description": "Expected: 404 because the lot ID does not exist."
+          }
+        },
+        {
+          "name": "Release without approval reference (expect 422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "http://127.0.0.1:5000/api/v1/lots/6da5a3cb-83a7-4459-bb85-6d527bf36892/release",
+            "description": "Expected: 422 because quality_approval_ref is required. This checks validation before a valid release."
+          }
+        },
+        {
+          "name": "Split with mismatched quantities (expect 422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"parts\": [\n    {\n      \"quantity\": 1\n    },\n    {\n      \"quantity\": 1\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "http://127.0.0.1:5000/api/v1/lots/6da5a3cb-83a7-4459-bb85-6d527bf36892/split",
+            "description": "Expected: 422 for quantity mismatch if the lot is otherwise eligible for splitting. If it is held or consumed, expect 409 first."
+          }
+        },
+        {
+          "name": "Merge with missing source lots (expect 404)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lot_ids\": [\n    \"00000000-0000-0000-0000-000000000001\",\n    \"00000000-0000-0000-0000-000000000002\"\n  ],\n  \"new_lot_number\": \"MERGE-ERROR-TEST\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "http://127.0.0.1:5000/api/v1/lots/merge",
+            "description": "Expected: 404 because the source lot IDs do not exist."
+          }
+        }
+      ]
+    }
+  ]
+}
