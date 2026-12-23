@@ -1,0 +1,38 @@
+/* ID selector */
+#heading {
+    color: red;
+}
+
+/* Class selector */
+.title {
+    color: blue;
+}
+
+/* Element selector */
+h1 {
+    color: green;
+}
+
+/*
+Even though the order has been reversed,
+the heading is still RED.
+
+The ID selector has higher specificity,
+so source order does not affect the result.
+*/
+/* Both selectors have the same specificity: 0,1,0 */
+/* Second rule first */
+.second {
+    color: orange;
+}
+
+/* First rule second */
+.first {
+    color: purple;
+}
+
+/*
+Both selectors have equal specificity.
+The .first rule comes later, so PURPLE wins.
+Source order decides the winner.
+*/
