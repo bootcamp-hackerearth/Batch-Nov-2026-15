@@ -1,0 +1,132 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSS Layout Demonstrations</title>
+
+    <!-- CSS Reset -->
+    <link rel="stylesheet" href="../css/reset.css">
+
+    <!-- Page-specific CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <h1>CSS Layout Demonstrations</h1>
+    </header>
+
+    <main>
+
+        <!-- 1. Margin Collapsing -->
+        <section>
+            <h2>1. Margin Collapsing</h2>
+
+            <div class="margin-box">
+                First element
+            </div>
+
+            <div class="margin-box second-box">
+                Second element
+            </div>
+        </section>
+
+        <!-- 2. Table Horizontal Scrolling -->
+        <section>
+            <h2>2. Table Horizontal Scrolling</h2>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Batch</th>
+                            <th>Score</th>
+                            <th>Joining Date</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr>
+                            <td>101</td>
+                            <td>Arun</td>
+                            <td>arun@example.com</td>
+                            <td>Python</td>
+                            <td>85</td>
+                            <td>2026-12-01</td>
+                        </tr>
+
+                        <tr>
+                            <td>102</td>
+                            <td>Priya</td>
+                            <td>priya@example.com</td>
+                            <td>Java</td>
+                            <td>92</td>
+                            <td>2026-12-05</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 3. Overflow Demonstrations -->
+        <section>
+            <h2>3. Overflow Demonstrations</h2>
+
+            <div class="overflow-container">
+
+                <div>
+                    <h3>Visible</h3>
+
+                    <div class="overflow-box visible">
+                        <div class="large-content">
+                            This content is larger than its container.
+                            It will overflow outside the container.
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <h3>Hidden</h3>
+
+                    <div class="overflow-box hidden">
+                        <div class="large-content">
+                            This content is larger than its container.
+                            The extra content will be clipped.
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <h3>Scroll</h3>
+
+                    <div class="overflow-box scroll">
+                        <div class="large-content">
+                            This content is larger than its container.
+                            You can scroll to see the remaining content.
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <h3>Auto</h3>
+
+                    <div class="overflow-box auto">
+                        <div class="large-content">
+                            This content is larger than its container.
+                            A scrollbar appears when required.
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+</body>
+</html>

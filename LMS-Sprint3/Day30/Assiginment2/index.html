@@ -1,0 +1,198 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Trainee Form</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <nav>
+        <a href="#main-content">Home</a>
+        <a href="#trainee-form">Create Trainee</a>
+        <a href="#instructions">Instructions</a>
+    </nav>
+
+    <!-- Main Content -->
+    <main id="main-content">
+
+        <h1>Create Trainee</h1>
+        <p>Enter the trainee details below.</p>
+
+        <!-- Trainee Form -->
+        <form action="#" method="post">
+
+            <fieldset class="card">
+                <legend>Trainee Information</legend>
+
+                <!-- Name -->
+                <div class="form-group">
+                    <label for="name">Full Name:</label>
+                    <input
+                        type="text"
+                        id="name"
+                        name="name"
+                        minlength="3"
+                        maxlength="50"
+                        required
+                    >
+                </div>
+
+                <!-- Email -->
+                <div class="form-group">
+                    <label for="email">Email:</label>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        required
+                    >
+                </div>
+
+                <!-- Score -->
+                <div class="form-group">
+                    <label for="score">Score:</label>
+                    <input
+                        type="number"
+                        id="score"
+                        name="score"
+                        min="0"
+                        max="100"
+                        step="1"
+                        required
+                    >
+                </div>
+
+                <!-- Joining Date -->
+                <div class="form-group">
+                    <label for="joined">Joining Date:</label>
+                    <input
+                        type="date"
+                        id="joined"
+                        name="joined"
+                        required
+                    >
+                </div>
+
+                <!-- Batch -->
+                <div class="form-group">
+                    <label for="batch">Select Batch:</label>
+                    <select id="batch" name="batch" required>
+                        <option value="">-- Select Batch --</option>
+                        <option value="python">Python Batch</option>
+                        <option value="java">Java Batch</option>
+                        <option value="web">Web Development Batch</option>
+                    </select>
+                </div>
+
+            </fieldset>
+
+            <!-- Checkbox Group -->
+            <fieldset class="card">
+                <legend>Trainee Tags</legend>
+
+                <div class="form-group">
+                    <input
+                        type="checkbox"
+                        id="remote"
+                        name="tags"
+                        value="remote"
+                    >
+                    <label for="remote">Remote</label>
+                </div>
+
+                <div class="form-group">
+                    <input
+                        type="checkbox"
+                        id="mentor"
+                        name="tags"
+                        value="mentor-assigned"
+                    >
+                    <label for="mentor">Mentor Assigned</label>
+                </div>
+
+            </fieldset>
+
+            <!-- Radio Group -->
+            <fieldset class="card">
+                <legend>Trainee Status</legend>
+
+                <div class="form-group">
+                    <input
+                        type="radio"
+                        id="active"
+                        name="status"
+                        value="active"
+                        required
+                    >
+                    <label for="active">Active</label>
+                </div>
+
+                <div class="form-group">
+                    <input
+                        type="radio"
+                        id="paused"
+                        name="status"
+                        value="paused"
+                        required
+                    >
+                    <label for="paused">Paused</label>
+                </div>
+
+                <div class="form-group">
+                    <input
+                        type="radio"
+                        id="completed"
+                        name="status"
+                        value="completed"
+                        required
+                    >
+                    <label for="completed">Completed</label>
+                </div>
+
+            </fieldset>
+
+            <!-- Form Buttons -->
+            <div class="form-buttons">
+
+                <button type="submit">
+                    Create Trainee
+                </button>
+
+                <!--
+                Cancel uses type="reset" to clear the form.
+
+                If the type attribute were omitted, a button inside
+                a form would default to type="submit", potentially
+                submitting the form instead of cancelling it.
+                -->
+                <button type="reset">
+                    Cancel
+                </button>
+
+            </div>
+
+        </form>
+
+        <!-- Instructions -->
+         <section id="instructions" class="card">
+
+    <h2>Instructions</h2>
+
+    <p>Complete all mandatory fields before submitting.</p>
+
+    <div>
+        <p>Choose the appropriate batch and trainee status.</p>
+    </div>
+
+</section>
+
+    </main>
+
+</body>
+</html>

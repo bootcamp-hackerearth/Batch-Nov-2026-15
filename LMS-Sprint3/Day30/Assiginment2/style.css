@@ -1,0 +1,171 @@
+
+/* ==================================
+   1. TYPE SELECTOR
+   Styling the navigation bar
+   ================================== */
+
+nav {
+    background-color: #222;
+    padding: 18px;
+    margin-bottom: 25px;
+    border-radius: 8px;
+}
+
+
+/* ==================================
+   2. CLASS SELECTORS
+   Reusable card styling
+   ================================== */
+
+.card {
+    background-color: white;
+    padding: 22px;
+    margin-bottom: 22px;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.form-group {
+    margin-bottom: 18px;
+}
+
+
+/* ==================================
+   3. ID SELECTOR
+   ================================== */
+
+/*
+   #main-content is the only ID selector.
+
+   It represents the unique main content section
+   of this page. All other styling uses classes
+   or type selectors to encourage reusability.
+*/
+
+#main-content {
+    max-width: 700px;
+    margin: auto;
+    padding: 20px;
+}
+
+
+/* ==================================
+   4. GENERAL TYPE SELECTORS
+   ================================== */
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f4f6f9;
+    color: #333;
+    margin: 0;
+    padding: 20px;
+}
+
+h1 {
+    text-align: center;
+    color: #1e3a8a;
+}
+
+label {
+    display: inline-block;
+    margin-bottom: 8px;
+    font-weight: bold;
+}
+
+input,
+select {
+    padding: 10px;
+    border: 1px solid #aaa;
+    border-radius: 5px;
+    box-sizing: border-box;
+}
+
+input:not([type="checkbox"]):not([type="radio"]),
+select {
+    width: 100%;
+}
+
+
+/* ==================================
+   5. ATTRIBUTE SELECTORS
+   ================================== */
+
+/* Targets mandatory form controls */
+
+input[required],
+select[required] {
+    border-left: 4px solid #2563eb;
+}
+
+/* Checkbox and radio alignment */
+
+input[type="checkbox"],
+input[type="radio"] {
+    width: auto;
+}
+
+
+/* ==================================
+   6. PSEUDO-CLASS: HOVER
+   ================================== */
+
+/* Applies hover effect to every link */
+
+a:hover {
+    color: #f59e0b;
+    text-decoration: underline;
+}
+
+/* Navigation links */
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin-right: 20px;
+}
+
+
+/* ==================================
+   7. PSEUDO-CLASS: FOCUS-VISIBLE
+   ================================== */
+
+/*
+   Provides a visible outline when users
+   navigate using the keyboard (Tab key).
+*/
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 3px solid #2563eb;
+    outline-offset: 3px;
+}
+
+
+/* ==================================
+   8. BUTTON STYLING
+   ================================== */
+
+button {
+    padding: 11px 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-right: 10px;
+}
+
+button[type="submit"] {
+    background-color: #2563eb;
+    color: white;
+}
+
+button[type="reset"] {
+    background-color: #ddd;
+    color: #333;
+}
+
+
+  
