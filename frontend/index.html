@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MFG-CP-03 · Production Traceability &amp; Lot Genealogy</title>
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  >
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="app-header">
+    <nav class="navbar navbar-expand-lg navbar-dark container" aria-label="Primary navigation">
+      <a class="navbar-brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true">M3</span>
+        <span>MFG-CP-03 Traceability</span>
+      </a>
+
+      <button
+        class="navbar-toggler"
+        type="button"
+        data-bs-toggle="collapse"
+        data-bs-target="#mainNav"
+        aria-controls="mainNav"
+        aria-expanded="false"
+        aria-label="Toggle navigation"
+      >
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="mainNav">
+        <ul class="navbar-nav ms-auto gap-1">
+          <li class="nav-item">
+            <a class="nav-link active" aria-current="page" href="index.html">Overview</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="lots.html">Lots</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="serials.html">Serials</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="shipments.html">Shipments</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="trace.html">Trace</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="recall.html">Recall Scope</a>
+          </li>
+        </ul>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main-content" class="container py-4">
+    <section class="hero-banner p-4 p-md-5 mb-4" aria-labelledby="welcome-heading">
+      <span class="hero-eyebrow mb-3">Shop Floor Execution · MES</span>
+      <h1 id="welcome-heading" class="h2 fw-bold mb-2">
+        Production Traceability &amp; Lot Genealogy
+      </h1>
+      <p class="hero-subtitle mb-4">
+        Track raw material lots through production orders, finished goods serial numbers,
+        and customer shipments so quality investigations and recalls stay fast and precise.
+      </p>
+      <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-hero" href="lots.html">Open Lot Management</a>
+        <a class="btn btn-hero-outline" href="#flow-heading">See Record Flow</a>
+      </div>
+    </section>
+
+    <section class="mb-4" aria-labelledby="stakeholders-heading">
+      <h2 id="stakeholders-heading" class="h5 fw-bold mb-3">Primary Users</h2>
+      <div class="row g-3">
+        <div class="col-12 col-md-4">
+          <article class="app-card role-card role-quality p-4 h-100">
+            <span class="role-tag mb-2">Quality</span>
+            <h3 class="h6 fw-bold mb-1">Quality Team</h3>
+            <p class="text-muted-custom small mb-0">
+              Trace finished products back to component lots and place defective lots on hold immediately.
+            </p>
+          </article>
+        </div>
+        <div class="col-12 col-md-4">
+          <article class="app-card role-card role-service p-4 h-100">
+            <span class="role-tag mb-2">Service</span>
+            <h3 class="h6 fw-bold mb-1">Customer Service</h3>
+            <p class="text-muted-custom small mb-0">
+              Identify which shipments and customers received units built from any affected production order.
+            </p>
+          </article>
+        </div>
+        <div class="col-12 col-md-4">
+          <article class="app-card role-card role-compliance p-4 h-100">
+            <span class="role-tag mb-2">Compliance</span>
+            <h3 class="h6 fw-bold mb-1">Regulatory Affairs</h3>
+            <p class="text-muted-custom small mb-0">
+              Maintain complete, append-only genealogy links and exact recall scope evidence.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="app-card p-4" aria-labelledby="flow-heading">
+      <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 mb-3">
+        <h2 id="flow-heading" class="h5 fw-bold mb-0">How a Record Flows</h2>
+        <span class="small text-muted-custom">Example lot: <strong>iron-1</strong> (100 KG from <strong>sup-1</strong>)</span>
+      </div>
+      <div class="flow-strip">
+        <div class="flow-step">
+          <div class="flow-step-num">Step 1</div>
+          <div class="fw-semibold">Receive Lot</div>
+          <div class="small text-muted-custom">Log raw stock at goods receipt</div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-step-num">Step 2</div>
+          <div class="fw-semibold">Split or Hold</div>
+          <div class="small text-muted-custom">Preserve links &amp; block defects</div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-step-num">Step 3</div>
+          <div class="fw-semibold">Consume in PO</div>
+          <div class="small text-muted-custom">Link lot to production order</div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-step-num">Step 4</div>
+          <div class="fw-semibold">Register Serial</div>
+          <div class="small text-muted-custom">Check-digit verified unit ID</div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-step-num">Step 5</div>
+          <div class="fw-semibold">Ship &amp; Trace</div>
+          <div class="small text-muted-custom">Forward &amp; backward recall lookup</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer py-3 mt-auto">
+    <div class="container d-flex flex-column flex-sm-row justify-content-between gap-2">
+      <span>MFG-CP-03 &middot; Production Traceability &amp; Lot Genealogy</span>
+      <span>UST Pre-Onboarding 2026 &middot; Pod 15</span>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

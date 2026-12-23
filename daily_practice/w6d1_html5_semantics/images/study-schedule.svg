@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200" width="400" height="200">
+  <rect width="400" height="200" rx="12" fill="#f4f6f9" stroke="#d1d5db" stroke-width="2"/>
+  <rect x="24" y="24" width="352" height="36" rx="6" fill="#1d4ed8"/>
+  <text x="200" y="48" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#ffffff">Week 6 Study Plan</text>
+  <rect x="28" y="78" width="102" height="90" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+  <rect x="149" y="78" width="102" height="90" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+  <rect x="270" y="78" width="102" height="90" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="79" y="108" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="bold" fill="#0f172a">Mon</text>
+  <text x="79" y="132" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#4b5563">HTML5</text>
+  <text x="200" y="108" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="bold" fill="#0f172a">Tue</text>
+  <text x="200" y="132" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#4b5563">Forms</text>
+  <text x="321" y="108" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="bold" fill="#0f172a">Wed–Thu</text>
+  <text x="321" y="132" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#4b5563">A11y &amp; CSS</text>
+</svg>

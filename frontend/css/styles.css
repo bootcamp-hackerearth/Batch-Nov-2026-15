@@ -1,0 +1,653 @@
+/* MFG-CP-03: Industrial Slate & Teal Theme (WCAG AA/AAA verified) */
+
+:root {
+  --color-primary: #112236;
+  --color-primary-soft: #1b3452;
+  --color-accent: #0f766e;
+  --color-accent-hover: #115e59;
+  --color-accent-soft: #ccfbf1;
+  --color-danger: #b91c1c;
+  --color-danger-hover: #991b1b;
+
+  --color-bg: #eef2f6;
+  --color-surface: #ffffff;
+  --color-surface-alt: #f8fafc;
+  --color-table-head: #f1f5f9;
+  --color-border: #cbd5e1;
+  --color-border-soft: #e2e8f0;
+  --color-text: #0f172a;
+  --color-text-muted: #475569;
+
+  --radius-md: 0.625rem;
+  --radius-lg: 0.875rem;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05), 0 4px 12px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 10px 25px rgba(17, 34, 54, 0.12);
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+
+  /* Align Bootstrap variables with theme */
+  --bs-body-bg: var(--color-bg);
+  --bs-body-color: var(--color-text);
+  --bs-primary: var(--color-accent);
+  --bs-primary-rgb: 15, 118, 110;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  font-family: var(--font-sans);
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  line-height: 1.5;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+main {
+  flex: 1 0 auto;
+}
+
+/* Header & Navigation */
+.app-header {
+  background-color: var(--color-primary);
+  color: #ffffff;
+  border-bottom: 3px solid var(--color-accent);
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.18);
+}
+
+.app-header .navbar-brand {
+  color: #ffffff;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 0.45rem;
+  background-color: var(--color-accent);
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.app-header .nav-link {
+  color: #cbd5e1;
+  font-weight: 500;
+  font-size: 0.93rem;
+  border-radius: 0.4rem;
+  padding: 0.42rem 0.8rem;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.app-header .nav-link:hover,
+.app-header .nav-link:focus-visible {
+  color: #ffffff;
+  background-color: var(--color-primary-soft);
+}
+
+.app-header .nav-link.active {
+  color: #ffffff;
+  background-color: var(--color-accent);
+}
+
+/* Unified Button Theme (replaces mismatched Bootstrap blue) */
+.btn-primary {
+  background-color: var(--color-accent);
+  border-color: var(--color-accent);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.btn-primary:hover,
+.btn-primary:active,
+.btn-primary:focus-visible {
+  background-color: var(--color-accent-hover) !important;
+  border-color: var(--color-accent-hover) !important;
+  color: #ffffff !important;
+}
+
+.btn-primary:disabled {
+  background-color: var(--color-accent);
+  border-color: var(--color-accent);
+  opacity: 0.55;
+}
+
+.btn-outline-primary {
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+  font-weight: 600;
+}
+
+.btn-outline-primary:hover,
+.btn-outline-primary:active,
+.btn-outline-primary:focus-visible {
+  background-color: var(--color-accent) !important;
+  border-color: var(--color-accent) !important;
+  color: #ffffff !important;
+}
+
+.btn-outline-danger {
+  color: var(--color-danger);
+  border-color: #dc2626;
+  font-weight: 600;
+}
+
+.btn-outline-danger:hover,
+.btn-outline-danger:active {
+  background-color: var(--color-danger) !important;
+  border-color: var(--color-danger) !important;
+  color: #ffffff !important;
+}
+
+.btn-danger {
+  background-color: var(--color-danger);
+  border-color: var(--color-danger);
+  font-weight: 600;
+}
+
+.btn-danger:hover {
+  background-color: var(--color-danger-hover);
+  border-color: var(--color-danger-hover);
+}
+
+/* Accessible focus outlines */
+:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 0.2rem rgba(15, 118, 110, 0.2);
+}
+
+/* Skip link */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background-color: var(--color-accent);
+  color: #ffffff;
+  padding: 0.5rem 1rem;
+  z-index: 1050;
+  border-radius: 0 0 0.4rem 0;
+}
+
+.skip-link:focus {
+  left: 0.5rem;
+  top: 0.5rem;
+}
+
+/* Surfaces & Cards */
+.app-card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+.text-muted-custom {
+  color: var(--color-text-muted);
+}
+
+/* Overview Hero Banner */
+.hero-banner {
+  background: linear-gradient(135deg, #112236 0%, #163a4f 58%, #0f766e 100%);
+  color: #ffffff;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+
+.hero-eyebrow {
+  display: inline-block;
+  padding: 0.22rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background-color: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+}
+
+.hero-subtitle {
+  color: #e2e8f0;
+  max-width: 64ch;
+}
+
+.btn-hero {
+  background-color: #ffffff;
+  color: var(--color-primary);
+  border: 1px solid #ffffff;
+  font-weight: 700;
+  padding: 0.55rem 1.25rem;
+}
+
+.btn-hero:hover,
+.btn-hero:focus-visible {
+  background-color: var(--color-accent-soft);
+  border-color: var(--color-accent-soft);
+  color: var(--color-primary);
+}
+
+.btn-hero-outline {
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  background-color: transparent;
+  font-weight: 600;
+  padding: 0.55rem 1.15rem;
+}
+
+.btn-hero-outline:hover,
+.btn-hero-outline:focus-visible {
+  background-color: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+/* Role / Feature accent cards */
+.role-card {
+  border-top: 4px solid var(--color-accent);
+}
+
+.role-card.role-quality {
+  border-top-color: #0f766e;
+}
+
+.role-card.role-service {
+  border-top-color: #0369a1;
+}
+
+.role-card.role-compliance {
+  border-top-color: #334155;
+}
+
+.role-tag {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.18rem 0.5rem;
+  border-radius: 0.3rem;
+  background-color: var(--color-table-head);
+  color: #334155;
+}
+
+/* 5-step Traceability Flow */
+.flow-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.75rem;
+}
+
+.flow-step {
+  background-color: var(--color-surface-alt);
+  border: 1px solid var(--color-border-soft);
+  border-left: 3px solid var(--color-accent);
+  border-radius: 0.5rem;
+  padding: 0.8rem 0.9rem;
+}
+
+.flow-step-num {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--color-accent);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* Live KPI Stat Cards (Lots page) */
+.stat-card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-left: 4px solid var(--color-primary);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  padding: 1rem 1.15rem;
+  height: 100%;
+}
+
+.stat-card.stat-total {
+  border-left-color: #112236;
+}
+
+.stat-card.stat-ready {
+  border-left-color: #15803d;
+}
+
+.stat-card.stat-hold {
+  border-left-color: #b91c1c;
+}
+
+.stat-card.stat-closed {
+  border-left-color: #64748b;
+}
+
+.stat-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
+}
+
+.stat-value {
+  font-size: 1.7rem;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--color-text);
+  margin: 0.15rem 0;
+}
+
+.stat-sub {
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+}
+
+/* Form Section Grouping */
+.form-section-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-accent);
+  border-bottom: 1px solid var(--color-border-soft);
+  padding-bottom: 0.35rem;
+  margin-bottom: 0.85rem;
+}
+
+.card-header-bar {
+  background-color: var(--color-surface-alt);
+  border-bottom: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  padding: 0.9rem 1.25rem;
+}
+
+.form-text {
+  color: var(--color-text-muted);
+  font-size: 0.78rem;
+}
+
+/* Table styling */
+.table-lots thead th {
+  background-color: var(--color-table-head);
+  color: #334155;
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-bottom: 2px solid var(--color-border);
+  padding: 0.75rem 0.9rem;
+  white-space: nowrap;
+}
+
+.table-lots tbody td {
+  padding: 0.8rem 0.9rem;
+  border-bottom: 1px solid var(--color-border-soft);
+}
+
+.table-lots tbody tr:hover {
+  background-color: #f8fafc;
+}
+
+/* Lot Status Badges (with dot + border, WCAG AA/AAA) */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.24rem 0.62rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  border: 1px solid transparent;
+}
+
+.status-badge::before {
+  content: "";
+  width: 0.42rem;
+  height: 0.42rem;
+  border-radius: 50%;
+  background-color: currentColor;
+}
+
+.status-available {
+  background-color: #dcfce7;
+  color: #166534;
+  border-color: #86efac;
+}
+
+.status-hold {
+  background-color: #fee2e2;
+  color: #991b1b;
+  border-color: #fca5a5;
+}
+
+.status-released {
+  background-color: #e0f2fe;
+  color: #075985;
+  border-color: #7dd3fc;
+}
+
+.status-consumed {
+  background-color: #fef3c7;
+  color: #92400e;
+  border-color: #fcd34d;
+}
+
+.status-depleted {
+  background-color: #e2e8f0;
+  color: #334155;
+  border-color: #cbd5e1;
+}
+
+/* Modal header accent */
+.modal-header-slate {
+  background-color: var(--color-surface-alt);
+  border-bottom: 1px solid var(--color-border-soft);
+}
+
+/* Footer */
+.app-footer {
+  background-color: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+
+.count-pill {
+  background-color: var(--color-primary);
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+}
+/* Short Success Checkmark Toast Animation */
+.success-toast {
+  position: fixed;
+  top: 1.25rem;
+  right: 1.25rem;
+  z-index: 1080;
+  width: min(21rem, calc(100vw - 2rem));
+  background-color: var(--color-surface);
+  border: 1px solid #86efac;
+  border-left: 4px solid var(--color-accent);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(-14px) scale(0.95);
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.success-toast.is-visible {
+  visibility: visible;
+  pointer-events: auto;
+  animation: toast-pop 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.success-toast-body {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.85rem 0.9rem 0.9rem;
+}
+
+.success-check-svg {
+  width: 2.5rem;
+  height: 2.5rem;
+  flex-shrink: 0;
+}
+
+.success-check-circle {
+  fill: none;
+  stroke: #166534;
+  stroke-width: 3;
+  stroke-dasharray: 145;
+  stroke-dashoffset: 145;
+  transform-origin: center;
+  transform: rotate(-90deg);
+}
+
+.success-check-mark {
+  fill: none;
+  stroke: #166534;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 36;
+  stroke-dashoffset: 36;
+}
+
+.success-toast.is-visible .success-check-circle {
+  animation: draw-circle 0.42s ease-out forwards;
+}
+
+.success-toast.is-visible .success-check-mark {
+  animation: draw-check 0.28s ease-out 0.32s forwards;
+}
+
+.success-toast-text {
+  min-width: 0;
+  flex: 1;
+}
+
+.success-toast-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--color-text);
+  line-height: 1.25;
+}
+
+.success-toast-sub {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.success-toast-progress-track {
+  height: 3px;
+  background-color: #dcfce7;
+}
+
+.success-toast-progress {
+  height: 100%;
+  background-color: #15803d;
+  transform-origin: left center;
+  transform: scaleX(1);
+}
+
+.success-toast.is-visible .success-toast-progress {
+  animation: toast-progress 2.5s linear forwards;
+}
+
+/* Brief green highlight on newly added / updated lot row */
+.table-lots tbody tr.row-flash > td {
+  animation: row-highlight 1.8s ease-out forwards;
+}
+
+@keyframes toast-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes draw-circle {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes draw-check {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes toast-progress {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes row-highlight {
+  0% {
+    background-color: #dcfce7;
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .success-toast.is-visible {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+  .success-toast.is-visible .success-check-circle,
+  .success-toast.is-visible .success-check-mark {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+  .success-toast.is-visible .success-toast-progress {
+    animation: none;
+  }
+  .table-lots tbody tr.row-flash > td {
+    animation: none;
+    background-color: #dcfce7;
+  }
+}

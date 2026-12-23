@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Portal · W6D1</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+      line-height: 1.5;
+      color: #1f2937;
+      background-color: #f4f6f9;
+      margin: 0;
+    }
+    header, footer {
+      background-color: #0f172a;
+      color: #ffffff;
+      padding: 1rem 1.5rem;
+    }
+    nav ul {
+      list-style: none;
+      display: flex;
+      gap: 1rem;
+      padding: 0;
+      margin: 0.5rem 0 0;
+    }
+    nav a {
+      color: #e2e8f0;
+      text-decoration: none;
+    }
+    nav a:hover, nav a:focus-visible {
+      color: #ffffff;
+      text-decoration: underline;
+    }
+    main {
+      max-width: 960px;
+      margin: 1.5rem auto;
+      padding: 0 1rem;
+    }
+    section {
+      background-color: #ffffff;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 8px;
+    }
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      background: #1d4ed8;
+      color: #ffffff;
+      padding: 0.5rem 1rem;
+    }
+    .skip-link:focus {
+      position: static;
+      display: inline-block;
+    }
+    :focus-visible {
+      outline: 3px solid #1d4ed8;
+      outline-offset: 2px;
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header>
+    <h1>Student Learning Portal</h1>
+    <p>UST Pre-Onboarding 2026 · Pod 15 Daily HTML5 Lab</p>
+    <nav aria-label="Portal sections">
+      <ul>
+        <li><a href="#announcements">Announcements</a></li>
+        <li><a href="#resources">Quick Links</a></li>
+        <li><a href="#gallery">Campus Highlights</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <section id="announcements">
+      <h2>Announcements</h2>
+      <article>
+        <h3>Week 6 HTML5 &amp; CSS Kickoff</h3>
+        <p>
+          Complete your semantic HTML structure, forms, accessibility review, and CSS box
+          model practice before pushing updates to branch <strong>rajnish_pod15_sprint3</strong>.
+        </p>
+      </article>
+      <article>
+        <h3>MFG-CP-03 Integration</h3>
+        <p>
+          These exact semantic tags carry over directly into the Lot Management UI inside
+          the <code>frontend/</code> folder.
+        </p>
+      </article>
+    </section>
+
+    <section id="resources">
+      <h2>Quick Links</h2>
+      <ul>
+        <li><a href="../w6d2_html_forms_tables/registration_and_results.html">W6D2 Registration &amp; Results Page</a></li>
+        <li><a href="../w6d4_css_selectors_box_model/registration.html">W6D4 Styled Registration Form</a></li>
+        <li><a href="../../frontend/index.html">MFG-CP-03 Base Layout</a></li>
+        <li><a href="https://validator.w3.org/" target="_blank" rel="noopener noreferrer">W3C HTML Validator</a></li>
+      </ul>
+    </section>
+
+    <section id="gallery">
+      <h2>Campus Highlights</h2>
+      <article>
+        <h3>Software Practice Lab</h3>
+        <img
+          src="images/campus-lab.svg"
+          alt="Illustration of Software Lab 01 dedicated to HTML5 and Python practice"
+          width="400"
+          height="200"
+        >
+      </article>
+      <article>
+        <h3>Week 6 Study Schedule</h3>
+        <img
+          src="images/study-schedule.svg"
+          alt="Three-card Week 6 schedule showing HTML5 on Monday, Forms on Tuesday, and Accessibility and CSS on Wednesday and Thursday"
+          width="400"
+          height="200"
+        >
+      </article>
+    </section>
+  </main>
+
+  <footer>
+    <p>Student Portal Exercise (S3-T02) · Rajnish Kumar · Pod 15</p>
+  </footer>
+</body>
+</html>

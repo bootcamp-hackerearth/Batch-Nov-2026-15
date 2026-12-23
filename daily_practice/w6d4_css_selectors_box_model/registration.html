@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Styled Registration Page · W6D4</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="page-wrapper">
+    <header class="card">
+      <h1>Student Registration</h1>
+      <p class="subtitle">
+        W6D4 CSS3 Box Model Lab — external <code>style.css</code>, <code>rem</code> units,
+        <code>border-box</code> sizing, and <code>display</code> toggle for feedback.
+      </p>
+    </header>
+
+    <div id="successBanner" class="success-message" role="status" aria-live="polite">
+      Registration submitted successfully. (Banner shown via display: block.)
+    </div>
+
+    <section class="card" aria-labelledby="form-heading">
+      <h2 id="form-heading">Register Trainee</h2>
+      <form id="styledRegForm">
+        <div class="form-group">
+          <label for="studentName">Full Name *</label>
+          <input type="text" id="studentName" name="student_name" required minlength="3" maxlength="60" placeholder="e.g. Diya Nair">
+        </div>
+
+        <div class="form-group">
+          <label for="studentEmail">Email Address *</label>
+          <input type="email" id="studentEmail" name="student_email" required placeholder="e.g. diya@example.com">
+        </div>
+
+        <div class="form-group">
+          <label for="studentAge">Age * (18 to 45)</label>
+          <input type="number" id="studentAge" name="student_age" required min="18" max="45" placeholder="e.g. 23">
+        </div>
+
+        <div class="form-group">
+          <label for="studentBatch">Batch *</label>
+          <select id="studentBatch" name="student_batch" required>
+            <option value="">Choose batch</option>
+            <option value="Batch-Nov-2026-15">Batch-Nov-2026-15 (Pod 15)</option>
+          </select>
+        </div>
+
+        <div class="actions">
+          <button type="submit" class="btn btn-primary">Submit Registration</button>
+          <button type="reset" class="btn btn-secondary">Reset</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card" aria-labelledby="box-heading">
+      <h2 id="box-heading">Box Model Reference</h2>
+      <p>With <code>box-sizing: border-box</code>, padding and borders stay inside each card's width.</p>
+      <div class="box-demo">
+        Content &rarr; Padding (1rem) &rarr; Border (2px dashed) &rarr; Margin (0.75rem top)
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const form = document.getElementById("styledRegForm");
+    const banner = document.getElementById("successBanner");
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+      }
+      banner.classList.add("is-visible");
+    });
+
+    form.addEventListener("reset", () => {
+      banner.classList.remove("is-visible");
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Registration &amp; Results · W6D2</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+      background-color: #f4f6f9;
+      color: #1f2937;
+      margin: 0;
+      padding: 1.5rem;
+      line-height: 1.5;
+    }
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    section {
+      background-color: #ffffff;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+    .field {
+      margin-bottom: 0.9rem;
+    }
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+    input, select, textarea {
+      width: 100%;
+      max-width: 420px;
+      padding: 0.45rem 0.6rem;
+      border: 1px solid #9ca3af;
+      border-radius: 6px;
+      font-size: 1rem;
+    }
+    fieldset {
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      padding: 0.75rem 1rem;
+      max-width: 420px;
+      margin-bottom: 0.9rem;
+    }
+    .inline-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-weight: 400;
+      margin-right: 1rem;
+    }
+    .inline-label input {
+      width: auto;
+    }
+    button {
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+    button[type="submit"] {
+      background-color: #1d4ed8;
+      color: #ffffff;
+    }
+    button[type="reset"] {
+      background-color: #e5e7eb;
+      color: #1f2937;
+      margin-left: 0.5rem;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    caption {
+      text-align: left;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+    th, td {
+      border: 1px solid #d1d5db;
+      padding: 0.55rem 0.75rem;
+      text-align: left;
+    }
+    thead th {
+      background-color: #0f172a;
+      color: #ffffff;
+      text-align: center;
+    }
+    tfoot th, tfoot td {
+      background-color: #e5e7eb;
+      font-weight: 700;
+    }
+    .num {
+      text-align: right;
+    }
+    :focus-visible {
+      outline: 3px solid #1d4ed8;
+      outline-offset: 2px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Student Registration &amp; Results</h1>
+
+    <section aria-labelledby="reg-heading">
+      <h2 id="reg-heading">Student Registration Form</h2>
+      <form id="studentRegForm" action="#" method="post">
+        <div class="field">
+          <label for="fullName">Full Name *</label>
+          <input type="text" id="fullName" name="full_name" required minlength="3" maxlength="60" placeholder="e.g. Aarav Mehta">
+        </div>
+
+        <div class="field">
+          <label for="rollNo">Roll Number * (2 uppercase letters + 4 digits)</label>
+          <input type="text" id="rollNo" name="roll_no" required pattern="[A-Z]{2}[0-9]{4}" title="Example: IT1024" placeholder="e.g. IT1024">
+        </div>
+
+        <div class="field">
+          <label for="email">Email Address *</label>
+          <input type="email" id="email" name="email" required placeholder="e.g. aarav@example.com">
+        </div>
+
+        <div class="field">
+          <label for="phone">Phone Number * (10 digits)</label>
+          <input type="tel" id="phone" name="phone" required pattern="[0-9]{10}" title="Enter exactly 10 digits" placeholder="e.g. 9876543210">
+        </div>
+
+        <div class="field">
+          <label for="age">Age * (18 to 45)</label>
+          <input type="number" id="age" name="age" required min="18" max="45" step="1" placeholder="e.g. 22">
+        </div>
+
+        <div class="field">
+          <label for="dob">Date of Birth *</label>
+          <input type="date" id="dob" name="dob" required min="1981-01-01" max="2008-12-31">
+        </div>
+
+        <div class="field">
+          <label for="track">Training Track *</label>
+          <select id="track" name="track" required>
+            <option value="">Select a track</option>
+            <option value="python">Python Full-Stack</option>
+            <option value="data">Data Engineering</option>
+            <option value="cloud">Cloud &amp; DevOps</option>
+          </select>
+        </div>
+
+        <fieldset>
+          <legend>Preferred Mode *</legend>
+          <label class="inline-label" for="modeOnline">
+            <input type="radio" id="modeOnline" name="mode" value="online" required> Online
+          </label>
+          <label class="inline-label" for="modeOffline">
+            <input type="radio" id="modeOffline" name="mode" value="offline"> Classroom
+          </label>
+        </fieldset>
+
+        <div class="field">
+          <label for="notes">Learning Goal (optional)</label>
+          <textarea id="notes" name="notes" rows="3" maxlength="200" placeholder="Short note about your target skills"></textarea>
+        </div>
+
+        <button type="submit">Register Student</button>
+        <button type="reset">Clear Form</button>
+      </form>
+    </section>
+
+    <section aria-labelledby="results-heading">
+      <h2 id="results-heading">Student Results Table (Grouped Headers)</h2>
+      <table>
+        <caption>Cohort Assessment Summary (each module: Theory 100 + Lab 100)</caption>
+        <thead>
+          <tr>
+            <th scope="col" rowspan="2">Student Name</th>
+            <th scope="colgroup" colspan="2">Python Module</th>
+            <th scope="colgroup" colspan="2">Web Dev Module</th>
+            <th scope="col" rowspan="2">Total (/400)</th>
+            <th scope="col" rowspan="2">Percentage</th>
+          </tr>
+          <tr>
+            <th scope="col">Theory</th>
+            <th scope="col">Lab</th>
+            <th scope="col">Theory</th>
+            <th scope="col">Lab</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Aarav Mehta</th>
+            <td class="num">82</td>
+            <td class="num">88</td>
+            <td class="num">76</td>
+            <td class="num">84</td>
+            <td class="num">330</td>
+            <td class="num">82.50%</td>
+          </tr>
+          <tr>
+            <th scope="row">Diya Nair</th>
+            <td class="num">91</td>
+            <td class="num">85</td>
+            <td class="num">89</td>
+            <td class="num">93</td>
+            <td class="num">358</td>
+            <td class="num">89.50%</td>
+          </tr>
+          <tr>
+            <th scope="row">Rohan Verma</th>
+            <td class="num">74</td>
+            <td class="num">79</td>
+            <td class="num">81</td>
+            <td class="num">77</td>
+            <td class="num">311</td>
+            <td class="num">77.75%</td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr>
+            <th scope="row">Class Total (/300 each)</th>
+            <td class="num">247</td>
+            <td class="num">252</td>
+            <td class="num">246</td>
+            <td class="num">254</td>
+            <td class="num">999</td>
+            <td class="num">83.25%</td>
+          </tr>
+        </tfoot>
+      </table>
+    </section>
+  </main>
+</body>
+</html>
