@@ -60,9 +60,9 @@
         <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3">
           <div>
             <h2 id="create-lot-heading" class="h5 mb-1">Receive New Lot</h2>
-            <p class="small mfg-muted mb-0">Submits to <code>POST /api/v1/lots</code> (FR-01 Goods Receipt · Rule R-03 uniqueness per item &amp; supplier).</p>
+            <p class="small mfg-muted mb-0">Submits to <code>POST /api/v1/lots</code> (server generates UUID <code>lot_id</code>).</p>
           </div>
-          <span class="badge text-bg-secondary">W6D2 Form</span>
+          <span class="badge text-bg-secondary">UUID Schema</span>
         </div>
 
         <div id="form-alert" class="alert d-none" role="alert" aria-live="polite"></div>
@@ -71,16 +71,23 @@
           <div class="row g-3">
             <div class="col-12 col-md-4">
               <label for="item-id" class="form-label">Item ID <span class="text-danger">*</span></label>
-              <input type="number" class="form-control" id="item-id" name="item_id"
-                required min="1" step="1" placeholder="101" aria-describedby="item-id-help">
-              <div id="item-id-help" class="form-text">Positive integer item identifier (Sprint 2 schema).</div>
+              <input type="text" class="form-control" id="item-id" name="item_id"
+                required minlength="2" maxlength="64"
+                pattern="[A-Za-z0-9](?:[A-Za-z0-9_]|-)*"
+                placeholder="ITEM-101"
+                title="2 to 64 characters: letters, numbers, hyphens, or underscores."
+                aria-describedby="item-id-help">
+              <div id="item-id-help" class="form-text">Part/item code (e.g., <code>ITEM-101</code>).</div>
             </div>
 
             <div class="col-12 col-md-4">
-              <label for="supplier-id" class="form-label">Supplier ID <span class="text-danger">*</span></label>
-              <input type="number" class="form-control" id="supplier-id" name="supplier_id"
-                required min="1" step="1" placeholder="1" aria-describedby="supplier-id-help">
-              <div id="supplier-id-help" class="form-text">Positive integer supplier identifier.</div>
+              <label for="supplier-id" class="form-label">Supplier ID (optional)</label>
+              <input type="text" class="form-control" id="supplier-id" name="supplier_id"
+                maxlength="64" pattern="[A-Za-z0-9](?:[A-Za-z0-9_]|-)*"
+                placeholder="SUP-10"
+                title="Leave blank or use letters, numbers, hyphens, or underscores."
+                aria-describedby="supplier-id-help">
+              <div id="supplier-id-help" class="form-text">Nullable supplier code (TDD Sec. 13).</div>
             </div>
 
             <div class="col-12 col-md-4">
@@ -138,7 +145,7 @@
         <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3">
           <div>
             <h2 id="lots-list-heading" class="h5 mb-1">Registered Lots</h2>
-            <p class="small mfg-muted mb-0">Read-only view from <code>GET /api/v1/lots</code>. Split, Hold, and Release actions are scheduled for W6D3–W6D5.</p>
+            <p class="small mfg-muted mb-0">Read-only view from <code>GET /api/v1/lots</code>. Hover a Lot ID to see the full UUID.</p>
           </div>
           <button type="button" id="refresh-btn" class="btn btn-sm btn-outline-secondary">Refresh</button>
         </div>

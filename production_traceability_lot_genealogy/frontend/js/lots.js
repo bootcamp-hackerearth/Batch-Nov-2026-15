@@ -46,6 +46,19 @@ function appendCell(row, text, className = "") {
   row.appendChild(td);
 }
 
+function appendUuidCell(row, value) {
+  const td = document.createElement("td");
+  td.className = "font-monospace small";
+  const full = String(value ?? "");
+  if (full.length > 13) {
+    td.textContent = `${full.slice(0, 8)}...${full.slice(-4)}`;
+    td.title = full;
+  } else {
+    td.textContent = full || "-";
+  }
+  row.appendChild(td);
+}
+
 function renderEmptyRow(message) {
   tbody.textContent = "";
   const tr = document.createElement("tr");
@@ -66,10 +79,10 @@ function renderLots(lots) {
   tbody.textContent = "";
   for (const lot of lots) {
     const tr = document.createElement("tr");
-    appendCell(tr, lot.lot_id ?? "-");
+    appendUuidCell(tr, lot.lot_id);
     appendCell(tr, lot.lot_number ?? "-", "fw-semibold");
     appendCell(tr, lot.item_id ?? "-");
-    appendCell(tr, lot.supplier_id ?? "-");
+    appendCell(tr, lot.supplier_id || "-");
     appendCell(tr, lot.supplier_lot_no || "-");
     appendCell(tr, lot.quantity ?? "-", "text-end");
     appendCell(tr, lot.unit ?? "-");
@@ -134,10 +147,11 @@ form.addEventListener("submit", async (event) => {
     return;
   }
 
+  const supplierId = document.getElementById("supplier-id").value.trim();
   const supplierLotNo = document.getElementById("supplier-lot-no").value.trim();
   const payload = {
-    item_id: Number.parseInt(document.getElementById("item-id").value, 10),
-    supplier_id: Number.parseInt(document.getElementById("supplier-id").value, 10),
+    item_id: document.getElementById("item-id").value.trim(),
+    supplier_id: supplierId || null,
     lot_number: document.getElementById("lot-number").value.trim(),
     quantity: Number(document.getElementById("quantity").value),
     unit: document.getElementById("unit").value.trim(),

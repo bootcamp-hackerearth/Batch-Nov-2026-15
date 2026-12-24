@@ -1,9 +1,10 @@
 """Hold and release management for material lots (F-08, R-02)."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Optional
 
+from traceability.ids import new_uuid, normalize_uuid
 from traceability.lots.lot import Lot
 
 
@@ -11,10 +12,15 @@ from traceability.lots.lot import Lot
 class HoldRecord:
     """Audit record capturing a hold or release event without mutating genealogy."""
 
-    lot_id: int
-    action: str  # "HOLD" or "RELEASE"
+    lot_id: str
+    action: str
     reason_or_ref: str
     recorded_at: datetime
+    hold_id: str = field(default_factory=new_uuid)
+
+    def __post_init__(self) -> None:
+        self.lot_id = normalize_uuid(self.lot_id, "lot_id")
+        self.hold_id = normalize_uuid(self.hold_id, "hold_id")
 
 
 def place_lot_on_hold(

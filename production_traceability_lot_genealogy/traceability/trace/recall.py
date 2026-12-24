@@ -11,7 +11,7 @@ from traceability.trace.genealogy_link import GenealogyLink
 
 
 def calculate_recall_scope(
-    start_lot_id: int,
+    start_lot_id: str,
     genealogy_links: Iterable[GenealogyLink],
     lots: Iterable[Lot],
     shipment_lines: Iterable[ShipmentLine],
@@ -32,8 +32,6 @@ def calculate_recall_scope(
     )
 
     affected_lots = set(trace_result["lots"])
-
-    # F-07 / TDD 15: in_stock_qty = sum qty of reached lots with status 'available'
     in_stock_qty = sum(
         lot.quantity
         for lot in lot_list

@@ -5,6 +5,8 @@ from types import GeneratorType
 import time
 
 from traceability.data.synthetic_generator import (
+    benchmark_link_uuid,
+    benchmark_lot_uuid,
     generate_benchmark_dataset,
     stream_synthetic_genealogy_links,
 )
@@ -18,7 +20,7 @@ def test_t08_generator_streams_lazily():
     gen = stream_synthetic_genealogy_links(total_links=100_000)
     assert isinstance(gen, GeneratorType)
     first_link = next(gen)
-    assert first_link.link_id == 1
+    assert first_link.link_id == benchmark_link_uuid(1)
     assert first_link.link_type == "SPLIT"
 
 
@@ -33,9 +35,8 @@ def test_t08_trace_and_recall_complete_well_within_sla():
 
     assert len(links) == 1200
 
-    # Pick a chain from the middle of the 12-month dataset (chain #200 -> raw_lot_id = 2001)
-    target_raw_lot_id = 200 * 10 + 1
-    target_split_lot_id = 200 * 10 + 2
+    target_raw_lot_id = benchmark_lot_uuid(200, "raw")
+    target_split_lot_id = benchmark_lot_uuid(200, "split")
     target_serial = serials[199].serial_no
 
     start = time.perf_counter()

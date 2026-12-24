@@ -5,6 +5,8 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Optional
 
+from traceability.ids import is_non_empty_text, new_uuid, normalize_uuid
+
 
 class ImmutableGenealogyError(Exception):
     """Raised when attempting to modify or delete append-only genealogy records (R-04)."""
@@ -14,20 +16,34 @@ class ImmutableGenealogyError(Exception):
 class GenealogyLink:
     """Represent an immutable relationship between manufacturing entities."""
 
-    link_id: int
+    link_id: str
     link_type: str
-    parent_lot_id: Optional[int]
-    child_lot_id: Optional[int]
-    po_id: Optional[int]
-    operation_seq: int
+    parent_lot_id: Optional[str]
+    child_lot_id: Optional[str]
+    po_id: Optional[str]
+    operation_seq: Optional[int]
     serial_no: Optional[str]
     qty: float
     created_at: datetime
     reason: Optional[str] = None
 
     def __post_init__(self) -> None:
-        if self.link_id <= 0:
-            raise ValueError("Link ID must be positive")
+        object.__setattr__(self, "link_id", normalize_uuid(self.link_id, "link_id"))
+
+        if self.parent_lot_id is not None:
+            object.__setattr__(self, "parent_lot_id", normalize_uuid(self.parent_lot_id, "parent_lot_id"))
+
+        if self.child_lot_id is not None:
+            object.__setattr__(self, "child_lot_id", normalize_uuid(self.child_lot_id, "child_lot_id"))
+
+        if self.po_id is not None:
+            if not is_non_empty_text(self.po_id, 64):
+                raise ValueError("Production order ID must be null or a non-empty string (max 64 chars)")
+            object.__setattr__(self, "po_id", self.po_id.strip())
+
+        if self.operation_seq is not None:
+            if isinstance(self.operation_seq, bool) or not isinstance(self.operation_seq, int):
+                raise ValueError("operation_seq must be an integer or None")
 
         if not self.link_type or not self.link_type.strip():
             raise ValueError("Link type cannot be empty")
@@ -60,19 +76,20 @@ class GenealogyLedger:
 
     def record_correction(
         self,
-        link_id: int,
         reason: str,
         created_at: datetime,
-        parent_lot_id: Optional[int] = None,
-        child_lot_id: Optional[int] = None,
-        po_id: Optional[int] = None,
-        operation_seq: int = 0,
+        link_id: Optional[str] = None,
+        parent_lot_id: Optional[str] = None,
+        child_lot_id: Optional[str] = None,
+        po_id: Optional[str] = None,
+        operation_seq: Optional[int] = None,
         serial_no: Optional[str] = None,
         qty: float = 0.0,
     ) -> GenealogyLink:
         """Append a CORRECTION link with a mandatory reason without altering past records."""
+        resolved_link_id = normalize_uuid(link_id, "link_id") if link_id is not None else new_uuid()
         correction = GenealogyLink(
-            link_id=link_id,
+            link_id=resolved_link_id,
             link_type="CORRECTION",
             parent_lot_id=parent_lot_id,
             child_lot_id=child_lot_id,
@@ -85,13 +102,13 @@ class GenealogyLedger:
         )
         return self.append(correction)
 
-    def update(self, link_id: int, **changes: object) -> None:
+    def update(self, link_id: str, **changes: object) -> None:
         """Disallow in-place updates on append-only genealogy records (R-04)."""
         raise ImmutableGenealogyError(
             f"Genealogy link {link_id} is append-only and cannot be edited (R-04)"
         )
 
-    def delete(self, link_id: int) -> None:
+    def delete(self, link_id: str) -> None:
         """Disallow deleting append-only genealogy records (R-04)."""
         raise ImmutableGenealogyError(
             f"Genealogy link {link_id} is append-only and cannot be deleted (R-04)"

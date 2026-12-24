@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "mfg-cp-03-traceability-api-v1",
     "name": "MFG-CP-03 Production Traceability & Lot Genealogy API",
-    "description": "Postman Collection v2.1 covering all 10 TDD Section 14 endpoints, health check, production order creation, and business rule error cases (R-01 to R-08, T-01 to T-07).",
+    "description": "Postman Collection v2.1 (UUID/TEXT schema aligned to TDD Sections 13-14) covering all 10 TDD endpoints, health check, production order creation, and business rule error cases (R-01 to R-08, T-01 to T-07).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -24,7 +24,15 @@
     },
     {
       "key": "po_id",
-      "value": ""
+      "value": "PO-PM-001"
+    },
+    {
+      "key": "ship_id",
+      "value": "SHIP-PM-001"
+    },
+    {
+      "key": "customer_id",
+      "value": "CUST-5001"
     },
     {
       "key": "serial_no",
@@ -89,7 +97,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"item_id\": 101,\n  \"lot_number\": \"LOT-PM-001\",\n  \"quantity\": 100,\n  \"unit\": \"kg\",\n  \"supplier_id\": 10,\n  \"supplier_lot_no\": \"SUP-PM-01\"\n}"
+              "raw": "{\n  \"item_id\": \"ITEM-101\",\n  \"lot_number\": \"LOT-PM-001\",\n  \"quantity\": 100,\n  \"unit\": \"kg\",\n  \"supplier_id\": \"SUP-10\",\n  \"supplier_lot_no\": \"SUP-PM-01\"\n}"
             }
           },
           "response": [],
@@ -101,6 +109,7 @@
                 "exec": [
                   "pm.test('Status code is 201', function () { pm.response.to.have.status(201); });",
                   "const data = pm.response.json();",
+                  "pm.test('lot_id is canonical UUID', function () { pm.expect(data.lot_id).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i); });",
                   "pm.collectionVariables.set('lot_id', data.lot_id);"
                 ]
               }
@@ -145,6 +154,7 @@
                   "pm.test('Status code is 201', function () { pm.response.to.have.status(201); });",
                   "const ids = pm.response.json().child_lot_ids;",
                   "pm.expect(ids.length).to.eql(2);",
+                  "pm.expect(ids[0]).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);",
                   "pm.collectionVariables.set('child_lot_id', ids[0]);",
                   "pm.collectionVariables.set('child_lot_id_2', ids[1]);"
                 ]
@@ -259,7 +269,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"item_id\": 201,\n  \"qty_planned\": 10\n}"
+              "raw": "{\n  \"po_id\": \"{{po_id}}\",\n  \"item_id\": \"ITEM-201\",\n  \"qty_planned\": 10\n}"
             }
           },
           "response": [],
@@ -301,7 +311,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"lot_id\": {{child_lot_id}},\n  \"operation_seq\": 10,\n  \"qty\": 20\n}"
+              "raw": "{\n  \"lot_id\": \"{{child_lot_id}}\",\n  \"operation_seq\": 10,\n  \"qty\": 20\n}"
             }
           },
           "response": [],
@@ -312,7 +322,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Status code is 201', function () { pm.response.to.have.status(201); });",
-                  "pm.test('Returns link_id', function () { pm.expect(pm.response.json()).to.have.property('link_id'); });"
+                  "pm.test('Returns UUID link_id', function () { pm.expect(pm.response.json().link_id).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i); });"
                 ]
               }
             }
@@ -341,7 +351,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"serial_no\": \"{{serial_no}}\",\n  \"item_id\": 201,\n  \"po_id\": {{po_id}}\n}"
+              "raw": "{\n  \"serial_no\": \"{{serial_no}}\",\n  \"item_id\": \"ITEM-201\",\n  \"po_id\": \"{{po_id}}\"\n}"
             }
           },
           "response": [],
@@ -381,7 +391,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"customer_id\": 5001,\n  \"lines\": [\n    {\n      \"serial_no\": \"{{serial_no}}\",\n      \"qty\": 1\n    }\n  ]\n}"
+              "raw": "{\n  \"ship_id\": \"{{ship_id}}\",\n  \"customer_id\": \"{{customer_id}}\",\n  \"lines\": [\n    {\n      \"serial_no\": \"{{serial_no}}\",\n      \"qty\": 1\n    }\n  ]\n}"
             }
           },
           "response": [],
@@ -392,7 +402,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Status code is 201', function () { pm.response.to.have.status(201); });",
-                  "pm.test('Returns ship_id', function () { pm.expect(pm.response.json()).to.have.property('ship_id'); });"
+                  "pm.test('Returns ship_id', function () { pm.expect(pm.response.json().ship_id).to.eql(pm.collectionVariables.get('ship_id')); });"
                 ]
               }
             }
@@ -432,8 +442,9 @@
                   "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
                   "pm.test('Contains lots and production_orders', function () {",
                   "  const data = pm.response.json();",
-                  "  pm.expect(data.lots.length).to.be.above(0);",
-                  "  pm.expect(data.production_orders.length).to.be.above(0);",
+                  "  pm.expect(data.lots).to.include(pm.collectionVariables.get('lot_id'));",
+                  "  pm.expect(data.lots).to.include(pm.collectionVariables.get('child_lot_id'));",
+                  "  pm.expect(data.production_orders).to.include(pm.collectionVariables.get('po_id'));",
                   "});"
                 ]
               }
@@ -472,10 +483,11 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
-                  "pm.test('Returns serial and customer 5001', function () {",
+                  "pm.test('Returns serial, shipment, and customer', function () {",
                   "  const data = pm.response.json();",
                   "  pm.expect(data.serials).to.include(pm.collectionVariables.get('serial_no'));",
-                  "  pm.expect(data.customers).to.include(5001);",
+                  "  pm.expect(data.shipments).to.include(pm.collectionVariables.get('ship_id'));",
+                  "  pm.expect(data.customers).to.include(pm.collectionVariables.get('customer_id'));",
                   "});"
                 ]
               }
@@ -551,7 +563,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"item_id\": 101,\n  \"lot_number\": \"LOT-PM-001\",\n  \"quantity\": 100,\n  \"unit\": \"kg\",\n  \"supplier_id\": 10\n}"
+              "raw": "{\n  \"item_id\": \"ITEM-101\",\n  \"lot_number\": \"LOT-PM-001\",\n  \"quantity\": 100,\n  \"unit\": \"kg\",\n  \"supplier_id\": \"SUP-10\"\n}"
             }
           },
           "response": [],
@@ -674,7 +686,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"lot_id\": {{child_lot_id_2}},\n  \"operation_seq\": 20,\n  \"qty\": 10\n}"
+              "raw": "{\n  \"lot_id\": \"{{child_lot_id_2}}\",\n  \"operation_seq\": 20,\n  \"qty\": 10\n}"
             }
           },
           "response": [],
@@ -754,7 +766,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"serial_no\": \"ITEM01-20261216-000001-9\",\n  \"item_id\": 201,\n  \"po_id\": {{po_id}}\n}"
+              "raw": "{\n  \"serial_no\": \"ITEM01-20261216-000001-9\",\n  \"item_id\": \"ITEM-201\",\n  \"po_id\": \"{{po_id}}\"\n}"
             }
           },
           "response": [],
@@ -801,6 +813,37 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Status code is 404', function () { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "E08. Invalid Integer lot_id Rejected (400)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/lots/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "lots",
+                "1"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () { pm.response.to.have.status(400); });"
                 ]
               }
             }

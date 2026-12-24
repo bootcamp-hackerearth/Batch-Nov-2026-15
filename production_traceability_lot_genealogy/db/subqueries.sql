@@ -12,7 +12,7 @@ WHERE quantity > (
     SELECT AVG(quantity)
     FROM lot
 )
-ORDER BY quantity DESC, lot_id ASC;
+ORDER BY quantity DESC, received_at ASC, lot_id ASC;
 
 -- 2. IN subquery: lots consumed in at least one production order
 SELECT
@@ -28,7 +28,7 @@ WHERE lot_id IN (
     WHERE link_type = 'CONSUMPTION'
       AND parent_lot_id IS NOT NULL
 )
-ORDER BY lot_id ASC;
+ORDER BY received_at ASC, lot_id ASC;
 
 -- 3. Correlated EXISTS: lots with an active (unreleased) quality hold
 SELECT
@@ -43,7 +43,7 @@ WHERE EXISTS (
     WHERE h.lot_id = l.lot_id
       AND h.released_at IS NULL
 )
-ORDER BY l.lot_id ASC;
+ORDER BY l.received_at ASC, l.lot_id ASC;
 
 -- 4. Correlated NOT EXISTS: lots never consumed in production
 SELECT
@@ -58,7 +58,7 @@ WHERE NOT EXISTS (
     WHERE gl.parent_lot_id = l.lot_id
       AND gl.link_type = 'CONSUMPTION'
 )
-ORDER BY l.lot_id ASC;
+ORDER BY l.received_at ASC, l.lot_id ASC;
 
 -- 5. Correlated comparison: lots with quantity at or above their own item's average
 SELECT

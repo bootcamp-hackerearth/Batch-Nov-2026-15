@@ -26,7 +26,7 @@ FROM lot l
 LEFT JOIN hold h
     ON l.lot_id = h.lot_id
     AND h.released_at IS NULL
-ORDER BY l.lot_id ASC;
+ORDER BY l.received_at ASC, l.lot_id ASC;
 
 -- 3. LEFT JOIN ... IS NULL: lots never consumed in production
 SELECT
@@ -39,7 +39,7 @@ LEFT JOIN genealogy_link gl
     ON l.lot_id = gl.parent_lot_id
     AND gl.link_type = 'CONSUMPTION'
 WHERE gl.link_id IS NULL
-ORDER BY l.lot_id ASC;
+ORDER BY l.received_at ASC, l.lot_id ASC;
 
 -- 4. SELF JOIN via genealogy_link: parent-to-child lot splits and merges
 SELECT
@@ -53,7 +53,7 @@ FROM genealogy_link gl
 INNER JOIN lot p ON gl.parent_lot_id = p.lot_id
 INNER JOIN lot c ON gl.child_lot_id = c.lot_id
 WHERE gl.link_type IN ('SPLIT', 'MERGE')
-ORDER BY gl.link_id ASC;
+ORDER BY gl.created_at ASC, gl.link_id ASC;
 
 -- 5. Multi-table JOIN: shipment dispatch details with serials and lots
 SELECT
@@ -88,4 +88,4 @@ INNER JOIN production_order po ON gl.po_id = po.po_id
 LEFT JOIN serial s ON po.po_id = s.po_id
 LEFT JOIN shipment_line sl ON s.serial_no = sl.serial_no
 LEFT JOIN shipment sh ON sl.ship_id = sh.ship_id
-ORDER BY l.lot_id ASC, po.po_id ASC, s.serial_no ASC;
+ORDER BY l.received_at ASC, l.lot_id ASC, po.po_id ASC, s.serial_no ASC;

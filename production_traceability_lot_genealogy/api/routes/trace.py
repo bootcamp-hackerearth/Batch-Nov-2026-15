@@ -1,4 +1,5 @@
 from collections import deque
+
 from flask import Blueprint, jsonify, request
 
 from db.models import (
@@ -9,11 +10,12 @@ from db.models import (
     ShipmentModel,
     db,
 )
+from traceability.ids import is_valid_uuid, normalize_uuid
 
 trace_bp = Blueprint("trace", __name__, url_prefix="/api/v1")
 
 
-def _forward_trace_from_lot(start_lot_id: int):
+def _forward_trace_from_lot(start_lot_id: str):
     queue = deque([start_lot_id])
     visited_lots = {start_lot_id}
     po_ids = set()
@@ -65,7 +67,7 @@ def trace_backward():
     max_depth = 0
 
     if serial_no:
-        serial = db.session.get(SerialModel, serial_no)
+        serial = db.session.get(SerialModel, serial_no.strip())
         if not serial:
             return jsonify({"error": f"Serial {serial_no} not found"}), 404
         po_ids.add(serial.po_id)
@@ -75,9 +77,12 @@ def trace_backward():
                 visited_lots.add(link.parent_lot_id)
                 queue.append((link.parent_lot_id, 1))
     else:
-        lot = db.session.get(LotModel, int(lot_param)) if lot_param.isdigit() else None
+        if not is_valid_uuid(lot_param):
+            return jsonify({"error": f"Invalid UUID for lot: {lot_param}"}), 400
+        norm_lot_id = normalize_uuid(lot_param, "lot")
+        lot = db.session.get(LotModel, norm_lot_id)
         if not lot:
-            return jsonify({"error": f"Lot {lot_param} not found"}), 404
+            return jsonify({"error": f"Lot {norm_lot_id} not found"}), 404
         visited_lots.add(lot.lot_id)
         queue.append((lot.lot_id, 0))
 
@@ -102,12 +107,15 @@ def trace_backward():
 @trace_bp.route("/trace/forward", methods=["GET"])
 def trace_forward():
     lot_param = request.args.get("lot")
-    if not lot_param or not lot_param.isdigit():
-        return jsonify({"error": "Valid integer 'lot' query parameter is required"}), 400
+    if not lot_param:
+        return jsonify({"error": "Valid UUID 'lot' query parameter is required"}), 400
+    if not is_valid_uuid(lot_param):
+        return jsonify({"error": f"Invalid UUID for lot: {lot_param}"}), 400
 
-    lot = db.session.get(LotModel, int(lot_param))
+    norm_lot_id = normalize_uuid(lot_param, "lot")
+    lot = db.session.get(LotModel, norm_lot_id)
     if not lot:
-        return jsonify({"error": f"Lot {lot_param} not found"}), 404
+        return jsonify({"error": f"Lot {norm_lot_id} not found"}), 404
 
     _, po_ids, serial_nos, ship_ids, customers = _forward_trace_from_lot(lot.lot_id)
     return jsonify({
@@ -124,7 +132,7 @@ def recall_scope():
     if not lot_number:
         return jsonify({"error": "Query parameter 'lot_number' is required"}), 400
 
-    lot = LotModel.query.filter_by(lot_number=lot_number).first()
+    lot = LotModel.query.filter_by(lot_number=lot_number.strip()).first()
     if not lot:
         return jsonify({"error": f"Lot '{lot_number}' not found"}), 404
 

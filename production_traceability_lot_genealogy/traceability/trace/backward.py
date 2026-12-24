@@ -5,6 +5,7 @@ from contextlib import contextmanager
 import time
 from typing import Iterable, Iterator, Optional
 
+from traceability.ids import is_valid_uuid, normalize_uuid
 from traceability.serials.serial import Serial
 from traceability.trace.genealogy_link import GenealogyLink
 
@@ -30,44 +31,48 @@ def enforce_trace_sla(timeout_seconds: float = TRACE_TIMEOUT_SECONDS) -> Iterato
 
 
 def backward_trace(
-    start_node: str | int,
+    start_node: str,
     genealogy_links: Iterable[GenealogyLink],
     serials: Optional[Iterable[Serial]] = None,
     timeout_seconds: float = TRACE_TIMEOUT_SECONDS,
 ) -> dict[str, list]:
     """
-    Trace a serial number or lot backwards to its parent lots
+    Trace a serial number or UUID lot backwards to its parent lots
     and associated production orders, recursively up to raw material.
     """
+    if not isinstance(start_node, str) or not start_node.strip():
+        raise ValueError("start_node must be a non-empty UUID lot_id or serial_no string")
+
     with enforce_trace_sla(timeout_seconds):
         links = list(genealogy_links)
-        serial_po_map: dict[str, int] = (
+        serial_po_map: dict[str, str] = (
             {s.serial_no: s.po_id for s in serials} if serials else {}
         )
 
-        queue: deque[tuple[str, str | int]] = deque()
-        visited: set[tuple[str, str | int]] = set()
+        queue: deque[tuple[str, str]] = deque()
+        visited: set[tuple[str, str]] = set()
 
-        if isinstance(start_node, str):
-            queue.append(("SERIAL", start_node))
-            visited.add(("SERIAL", start_node))
-            if start_node in serial_po_map:
-                po_id = serial_po_map[start_node]
+        if is_valid_uuid(start_node):
+            norm_lot_id = normalize_uuid(start_node, "start_node")
+            queue.append(("LOT", norm_lot_id))
+            visited.add(("LOT", norm_lot_id))
+        else:
+            clean_serial = start_node.strip()
+            queue.append(("SERIAL", clean_serial))
+            visited.add(("SERIAL", clean_serial))
+            if clean_serial in serial_po_map:
+                po_id = serial_po_map[clean_serial]
                 queue.append(("PO", po_id))
                 visited.add(("PO", po_id))
-        else:
-            queue.append(("LOT", start_node))
-            visited.add(("LOT", start_node))
 
-        discovered_lots: list[int] = []
-        discovered_orders: list[int] = []
+        discovered_lots: list[str] = []
+        discovered_orders: list[str] = []
 
         while queue:
             node_type, node_id = queue.popleft()
 
             for link in links:
                 matched = False
-
                 if node_type == "SERIAL" and link.serial_no == node_id:
                     matched = True
                 elif node_type == "LOT" and link.child_lot_id == node_id:

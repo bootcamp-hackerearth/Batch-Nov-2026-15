@@ -1,5 +1,5 @@
 -- MFG-CP-03: Production Traceability & Lot Genealogy
--- S2-T15: Core DML Queries & Atomic Transactions
+-- S2-T15: Core DML Queries & Atomic Transactions (UUID/TEXT schema)
 
 USE mfg_traceability;
 
@@ -24,28 +24,41 @@ FROM hold
 WHERE released_at IS NULL;
 
 -- 5. SELECT-first safe UPDATE: Release hold on LOT-RAW-002
-SELECT hold_id, lot_id, released_at FROM hold WHERE hold_id = 1;
+SELECT hold_id, lot_id, released_at
+FROM hold
+WHERE hold_id = '33333333-0000-4000-8000-000000000001';
+
 UPDATE hold
 SET released_at = NOW(), released_by = 'qa_lead'
-WHERE hold_id = 1;
-SELECT hold_id, lot_id, released_at, released_by FROM hold WHERE hold_id = 1;
+WHERE hold_id = '33333333-0000-4000-8000-000000000001';
 
--- 6. Atomic Transaction (COMMIT): Consume 10 kg from LOT-RAW-001 for PO 101
+SELECT hold_id, lot_id, released_at, released_by
+FROM hold
+WHERE hold_id = '33333333-0000-4000-8000-000000000001';
+
+-- 6. Atomic Transaction (COMMIT): Consume 10 kg from LOT-RAW-001 for PO-2026-002
+-- (Replace link_id with UUID() in MySQL if running more than once)
 START TRANSACTION;
-INSERT INTO genealogy_link (link_type, parent_lot_id, po_id, operation_seq, qty)
-VALUES ('CONSUMPTION', 1, 101, 10, 10.000);
+INSERT INTO genealogy_link (link_id, link_type, parent_lot_id, po_id, operation_seq, qty)
+VALUES ('22222222-0000-4000-8000-000000000006', 'CONSUMPTION', '11111111-0000-4000-8000-000000000001', 'PO-2026-002', 10, 10.000);
 UPDATE lot
 SET quantity = quantity - 10.000
-WHERE lot_id = 1;
+WHERE lot_id = '11111111-0000-4000-8000-000000000001';
 COMMIT;
 
 -- Verify both tables updated together (LOT-RAW-001 should now be 90.000 kg)
-SELECT lot_id, lot_number, quantity, status FROM lot WHERE lot_id = 1;
+SELECT lot_id, lot_number, quantity, status
+FROM lot
+WHERE lot_id = '11111111-0000-4000-8000-000000000001';
 
 -- 7. Transaction Safety Demo (ROLLBACK): Abort an accidental zero-out
 START TRANSACTION;
-UPDATE lot SET quantity = 0 WHERE lot_id = 1;
+UPDATE lot
+SET quantity = 0
+WHERE lot_id = '11111111-0000-4000-8000-000000000001';
 ROLLBACK;
 
 -- Confirm LOT-RAW-001 is still 90.000 kg
-SELECT lot_id, lot_number, quantity, status FROM lot WHERE lot_id = 1;
+SELECT lot_id, lot_number, quantity, status
+FROM lot
+WHERE lot_id = '11111111-0000-4000-8000-000000000001';

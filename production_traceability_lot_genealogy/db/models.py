@@ -1,7 +1,17 @@
 from datetime import datetime, timezone
 from flask_sqlalchemy import SQLAlchemy
 
+from traceability.ids import new_uuid
+
 db = SQLAlchemy()
+
+
+def utc_now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def utc_today():
+    return datetime.now(timezone.utc).date()
 
 
 class LotModel(db.Model):
@@ -15,19 +25,15 @@ class LotModel(db.Model):
         ),
     )
 
-    lot_id = db.Column(db.Integer, primary_key=True, autoincrement=True)
-    item_id = db.Column(db.Integer, nullable=False)
+    lot_id = db.Column(db.CHAR(36), primary_key=True, default=new_uuid)
+    item_id = db.Column(db.String(64), nullable=False)
     lot_number = db.Column(db.String(64), nullable=False)
     quantity = db.Column(db.Numeric(12, 3), nullable=False)
     unit = db.Column(db.String(16), nullable=False)
     status = db.Column(db.String(20), nullable=False, default="available")
-    supplier_id = db.Column(db.Integer, nullable=False)
+    supplier_id = db.Column(db.String(64), nullable=True)
     supplier_lot_no = db.Column(db.String(64), nullable=True)
-    received_at = db.Column(
-        db.DateTime,
-        nullable=False,
-        default=lambda: datetime.now(timezone.utc),
-    )
+    received_at = db.Column(db.DateTime, nullable=False, default=utc_now)
 
     def to_dict(self) -> dict:
         return {
@@ -50,15 +56,11 @@ class ProductionOrderModel(db.Model):
         db.CheckConstraint("qty_good >= 0", name="ck_po_qty_good_non_negative"),
     )
 
-    po_id = db.Column(db.Integer, primary_key=True, autoincrement=True)
-    item_id = db.Column(db.Integer, nullable=False)
+    po_id = db.Column(db.String(64), primary_key=True)
+    item_id = db.Column(db.String(64), nullable=False)
     qty_planned = db.Column(db.Numeric(12, 3), nullable=False)
     qty_good = db.Column(db.Numeric(12, 3), nullable=False, default=0)
-    started_at = db.Column(
-        db.DateTime,
-        nullable=False,
-        default=lambda: datetime.now(timezone.utc),
-    )
+    started_at = db.Column(db.DateTime, nullable=False, default=utc_now)
     finished_at = db.Column(db.DateTime, nullable=True)
 
     def to_dict(self) -> dict:
@@ -82,9 +84,13 @@ class SerialModel(db.Model):
     )
 
     serial_no = db.Column(db.String(64), primary_key=True)
-    item_id = db.Column(db.Integer, nullable=False)
-    po_id = db.Column(db.Integer, db.ForeignKey("production_order.po_id", ondelete="RESTRICT"), nullable=False)
-    produced_at = db.Column(db.DateTime, nullable=False, default=lambda: datetime.now(timezone.utc))
+    item_id = db.Column(db.String(64), nullable=False)
+    po_id = db.Column(
+        db.String(64),
+        db.ForeignKey("production_order.po_id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    produced_at = db.Column(db.DateTime, nullable=False, default=utc_now)
     status = db.Column(db.String(20), nullable=False, default="produced")
 
     def to_dict(self) -> dict:
@@ -104,17 +110,37 @@ class GenealogyLinkModel(db.Model):
             "link_type IN ('CONSUMPTION', 'PRODUCE', 'SPLIT', 'MERGE', 'SHIP', 'CORRECTION')",
             name="ck_genealogy_link_type",
         ),
+        db.Index("idx_genealogy_parent", "parent_lot_id"),
+        db.Index("idx_genealogy_child", "child_lot_id"),
+        db.Index("idx_genealogy_po", "po_id"),
+        db.Index("idx_genealogy_serial", "serial_no"),
     )
 
-    link_id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    link_id = db.Column(db.CHAR(36), primary_key=True, default=new_uuid)
     link_type = db.Column(db.String(20), nullable=False)
-    parent_lot_id = db.Column(db.Integer, db.ForeignKey("lot.lot_id", ondelete="RESTRICT"), nullable=True)
-    child_lot_id = db.Column(db.Integer, db.ForeignKey("lot.lot_id", ondelete="RESTRICT"), nullable=True)
-    po_id = db.Column(db.Integer, db.ForeignKey("production_order.po_id", ondelete="RESTRICT"), nullable=True)
-    operation_seq = db.Column(db.Integer, nullable=False, default=0)
-    serial_no = db.Column(db.String(64), db.ForeignKey("serial.serial_no", ondelete="RESTRICT"), nullable=True)
+    parent_lot_id = db.Column(
+        db.CHAR(36),
+        db.ForeignKey("lot.lot_id", ondelete="RESTRICT"),
+        nullable=True,
+    )
+    child_lot_id = db.Column(
+        db.CHAR(36),
+        db.ForeignKey("lot.lot_id", ondelete="RESTRICT"),
+        nullable=True,
+    )
+    po_id = db.Column(
+        db.String(64),
+        db.ForeignKey("production_order.po_id", ondelete="RESTRICT"),
+        nullable=True,
+    )
+    operation_seq = db.Column(db.Integer, nullable=True)
+    serial_no = db.Column(
+        db.String(64),
+        db.ForeignKey("serial.serial_no", ondelete="RESTRICT"),
+        nullable=True,
+    )
     qty = db.Column(db.Numeric(12, 3), nullable=False)
-    created_at = db.Column(db.DateTime, nullable=False, default=lambda: datetime.now(timezone.utc))
+    created_at = db.Column(db.DateTime, nullable=False, default=utc_now)
     reason = db.Column(db.String(255), nullable=True)
 
     def to_dict(self) -> dict:
@@ -135,9 +161,9 @@ class GenealogyLinkModel(db.Model):
 class ShipmentModel(db.Model):
     __tablename__ = "shipment"
 
-    ship_id = db.Column(db.Integer, primary_key=True, autoincrement=True)
-    customer_id = db.Column(db.Integer, nullable=False)
-    ship_date = db.Column(db.DateTime, nullable=False, default=lambda: datetime.now(timezone.utc))
+    ship_id = db.Column(db.String(64), primary_key=True)
+    customer_id = db.Column(db.String(64), nullable=False)
+    ship_date = db.Column(db.Date, nullable=False, default=utc_today)
 
     lines = db.relationship("ShipmentLineModel", backref="shipment", cascade="all, delete-orphan")
 
@@ -157,10 +183,22 @@ class ShipmentLineModel(db.Model):
         db.CheckConstraint("lot_id IS NOT NULL OR serial_no IS NOT NULL", name="ck_shipline_lot_or_serial"),
     )
 
-    line_id = db.Column(db.Integer, primary_key=True, autoincrement=True)
-    ship_id = db.Column(db.Integer, db.ForeignKey("shipment.ship_id", ondelete="CASCADE"), nullable=False)
-    lot_id = db.Column(db.Integer, db.ForeignKey("lot.lot_id", ondelete="RESTRICT"), nullable=True)
-    serial_no = db.Column(db.String(64), db.ForeignKey("serial.serial_no", ondelete="RESTRICT"), nullable=True)
+    line_id = db.Column(db.CHAR(36), primary_key=True, default=new_uuid)
+    ship_id = db.Column(
+        db.String(64),
+        db.ForeignKey("shipment.ship_id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    lot_id = db.Column(
+        db.CHAR(36),
+        db.ForeignKey("lot.lot_id", ondelete="RESTRICT"),
+        nullable=True,
+    )
+    serial_no = db.Column(
+        db.String(64),
+        db.ForeignKey("serial.serial_no", ondelete="RESTRICT"),
+        nullable=True,
+    )
     qty = db.Column(db.Numeric(12, 3), nullable=False)
 
     def to_dict(self) -> dict:
@@ -175,11 +213,18 @@ class ShipmentLineModel(db.Model):
 
 class HoldModel(db.Model):
     __tablename__ = "hold"
+    __table_args__ = (
+        db.Index("idx_hold_lot", "lot_id"),
+    )
 
-    hold_id = db.Column(db.Integer, primary_key=True, autoincrement=True)
-    lot_id = db.Column(db.Integer, db.ForeignKey("lot.lot_id", ondelete="RESTRICT"), nullable=False)
+    hold_id = db.Column(db.CHAR(36), primary_key=True, default=new_uuid)
+    lot_id = db.Column(
+        db.CHAR(36),
+        db.ForeignKey("lot.lot_id", ondelete="RESTRICT"),
+        nullable=False,
+    )
     reason = db.Column(db.String(255), nullable=False)
-    placed_at = db.Column(db.DateTime, nullable=False, default=lambda: datetime.now(timezone.utc))
+    placed_at = db.Column(db.DateTime, nullable=False, default=utc_now)
     released_at = db.Column(db.DateTime, nullable=True)
     released_by = db.Column(db.String(100), nullable=True)
 
