@@ -1,0 +1,122 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Trainee Gradebook</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 30px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        caption {
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        th, td {
+            border: 1px solid black;
+            padding: 12px;
+            text-align: center;
+        }
+
+        thead {
+            background-color: lightblue;
+        }
+
+        tfoot {
+            background-color: lightgray;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>Trainee Gradebook</h1>
+        <p>Training performance and assessment results.</p>
+    </header>
+
+    <main>
+
+        <section>
+            <h2>Assessment Results</h2>
+
+            <table>
+                <caption>Trainee Gradebook - Assessment Scores</caption>
+
+                <thead>
+                    <tr>
+                        <th scope="col">Trainee ID</th>
+                        <th scope="col">Trainee Name</th>
+                        <th scope="col">Batch</th>
+                        <th scope="col">HTML Score</th>
+                        <th scope="col">CSS Score</th>
+                        <th scope="col">Total Score</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr>
+                        <td>T001</td>
+                        <td>Ajay</td>
+                        <td>Batch A</td>
+                        <td>85</td>
+                        <td>90</td>
+                        <td>87.5</td>
+                    </tr>
+
+                    <tr>
+                        <td>T002</td>
+                        <td>Priya</td>
+                        <td>Batch A</td>
+                        <td>92</td>
+                        <td>88</td>
+                        <td>90</td>
+                    </tr>
+
+                    <tr>
+                        <td>T003</td>
+                        <td>Rahul</td>
+                        <td>Batch B</td>
+                        <td>78</td>
+                        <td>82</td>
+                        <td>80</td>
+                    </tr>
+
+                    <tr>
+                        <td>T004</td>
+                        <td>Divya</td>
+                        <td>Batch B</td>
+                        <td>95</td>
+                        <td>93</td>
+                        <td>94</td>
+                    </tr>
+                </tbody>
+
+                <tfoot>
+                    <tr>
+                        <td colspan="5">Average Total Score</td>
+                        <td>87.875</td>
+                    </tr>
+                </tfoot>
+
+            </table>
+
+        </section>
+    </main>
+
+    <footer>
+        <p>Assignment 4 - Accessible HTML Tables</p>
+    </footer>
+
+</body>
+</html>

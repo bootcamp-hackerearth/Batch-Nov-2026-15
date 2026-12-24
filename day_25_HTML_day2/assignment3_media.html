@@ -1,0 +1,73 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Audio and Video</title>
+</head>
+<body>
+
+    <header>
+        <h1>Audio and Video Embedding</h1>
+        <p>Learning how to embed media in HTML with accessibility support.</p>
+    </header>
+
+    <main>
+
+        <section>
+            <h2>Nature Video</h2>
+
+            <video controls width="600">
+
+                <source
+                    src="nature-video.mp4"
+                    type="video/mp4"
+                >
+
+                <source
+                    src="nature-video.webm"
+                    type="video/webm"
+                >
+                <track
+                    kind="captions"
+                    src="captions.vtt"
+                    srclang="en"
+                    label="English Captions"
+                    default
+                >
+
+                Your browser does not support the video element.
+                Please update your browser to watch this video.
+
+            </video>
+
+        </section>
+
+        <section>
+            <h2>Background Audio</h2>
+
+            <audio controls>
+
+                <source
+                    src="background-audio.mp3"
+                    type="audio/mpeg"
+                >
+
+                <source
+                    src="background-audio.ogg"
+                    type="audio/ogg"
+                >
+
+                Your browser does not support the audio element.
+
+            </audio>
+
+        </section>
+
+    </main>
+
+    <footer>
+        <p>Assignment 3 - Audio and Video</p>
+    </footer>
+
+</body>
+</html>
