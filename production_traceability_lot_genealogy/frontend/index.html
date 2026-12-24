@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="MFG-CP-03 Production Traceability and Lot Genealogy operator console.">
+  <title>MFG-CP-03 — Production Traceability &amp; Lot Genealogy</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="css/styles.css" rel="stylesheet">
+</head>
+<body class="d-flex flex-column min-vh-100">
+  <a class="visually-hidden-focusable p-2 bg-light text-dark" href="#main-content">Skip to main content</a>
+
+  <header class="mfg-header py-3">
+    <div class="container d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2">
+      <div>
+        <h1 class="h4 mb-0">Production Traceability &amp; Lot Genealogy</h1>
+        <p class="mfg-subtitle small mb-0">MFG-CP-03 · Shop Floor Execution (MES)</p>
+      </div>
+      <div class="small">
+        <span class="badge text-bg-light">API: http://127.0.0.1:5000</span>
+      </div>
+    </div>
+  </header>
+
+  <nav class="navbar navbar-expand-lg navbar-dark mfg-nav py-1" aria-label="Primary navigation">
+    <div class="container">
+      <a class="navbar-brand small fw-semibold" href="index.html">MFG-CP-03</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#primaryNav" aria-controls="primaryNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="primaryNav">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+          <li class="nav-item">
+            <a class="nav-link active" aria-current="page" href="index.html">Overview</a>
+          </li>
+          <li class="nav-item">
+            <span class="nav-link disabled" aria-disabled="true">Lots</span>
+          </li>
+          <li class="nav-item">
+            <span class="nav-link disabled" aria-disabled="true">Serials</span>
+          </li>
+          <li class="nav-item">
+            <span class="nav-link disabled" aria-disabled="true">Shipments</span>
+          </li>
+          <li class="nav-item">
+            <span class="nav-link disabled" aria-disabled="true">Trace</span>
+          </li>
+          <li class="nav-item">
+            <span class="nav-link disabled" aria-disabled="true">Recall Scope</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main-content" class="flex-grow-1 py-4">
+    <div class="container">
+      <section class="mb-4" aria-labelledby="welcome-heading">
+        <div class="mfg-card p-4">
+          <h2 id="welcome-heading" class="h5 mb-2">Shop Floor Traceability Console</h2>
+          <p class="mfg-muted mb-0">
+            Base layout shell for Sprint 3 front-end pages. Disabled navigation links will be enabled as each page is wired to the Flask REST API (<code>/api/v1/*</code>).
+          </p>
+        </div>
+      </section>
+
+      <section aria-labelledby="modules-heading">
+        <h2 id="modules-heading" class="h6 text-uppercase mfg-muted mb-3">Functional Scope</h2>
+        <div class="row g-3">
+          <div class="col-12 col-md-6 col-lg-3">
+            <article class="mfg-card h-100 p-3">
+              <p class="mfg-card-tag mb-1">FR-01</p>
+              <h3 class="h6">Lot &amp; Serial Capture</h3>
+              <p class="small mfg-muted mb-0">Material issue, goods receipt lots, splits, and finished serial registration.</p>
+            </article>
+          </div>
+          <div class="col-12 col-md-6 col-lg-3">
+            <article class="mfg-card h-100 p-3">
+              <p class="mfg-card-tag mb-1">FR-02</p>
+              <h3 class="h6">Genealogy Trace</h3>
+              <p class="small mfg-muted mb-0">Backward and forward graph queries across lots, orders, and serials.</p>
+            </article>
+          </div>
+          <div class="col-12 col-md-6 col-lg-3">
+            <article class="mfg-card h-100 p-3">
+              <p class="mfg-card-tag mb-1">FR-03</p>
+              <h3 class="h6">Recall Scope</h3>
+              <p class="small mfg-muted mb-0">Affected serials, shipments, customers, and remaining in-stock quantity.</p>
+            </article>
+          </div>
+          <div class="col-12 col-md-6 col-lg-3">
+            <article class="mfg-card h-100 p-3">
+              <p class="mfg-card-tag mb-1">FR-04</p>
+              <h3 class="h6">Hold &amp; Release</h3>
+              <p class="small mfg-muted mb-0">Quality hold placement and approval-backed release controls.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="mfg-footer py-3 mt-auto">
+    <div class="container d-flex flex-column flex-sm-row justify-content-between gap-2">
+      <span>MFG-CP-03 · Production Traceability &amp; Lot Genealogy (TDD v1.0 Draft)</span>
+      <span>Batch-Nov-2026-15 · Pod 15</span>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+:root {
+  --mfg-primary: #1b365d;
+  --mfg-primary-dark: #102442;
+  --mfg-accent: #0f766e;
+  --mfg-bg: #f4f6f9;
+  --mfg-surface: #ffffff;
+  --mfg-border: #d0d7de;
+  --mfg-text: #1f2937;
+  --mfg-muted: #526071;
+  --mfg-radius: 0.5rem;
+}
+
+body {
+  background-color: var(--mfg-bg);
+  color: var(--mfg-text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+.mfg-header {
+  background-color: var(--mfg-primary);
+  color: #ffffff;
+  border-bottom: 3px solid var(--mfg-accent);
+}
+
+.mfg-header .mfg-subtitle {
+  color: #dbe4f0;
+}
+
+.mfg-nav {
+  background-color: var(--mfg-primary-dark);
+}
+
+.mfg-nav .nav-link {
+  color: #e2e8f0;
+}
+
+.mfg-nav .nav-link:hover,
+.mfg-nav .nav-link:focus-visible {
+  color: #ffffff;
+}
+
+.mfg-nav .nav-link.active {
+  color: #ffffff;
+  font-weight: 600;
+  border-bottom: 2px solid var(--mfg-accent);
+}
+
+.mfg-nav .nav-link.disabled {
+  color: #94a3b8;
+}
+
+.mfg-card {
+  background-color: var(--mfg-surface);
+  border: 1px solid var(--mfg-border);
+  border-radius: var(--mfg-radius);
+}
+
+.mfg-card-tag {
+  color: var(--mfg-accent);
+  font-weight: 600;
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+}
+
+.mfg-muted {
+  color: var(--mfg-muted);
+}
+
+.mfg-footer {
+  background-color: var(--mfg-surface);
+  border-top: 1px solid var(--mfg-border);
+  color: var(--mfg-muted);
+  font-size: 0.875rem;
+}
