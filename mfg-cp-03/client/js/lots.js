@@ -31,11 +31,11 @@ lotForm.addEventListener("submit", async function (event) {
 
         if (response.ok) {
             responseMessage.textContent =
-                "Lot registered successfully! Lot ID: " + result.lot_id;
+                "Lot registered successfully! Lot ID:" ;
 
             responseMessage.style.color = "green";
             lotForm.reset();
-
+            console.log("Lot registered successfully:", result);
         } else {
             responseMessage.textContent =
                 result.message || "Failed to register lot.";
