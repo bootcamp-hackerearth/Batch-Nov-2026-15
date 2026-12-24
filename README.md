@@ -25,7 +25,3 @@ python -m traceability.menu
 # 3. Run unit tests
 pytest -v
 ```
-
-## POD 15 Contributors
-- Vethavarshini Rajakumar (`@vethavarshini`)
-- Rajnish Kumar (`@Rajnishtheone`)
