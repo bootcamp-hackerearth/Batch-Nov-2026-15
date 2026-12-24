@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Student Registration</title>
+</head>
+
+<body>
+
+    <header>
+        <h1>Student Registration Portal</h1>
+        <p>Register students and view their academic results.</p>
+    </header>
+
+    <main>
+        <section>
+            <h2>Student Registration</h2>
+
+            <form>
+
+                <div>
+                    <label for="studentName">Full Name:</label>
+                    <input type="text" id="studentName" name="studentName" required minlength="3">
+                </div>
+
+                <div>
+                    <label for="email">Email:</label>
+                    <input type="email" id="email" name="email" required>
+                </div>
+
+                <div>
+                    <label for="age">Age:</label>
+                    <input type="number" id="age" name="age" required min="16" max="60">
+                </div>
+
+                <div>
+                    <label for="phone">Phone Number:</label>
+                    <input type="tel" id="phone" name="phone" required pattern="[0-9]{10}" maxlength="10">
+                </div>
+
+                <div>
+                    <label for="course">Course:</label>
+                    <select id="course" name="course" required>
+                        <option value="">Select Course</option>
+                        <option value="CSE">Computer Science</option>
+                        <option value="ECE">Electronics</option>
+                        <option value="ME">Mechanical</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="dob">Date of Birth:</label>
+                    <input type="date" id="dob" name="dob" required>
+                </div>
+
+                <button type="submit">Register Student</button>
+
+            </form>
+        </section>
+
+    <section>
+        <h2>Student Results</h2>
+
+        <table border="1">
+            <thead>
+                <tr>
+                    <th rowspan="2">Student ID</th>
+                    <th rowspan="2">Student Name</th>
+                    <th colspan="3">Subject Marks</th>
+                    <th rowspan="2">Total</th>
+                </tr>
+
+                <tr>
+                    <th>Maths</th>
+                    <th>Science</th>
+                    <th>English</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <tr>
+                    <td>STU001</td>
+                    <td>Arun</td>
+                    <td>85</td>
+                    <td>90</td>
+                    <td>88</td>
+                    <td>263</td>
+                </tr>
+
+                <tr>
+                    <td>STU002</td>
+                    <td>Ravi</td>
+                    <td>78</td>
+                    <td>82</td>
+                    <td>80</td>
+                    <td>240</td>
+                </tr>
+            </tbody>
+
+            <tfoot>
+                <tr>
+                    <th colspan="2">Totals</th>
+                    <td>163</td>
+                    <td>172</td>
+                    <td>168</td>
+                    <td>503</td>
+                </tr>
+            </tfoot>
+        </table>
+    </section>
+
+    </main>
+
+    <footer>
+        <p>Student Registration Portal</p>
+    </footer>
+
+</body>
+</html>
