@@ -4,6 +4,7 @@
 
 Accessibility means designing a website so that everyone can use it, including people with disabilities.
 
+
 **Why is it used?**
 - Makes websites easier for everyone to use.
 - Supports people who use screen readers or keyboards.
