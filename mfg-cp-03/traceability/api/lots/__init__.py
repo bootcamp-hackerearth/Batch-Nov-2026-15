@@ -63,7 +63,7 @@ def create_lot_api():
 
             if duplicate_query.first():
                 raise ValidationError(
-                    "duplicate lot_number for item and supplier"
+                    "duplicate lot number for item and supplier"
                 )
 
             lot = DBLot(
@@ -84,7 +84,7 @@ def create_lot_api():
             except IntegrityError:
                 session.rollback()
                 raise ValidationError(
-                    "duplicate lot_number for item and supplier"
+                    "duplicate lot number for item and supplier"
                 )
 
             return jsonify({"lot_id": lot.lot_id}), 201 
