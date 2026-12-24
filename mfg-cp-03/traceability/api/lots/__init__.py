@@ -25,6 +25,129 @@ lots_bp = Blueprint(
 )
 
 
+def serialize_lot(lot):
+    return {
+        "lot_id": lot.lot_id,
+        "item_id": lot.item_id,
+        "lot_number": lot.lot_number,
+        "quantity": str(lot.quantity),
+        "unit": lot.unit,
+        "status": lot.status,
+        "supplier_id": lot.supplier_id,
+        "supplier_lot_no": lot.supplier_lot_no,
+        "received_at": (
+            lot.received_at.isoformat()
+            if lot.received_at else None
+        )
+    }
+
+
+def get_pagination_params():
+    try:
+        page = int(request.args.get("page", 1))
+        per_page = int(request.args.get("per_page", 50))
+    except ValueError:
+        raise ValidationError(
+            "page and per_page must be valid integers"
+        )
+
+    if page < 1:
+        raise ValidationError("page must be at least 1")
+
+    if per_page < 1 or per_page > 100:
+        raise ValidationError(
+            "per_page must be between 1 and 100"
+        )
+
+    return page, per_page
+
+
+def paginate_lots(query, page, per_page):
+    total = query.count()
+
+    lots = (
+        query
+        .order_by(DBLot.received_at.desc(), DBLot.lot_id.asc())
+        .offset((page - 1) * per_page)
+        .limit(per_page)
+        .all()
+    )
+
+    total_pages = (total + per_page - 1) // per_page
+
+    return {
+        "total": total,
+        "page": page,
+        "per_page": per_page,
+        "total_pages": total_pages,
+        "lots": [serialize_lot(lot) for lot in lots]
+    }
+
+
+@lots_bp.route("/", methods=["GET"], strict_slashes=False)
+def get_all_lots_api():
+    try:
+        page, per_page = get_pagination_params()
+
+        with SessionLocal() as session:
+            query = session.query(DBLot)
+            result = paginate_lots(query, page, per_page)
+
+            return jsonify(result), 200
+
+    except ValidationError as error:
+        return jsonify(error.to_dict()), 422
+
+
+@lots_bp.route("/search", methods=["GET"], strict_slashes=False)
+def search_lots_api():
+    try:
+        page, per_page = get_pagination_params()
+
+        search_fields = [
+            "lot_id",
+            "lot_number",
+            "item_id",
+            "supplier_id",
+            "supplier_lot_no"
+        ]
+
+        filters = {}
+
+        for field in search_fields:
+            value = request.args.get(field)
+
+            if value is not None:
+                value = value.strip()
+
+                if not value:
+                    raise ValidationError(
+                        f"{field} cannot be empty"
+                    )
+
+                filters[field] = value
+
+        if not filters:
+            raise ValidationError(
+                "provide at least one search parameter"
+            )
+
+        with SessionLocal() as session:
+            query = session.query(DBLot)
+
+            for field, value in filters.items():
+                query = query.filter(
+                    getattr(DBLot, field) == value
+                )
+
+            result = paginate_lots(query, page, per_page)
+
+            return jsonify(result), 200
+
+    except ValidationError as error:
+        return jsonify(error.to_dict()), 422
+
+
 @lots_bp.route("/", methods=["POST"], strict_slashes=False)
 def create_lot_api():
     data = request.get_json(silent=True)
