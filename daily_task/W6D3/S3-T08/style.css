@@ -2,7 +2,7 @@ body {
     font-family: Arial, sans-serif;
     margin: 0;
     background-color: #ffffff;
-    color: #aaaaaa;
+    color: #222222;
 }
 
 header {
@@ -11,7 +11,7 @@ header {
 }
 
 nav a {
-    color: #cccccc;
+   color: #005fcc;
     margin-right: 15px;
 }
 
