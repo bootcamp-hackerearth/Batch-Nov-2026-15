@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>TraceFlow | Production Traceability</title>
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <!-- ================= SIDEBAR ================= -->
+    <aside class="sidebar" id="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">
+                <i class="bi bi-boxes"></i>
+            </div>
+
+            <div>
+                <h5>TraceFlow<span>.</span></h5>
+                <small>MANUFACTURING INTELLIGENCE</small>
+            </div>
+        </div>
+
+        <div class="sidebar-content">
+
+            <p class="menu-label">WORKSPACE</p>
+
+            <nav class="nav flex-column sidebar-nav">
+
+                <a href="#dashboard" class="nav-link active">
+                    <i class="bi bi-grid-1x2"></i>
+                    <span>Dashboard</span>
+                </a>
+
+                <a href="#overview" class="nav-link">
+                    <i class="bi bi-box-seam"></i>
+                    <span>Lot Management</span>
+                </a>
+
+                <a href="#workflow" class="nav-link">
+                    <i class="bi bi-gear-wide-connected"></i>
+                    <span>Production Orders</span>
+                </a>
+
+                <a href="#workflow" class="nav-link">
+                    <i class="bi bi-upc-scan"></i>
+                    <span>Serial Tracking</span>
+                </a>
+
+                <a href="#workflow" class="nav-link">
+                    <i class="bi bi-diagram-3"></i>
+                    <span>Lot Genealogy</span>
+                </a>
+
+                <p class="menu-label mt-4">OPERATIONS</p>
+
+                <a href="#overview" class="nav-link">
+                    <i class="bi bi-shield-check"></i>
+                    <span>Quality & Holds</span>
+                </a>
+
+                <a href="#workflow" class="nav-link">
+                    <i class="bi bi-truck"></i>
+                    <span>Shipments</span>
+                </a>
+
+                <a href="#workflow" class="nav-link">
+                    <i class="bi bi-search"></i>
+                    <span>Recall Traceability</span>
+                </a>
+
+                <p class="menu-label mt-4">SYSTEM</p>
+
+                <a href="#activity" class="nav-link">
+                    <i class="bi bi-clock-history"></i>
+                    <span>Activity Log</span>
+                </a>
+
+                <a href="#footer" class="nav-link">
+                    <i class="bi bi-gear"></i>
+                    <span>Settings</span>
+                </a>
+
+            </nav>
+
+        </div>
+
+        <div class="sidebar-bottom">
+
+            <div class="system-status">
+                <span class="status-dot"></span>
+                <div>
+                    <strong>Frontend Preview</strong>
+                    <small>Demo data only</small>
+                </div>
+            </div>
+
+            <div class="sidebar-user">
+                <div class="user-avatar">TF</div>
+                <div>
+                    <strong>TraceFlow Workspace</strong>
+                    <small>Manufacturing Portal</small>
+                </div>
+                <i class="bi bi-three-dots"></i>
+            </div>
+
+        </div>
+
+    </aside>
+
+
+    <!-- ================= MAIN AREA ================= -->
+    <div class="main-wrapper">
+
+        <!-- HEADER -->
+        <header class="top-header">
+
+            <div class="header-left">
+
+                <button class="menu-toggle" id="menuToggle"
+                        type="button" aria-label="Toggle navigation"
+                        aria-controls="sidebar" aria-expanded="false">
+                    <i class="bi bi-list"></i>
+                </button>
+
+                <div class="breadcrumb-text">
+                    <span>Workspace</span>
+                    <i class="bi bi-chevron-right"></i>
+                    <strong>Dashboard</strong>
+                </div>
+
+            </div>
+
+            <div class="header-right">
+
+                <div class="header-search">
+                    <i class="bi bi-search"></i>
+                    <input type="search" id="headerSearch"
+                           placeholder="Search dashboard..."
+                           aria-label="Search dashboard">
+                    <span>⌘ K</span>
+                </div>
+
+                <button class="header-icon" type="button"
+                        aria-label="Notifications" title="Demo notifications">
+                    <i class="bi bi-bell"></i>
+                </button>
+
+                <div class="header-divider"></div>
+
+                <div class="header-profile">
+                    <div class="profile-avatar">TF</div>
+                    <span>Workspace</span>
+                    <i class="bi bi-chevron-down"></i>
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <!-- ================= MAIN CONTENT ================= -->
+        <main class="main-content" id="dashboard">
+
+            <!-- PAGE HEADING -->
+            <section class="page-heading">
+
+                <div>
+                    <div class="eyebrow">
+                        <span class="eyebrow-dot"></span>
+                        MANUFACTURING OPERATIONS
+                    </div>
+
+                    <h1>Production Overview</h1>
+
+                    <p>
+                        Monitor production, track material movement,
+                        and maintain complete traceability.
+                    </p>
+                </div>
+
+                <div class="heading-actions">
+
+                    <span class="demo-badge">
+                        <i class="bi bi-circle-fill"></i>
+                        Demo Dashboard
+                    </span>
+
+                    <button class="btn-outline-custom" id="refreshBtn" type="button">
+                        <i class="bi bi-arrow-clockwise"></i>
+                        Refresh
+                    </button>
+
+                    <button class="btn-primary-custom" id="newLotBtn" type="button">
+                        <i class="bi bi-plus-lg"></i>
+                        New Lot
+                    </button>
+
+                </div>
+
+            </section>
+
+
+            <!-- HERO BANNER -->
+            <section class="hero-banner">
+
+                <div class="hero-content">
+
+                    <div class="hero-tag">
+                        <i class="bi bi-stars"></i>
+                        END-TO-END TRACEABILITY
+                    </div>
+
+                    <h2>
+                        Complete visibility.<br>
+                        <span>Every lot. Every step.</span>
+                    </h2>
+
+                    <p>
+                        From raw materials to final shipment,
+                        keep every production stage connected
+                        with intelligent lot genealogy.
+                    </p>
+
+                    <a href="#workflow" class="hero-button">
+                        Explore Production Flow
+                        <i class="bi bi-arrow-up-right"></i>
+                    </a>
+
+                </div>
+
+                <div class="hero-image">
+                    <img src="Manufacturing-Process.jpg"
+                         alt="Manufacturing production process"
+                         onerror="this.style.display='none'">
+                </div>
+
+            </section>
+
+
+            <!-- SECTION TITLE -->
+            <div class="section-heading" id="overview">
+
+                <div>
+                    <h3>Operations at a glance</h3>
+                    <p>Illustrative metrics for your manufacturing workspace</p>
+                </div>
+
+                <span class="section-date">
+                    <i class="bi bi-info-circle"></i>
+                    Sample Data
+                </span>
+
+            </div>
+
+
+            <!-- ================= STAT CARDS ================= -->
+            <section class="row g-4">
+
+                <div class="col-xl-3 col-md-6">
+                    <div class="stat-card">
+
+                        <div class="stat-top">
+                            <div class="stat-icon blue">
+                                <i class="bi bi-box-seam"></i>
+                            </div>
+                            <span class="stat-label">LOTS</span>
+                        </div>
+
+                        <p>Total Lots</p>
+                        <h2>1,284</h2>
+
+                        <div class="stat-bottom">
+                            <span class="positive">
+                                <i class="bi bi-arrow-up-right"></i>
+                                12.8%
+                            </span>
+                            <small>vs. previous period</small>
+                        </div>
+
+                    </div>
+                </div>
+
+
+                <div class="col-xl-3 col-md-6">
+                    <div class="stat-card">
+
+                        <div class="stat-top">
+                            <div class="stat-icon purple">
+                                <i class="bi bi-gear-wide-connected"></i>
+                            </div>
+                            <span class="stat-label">PRODUCTION</span>
+                        </div>
+
+                        <p>Active Orders</p>
+                        <h2>48</h2>
+
+                        <div class="stat-bottom">
+                            <span class="positive">
+                                <i class="bi bi-arrow-up-right"></i>
+                                8.2%
+                            </span>
+                            <small>vs. previous period</small>
+                        </div>
+
+                    </div>
+                </div>
+
+
+                <div class="col-xl-3 col-md-6">
+                    <div class="stat-card">
+
+                        <div class="stat-top">
+                            <div class="stat-icon orange">
+                                <i class="bi bi-shield-exclamation"></i>
+                            </div>
+                            <span class="stat-label">QUALITY</span>
+                        </div>
+
+                        <p>Lots on Hold</p>
+                        <h2>12</h2>
+
+                        <div class="stat-bottom">
+                            <span class="neutral">
+                                <i class="bi bi-dash"></i>
+                                Needs review
+                            </span>
+                        </div>
+
+                    </div>
+                </div>
+
+
+                <div class="col-xl-3 col-md-6">
+                    <div class="stat-card">
+
+                        <div class="stat-top">
+                            <div class="stat-icon green">
+                                <i class="bi bi-truck"></i>
+                            </div>
+                            <span class="stat-label">LOGISTICS</span>
+                        </div>
+
+                        <p>Shipments</p>
+                        <h2>326</h2>
+
+                        <div class="stat-bottom">
+                            <span class="positive">
+                                <i class="bi bi-arrow-up-right"></i>
+                                6.4%
+                            </span>
+                            <small>vs. previous period</small>
+                        </div>
+
+                    </div>
+                </div>
+
+            </section>
+
+
+            <!-- ================= WORKFLOW ================= -->
+            <section class="workflow-card" id="workflow">
+
+                <div class="card-heading">
+
+                    <div>
+                        <h3>Production Traceability Flow</h3>
+                        <p>
+                            Track the complete lifecycle of materials
+                            across your production chain.
+                        </p>
+                    </div>
+
+                    <span class="workflow-badge">
+                        <i class="bi bi-diagram-3"></i>
+                        Process Overview
+                    </span>
+
+                </div>
+
+                <div class="workflow-steps">
+
+                    <div class="workflow-step">
+                        <div class="step-icon blue">
+                            <i class="bi bi-box-seam"></i>
+                        </div>
+                        <h4>Raw Materials</h4>
+                        <p>Lot Registration</p>
+                    </div>
+
+                    <div class="flow-arrow">
+                        <i class="bi bi-arrow-right"></i>
+                    </div>
+
+                    <div class="workflow-step">
+                        <div class="step-icon purple">
+                            <i class="bi bi-gear-wide-connected"></i>
+                        </div>
+                        <h4>Production</h4>
+                        <p>Order Processing</p>
+                    </div>
+
+                    <div class="flow-arrow">
+                        <i class="bi bi-arrow-right"></i>
+                    </div>
+
+                    <div class="workflow-step">
+                        <div class="step-icon orange">
+                            <i class="bi bi-shield-check"></i>
+                        </div>
+                        <h4>Quality Check</h4>
+                        <p>Hold & Release</p>
+                    </div>
+
+                    <div class="flow-arrow">
+                        <i class="bi bi-arrow-right"></i>
+                    </div>
+
+                    <div class="workflow-step">
+                        <div class="step-icon green">
+                            <i class="bi bi-truck"></i>
+                        </div>
+                        <h4>Shipment</h4>
+                        <p>Final Dispatch</p>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- ================= BOTTOM SECTION ================= -->
+            <section class="row g-4 bottom-section">
+
+                <!-- RECENT LOTS -->
+                <div class="col-xl-8">
+
+                    <div class="content-card" id="activity">
+
+                        <div class="card-heading">
+
+                            <div>
+                                <h3>Recent Lot Activity</h3>
+                                <p>Example records for layout preview</p>
+                            </div>
+
+                            <span class="table-tag">DEMO</span>
+
+                        </div>
+
+                        <div class="table-responsive">
+
+                            <table class="table custom-table">
+
+                                <thead>
+                                    <tr>
+                                        <th>LOT NUMBER</th>
+                                        <th>MATERIAL</th>
+                                        <th>STATUS</th>
+                                        <th>STAGE</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+
+                                    <tr>
+                                        <td><strong>LOT-2026-001</strong></td>
+                                        <td>Teak Wood</td>
+                                        <td>
+                                            <span class="status-badge completed">
+                                                Completed
+                                            </span>
+                                        </td>
+                                        <td>Shipment</td>
+                                    </tr>
+
+                                    <tr>
+                                        <td><strong>LOT-2026-002</strong></td>
+                                        <td>Steel Components</td>
+                                        <td>
+                                            <span class="status-badge processing">
+                                                In Progress
+                                            </span>
+                                        </td>
+                                        <td>Production</td>
+                                    </tr>
+
+                                    <tr>
+                                        <td><strong>LOT-2026-003</strong></td>
+                                        <td>Aluminium Sheets</td>
+                                        <td>
+                                            <span class="status-badge hold">
+                                                On Hold
+                                            </span>
+                                        </td>
+                                        <td>Quality Check</td>
+                                    </tr>
+
+                                    <tr>
+                                        <td><strong>LOT-2026-004</strong></td>
+                                        <td>Copper Wire</td>
+                                        <td>
+                                            <span class="status-badge completed">
+                                                Completed
+                                            </span>
+                                        </td>
+                                        <td>Shipment</td>
+                                    </tr>
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- QUICK ACTIONS -->
+                <div class="col-xl-4">
+
+                    <div class="content-card quick-actions-card">
+
+                        <div class="card-heading">
+                            <div>
+                                <h3>Quick Actions</h3>
+                                <p>Frequently used operations</p>
+                            </div>
+                        </div>
+
+                        <div class="quick-actions">
+
+                            <button class="quick-action" type="button"
+                                    data-demo-action="Create a Lot">
+                                <div class="quick-icon blue">
+                                    <i class="bi bi-plus-square"></i>
+                                </div>
+                                <div>
+                                    <strong>Create a Lot</strong>
+                                    <small>Register new material</small>
+                                </div>
+                                <i class="bi bi-arrow-up-right"></i>
+                            </button>
+
+                            <button class="quick-action" type="button"
+                                    data-demo-action="Trace Genealogy">
+                                <div class="quick-icon purple">
+                                    <i class="bi bi-diagram-3"></i>
+                                </div>
+                                <div>
+                                    <strong>Trace Genealogy</strong>
+                                    <small>Explore lot relationships</small>
+                                </div>
+                                <i class="bi bi-arrow-up-right"></i>
+                            </button>
+
+                            <button class="quick-action" type="button"
+                                    data-demo-action="Manage Holds">
+                                <div class="quick-icon orange">
+                                    <i class="bi bi-shield-check"></i>
+                                </div>
+                                <div>
+                                    <strong>Manage Holds</strong>
+                                    <small>Quality control operations</small>
+                                </div>
+                                <i class="bi bi-arrow-up-right"></i>
+                            </button>
+
+                            <button class="quick-action" type="button"
+                                    data-demo-action="Recall Lookup">
+                                <div class="quick-icon green">
+                                    <i class="bi bi-search"></i>
+                                </div>
+                                <div>
+                                    <strong>Recall Lookup</strong>
+                                    <small>Find affected lots</small>
+                                </div>
+                                <i class="bi bi-arrow-up-right"></i>
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+        </main>
+
+
+        <!-- ================= FOOTER ================= -->
+        <footer class="app-footer" id="footer">
+
+            <p>
+                © 2026 <strong>TraceFlow</strong>.
+                Production Traceability & Lot Genealogy System.
+            </p>
+
+            <div>
+                <span>MFG-CP-03</span>
+                <span class="footer-separator">•</span>
+                <span>Frontend Demo</span>
+            </div>
+
+        </footer>
+
+    </div>
+
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    const sidebar = document.getElementById("sidebar");
+    const menuToggle = document.getElementById("menuToggle");
+
+    menuToggle.addEventListener("click", () => {
+        const isOpen = sidebar.classList.toggle("show");
+        menuToggle.setAttribute("aria-expanded", String(isOpen));
+    });
+
+    document.querySelectorAll(".sidebar-nav .nav-link").forEach(link => {
+        link.addEventListener("click", () => {
+            document.querySelectorAll(".sidebar-nav .nav-link")
+                .forEach(item => item.classList.remove("active"));
+
+            link.classList.add("active");
+            sidebar.classList.remove("show");
+            menuToggle.setAttribute("aria-expanded", "false");
+        });
+    });
+
+    const showDemoMessage = (action) => {
+        alert(action + " will be connected to your Flask backend.");
+    };
+
+    document.getElementById("newLotBtn").addEventListener("click", () => {
+        showDemoMessage("New Lot");
+    });
+
+    document.getElementById("refreshBtn").addEventListener("click", () => {
+        showDemoMessage("Refresh");
+    });
+
+    document.querySelectorAll("[data-demo-action]").forEach(button => {
+        button.addEventListener("click", () => {
+            showDemoMessage(button.dataset.demoAction);
+        });
+    });
+
+    document.getElementById("headerSearch").addEventListener("keydown", event => {
+        if (event.key === "Enter") {
+            const query = event.target.value.trim();
+
+            if (query) {
+                showDemoMessage("Search for " + query);
+            }
+        }
+    });
+</script>
+
+</body>
+</html>
