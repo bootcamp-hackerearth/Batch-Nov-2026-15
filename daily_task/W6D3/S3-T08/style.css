@@ -1,0 +1,30 @@
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    background-color: #ffffff;
+    color: #aaaaaa;
+}
+
+header {
+    background-color: #eeeeee;
+    padding: 20px;
+}
+
+nav a {
+    color: #cccccc;
+    margin-right: 15px;
+}
+
+section {
+    padding: 20px;
+    margin: 15px;
+}
+
+button {
+    padding: 10px 15px;
+    cursor: pointer;
+}
+
+input {
+    padding: 8px;
+}
