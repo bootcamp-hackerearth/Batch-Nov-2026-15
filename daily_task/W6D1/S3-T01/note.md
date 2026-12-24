@@ -44,6 +44,3 @@ For example:
 - Main: Display traceability information.
 - Sections: Lot details, production history and recall results.
 - Footer: Application information.
-
-## 7. What I learned
-HTML5 provides the basic structure of a webpage. Semantic elements give meaning to different parts of that structure and make the webpage easier to understand, access and maintain.
