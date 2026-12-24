@@ -1,104 +1,305 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lots Management | Production Traceability</title>
 
-    <title>Register Lot | Production Traceability</title>
-
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/lots.css">
 </head>
 
 <body>
 
-    <header>
-        <h1>Production Traceability System</h1>
-        <nav>
-            <a href="index.html">Dashboard</a>
-            <a href="lots.html">Lots</a>
-        </nav>
-    </header>
+    <main class="lots-page">
 
-    <main>
-        <section>
-            <h2>Register New Lot</h2>
-            <form id="lotForm">
+        <!-- Page title and action buttons -->
+        <section class="page-heading">
+            <div>
+                <h1>Lots Management</h1>
+                <p>View, search and manage production lots.</p>
+            </div>
 
-                <div>
-                    <label for="item_id">Item ID:</label>
-                    <input type="text" id="item_id" name="item_id" required minlength="2">
-                </div>
+            <div class="top-actions">
+                <button id="newLotButton" class="btn btn-primary">
+                     New Lot
+                </button>
 
-                <div>
-                    <label for="lot_number">Lot Number:</label>
-                    <input type="text" id="lot_number" name="lot_number" required minlength="2">
-                </div>
+                <button id="openSplitButton" class="btn btn-secondary">
+                    Split Lot
+                </button>
 
-                <div>
-                    <label for="quantity">Quantity:</label>
-                    <input type="number" id="quantity" name="quantity" required min="0.001" step="0.001">
-                </div>
-
-                <div>
-                    <label for="unit">Unit:</label>
-                    <select id="unit" name="unit" required>
-                        <option value="">Select Unit</option>
-                        <option value="kg">Kilograms (kg)</option>
-                        <option value="pcs">Pieces (pcs)</option>
-                        <option value="litre">Litres</option>
-                    </select>
-                </div>
-
-                <div>
-                    <label for="supplier_id">Supplier ID:</label>
-                    <input type="text" id="supplier_id" name="supplier_id">
-                </div>
-
-                <div>
-                    <label for="supplier_lot_no">Supplier Lot Number:</label>
-                    <input type="text" id="supplier_lot_no" name="supplier_lot_no">
-                </div>
-
-                <button type="submit">Register Lot</button>
-
-            </form>
-
-            <p id="responseMessage"></p>
-
+                <button id="openMergeButton" class="btn btn-secondary">
+                    Merge Lots
+                </button>
+            </div>
         </section>
-        <section>
-            <h2>Split Existing Lot</h2>
 
-            <div>
-                <label for="splitLotId">Parent Lot ID:</label>
-                <input type="text" id="splitLotId" required>
-            </div>
+        <!-- Search -->
+        <section class="search-section">
 
-            <div>
-                <label for="childQuantity1">First Child Quantity:</label>
-                <input type="number" id="childQuantity1"
-                    min="0.001" step="0.001" required>
-            </div>
+            <select id="searchField">
+                <option value="lot_id">Lot ID</option>
+                <option value="lot_number">Lot Number</option>
+                <option value="item_id">Item ID</option>
+                <option value="supplier_id">Supplier ID</option>
+                <option value="supplier_lot_no">Supplier Lot Number</option>
+            </select>
 
-            <div>
-                <label for="childQuantity2">Second Child Quantity:</label>
-                <input type="number" id="childQuantity2"
-                    min="0.001" step="0.001" required>
-            </div>
+            <input
+                type="text"
+                id="searchInput"
+                placeholder="Enter search value..."
+            >
 
-            <button type="button" id="splitLotButton">
-                Split Lot
+            <button id="searchButton" class="btn btn-primary">
+                Search
             </button>
 
-            <p id="splitResponseMessage" role="status" aria-live="polite"></p>
+            <button id="clearSearchButton" class="btn btn-light">
+                Clear
+            </button>
+
         </section>
+
+        <!-- Messages -->
+        <p id="pageMessage" role="status" aria-live="polite"></p>
+
+        <!-- Lots table -->
+        <section class="table-section">
+
+            <div class="table-heading">
+                <h2>All Lots</h2>
+                <span id="totalLots">Loading lots...</span>
+            </div>
+
+            <div class="table-container">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Lot ID</th>
+                            <th>Lot Number</th>
+                            <th>Item ID</th>
+                            <th>Quantity</th>
+                            <th>Unit</th>
+                            <th>Status</th>
+                            <th>Supplier ID</th>
+                            <th>Supplier Lot No.</th>
+                            <th>Received At</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="lotsTableBody">
+                        <tr>
+                            <td colspan="10">Loading lots...</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+            </div>
+
+            <!-- Pagination -->
+            <div class="pagination">
+
+                <button id="previousPageButton" class="btn btn-light">
+                    Previous
+                </button>
+
+                <span id="pageInfo">Page 1</span>
+
+                <button id="nextPageButton" class="btn btn-light">
+                    Next
+                </button>
+
+            </div>
+
+        </section>
+
     </main>
 
-    <footer>
-        <p>Production Traceability System</p>
-    </footer>
-    <script src="js/lots.js"></script>
-</body>
+    <!-- New Lot Popup -->
+    <div id="newLotModal" class="modal hidden">
+        <div class="modal-content">
 
+            <div class="modal-heading">
+                <h2>Register New Lot</h2>
+                <button class="close-button" data-close="newLotModal">&times;</button>
+            </div>
+
+            <form id="lotForm">
+
+                <label for="item_id">Item ID</label>
+                <input type="text" id="item_id" required minlength="2">
+
+                <label for="lot_number">Lot Number</label>
+                <input type="text" id="lot_number" required minlength="2">
+
+                <label for="quantity">Quantity</label>
+                <input type="number" id="quantity" min="0.001" step="0.001" required>
+
+                <label for="unit">Unit</label>
+                <select id="unit" required>
+                    <option value="">Select Unit</option>
+                    <option value="kg">Kilograms (kg)</option>
+                    <option value="pcs">Pieces (pcs)</option>
+                    <option value="litre">Litres</option>
+                </select>
+
+                <label for="supplier_id">Supplier ID</label>
+                <input type="text" id="supplier_id">
+
+                <label for="supplier_lot_no">Supplier Lot Number</label>
+                <input type="text" id="supplier_lot_no">
+
+                <p id="responseMessage" role="status" aria-live="polite"></p>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-light" data-close="newLotModal">
+                        Cancel
+                    </button>
+
+                    <button type="submit" class="btn btn-primary">
+                        Register Lot
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    <!-- Split Lot Popup -->
+    <div id="splitLotModal" class="modal hidden">
+        <div class="modal-content">
+
+            <div class="modal-heading">
+                <h2>Split Existing Lot</h2>
+                <button class="close-button" data-close="splitLotModal">&times;</button>
+            </div>
+
+            <label for="splitLotId">Parent Lot ID</label>
+            <input type="text" id="splitLotId">
+
+            <label for="childQuantity1">First Child Quantity</label>
+            <input type="number" id="childQuantity1" min="0.001" step="0.001">
+
+            <label for="childQuantity2">Second Child Quantity</label>
+            <input type="number" id="childQuantity2" min="0.001" step="0.001">
+
+            <p id="splitResponseMessage" role="status" aria-live="polite"></p>
+
+            <div class="modal-actions">
+                <button class="btn btn-light" data-close="splitLotModal">
+                    Cancel
+                </button>
+
+                <button type="button" id="splitLotButton" class="btn btn-primary">
+                    Split Lot
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Merge Lots Popup -->
+    <div id="mergeLotModal" class="modal hidden">
+        <div class="modal-content">
+
+            <div class="modal-heading">
+                <h2>Merge Lots</h2>
+                <button class="close-button" data-close="mergeLotModal">&times;</button>
+            </div>
+
+            <p class="helper-text">
+                Enter at least two source Lot IDs. All lots must have the same
+                Item ID, Unit and Status.
+            </p>
+
+            <label for="mergeLotIds">Source Lot IDs</label>
+            <textarea
+                id="mergeLotIds"
+                rows="4"
+                placeholder="Enter one Lot ID per line"
+            ></textarea>
+
+            <label for="newLotNumber">New Lot Number</label>
+            <input type="text" id="newLotNumber">
+
+            <p id="mergeResponseMessage" role="status" aria-live="polite"></p>
+
+            <div class="modal-actions">
+                <button class="btn btn-light" data-close="mergeLotModal">
+                    Cancel
+                </button>
+
+                <button type="button" id="mergeLotButton" class="btn btn-primary">
+                    Merge Lots
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Lot Details Popup -->
+    <div id="lotDetailsModal" class="modal hidden">
+        <div class="modal-content details-modal">
+
+            <div class="modal-heading">
+                <h2>Lot Details</h2>
+                <button class="close-button" data-close="lotDetailsModal">&times;</button>
+            </div>
+
+            <div id="lotDetailsContent"></div>
+
+            <div class="modal-actions">
+                <button id="editStatusButton" class="btn btn-primary">
+                    Edit Status
+                </button>
+
+                <button class="btn btn-light" data-close="lotDetailsModal">
+                    Close
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Edit Status Popup -->
+    <div id="editStatusModal" class="modal hidden">
+        <div class="modal-content">
+
+            <div class="modal-heading">
+                <h2>Edit Lot Status</h2>
+                <button class="close-button" data-close="editStatusModal">&times;</button>
+            </div>
+
+            <label for="statusSelect">Select Status</label>
+
+            <select id="statusSelect">
+                <option value="available">Available</option>
+                <option value="hold">Hold</option>
+                <option value="released">Released</option>
+                <option value="consumed">Consumed</option>
+            </select>
+
+            <p id="statusResponseMessage" role="status" aria-live="polite"></p>
+
+            <div class="modal-actions">
+                <button class="btn btn-light" data-close="editStatusModal">
+                    Cancel
+                </button>
+
+                <button type="button" id="saveStatusButton" class="btn btn-primary">
+                    Save Status
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="js/lots.js"></script>
+
+</body>
 </html>

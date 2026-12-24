@@ -56,7 +56,7 @@ def get_pagination_params():
 
     if per_page < 1 or per_page > 100:
         raise ValidationError(
-            "per_page must be between 1 and 100"
+            "page must be between 1 and 100"
         )
 
     return page, per_page

@@ -1,143 +1,341 @@
-const lotForm = document.getElementById("lotForm");
-const responseMessage = document.getElementById("responseMessage");
 
-lotForm.addEventListener("submit", async function (event) {
+const API_URL = "http://127.0.0.1:5000/api/v1/lots";
 
-    // Prevent the page from refreshing.
-    event.preventDefault();
+const PAGE_SIZE = 20;
 
-    // Collect form values.
-    const lotData = {
-        item_id: document.getElementById("item_id").value.trim(),
-        lot_number: document.getElementById("lot_number").value.trim(),
-        quantity: document.getElementById("quantity").value,
-        unit: document.getElementById("unit").value,
-        supplier_id: document.getElementById("supplier_id").value.trim() || null,
-        supplier_lot_no: document.getElementById("supplier_lot_no").value.trim() || null
-    };
+let currentPage = 1;
+let totalPages = 1;
+let currentLots = [];
+let currentSearch = null;
 
-    try {
+// Keep frontend-only status changes during this page session.
+const statusOverrides = {};
 
-        // Send data to the Flask API.
-        const response = await fetch("http://127.0.0.1:5000/api/v1/lots", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify(lotData)
+// HTML elements
+const lotsTableBody = document.getElementById("lotsTableBody");
+const totalLots = document.getElementById("totalLots");
+const pageInfo = document.getElementById("pageInfo");
+const pageMessage = document.getElementById("pageMessage");
+
+const searchField = document.getElementById("searchField");
+const searchInput = document.getElementById("searchInput");
+
+const previousPageButton =
+    document.getElementById("previousPageButton");
+
+const nextPageButton =
+    document.getElementById("nextPageButton");
+
+
+// Show messages
+function showMessage(element, message, color = "black") {
+    element.textContent = message;
+    element.style.color = color;
+}
+
+
+// Load lots from Flask API
+async function loadLots() {
+
+    lotsTableBody.innerHTML = `
+        <tr>
+            <td colspan="10">Loading lots...</td>
+        </tr>
+    `;
+
+    showMessage(pageMessage, "");
+
+    const params = new URLSearchParams({
+        page: currentPage,
+        per_page: PAGE_SIZE
+    });
+
+    let url = `${API_URL}/?${params}`;
+
+    // If searching, use the search endpoint.
+    if (currentSearch) {
+        const searchParams = new URLSearchParams({
+            ...Object.fromEntries(params),
+            [currentSearch.field]: currentSearch.value
         });
 
-        const result = await response.json();
-
-        if (response.ok) {
-            responseMessage.textContent =
-                "Lot registered successfully!" ;
-
-            responseMessage.style.color = "green";
-            lotForm.reset();
-            console.log("Lot registered successfully:", result);
-        } else {
-            responseMessage.textContent =
-                result.message || "Failed to register lot.";
-
-            responseMessage.style.color = "red";
-        }
-
-    } catch (error) {
-
-        responseMessage.textContent =
-            "Unable to connect to the server. Please check whether Flask is running.";
-
-        responseMessage.style.color = "red";
-
-        console.error("Error:", error);
-    }
-
-});
-
-// Split an existing lot
-const splitLotButton = document.getElementById("splitLotButton");
-const splitResponseMessage = document.getElementById("splitResponseMessage");
-
-splitLotButton.addEventListener("click", async function () {
-
-    const lotId = document.getElementById("splitLotId").value.trim();
-
-    const quantity1 = Number(
-        document.getElementById("childQuantity1").value
-    );
-
-    const quantity2 = Number(
-        document.getElementById("childQuantity2").value
-    );
-
-    // Validate the input values.
-    if (!lotId || quantity1 <= 0 || quantity2 <= 0 ||
-        !Number.isFinite(quantity1) || !Number.isFinite(quantity2)) {
-
-        splitResponseMessage.textContent =
-            "Please enter a valid Lot ID and both child quantities.";
-
-        splitResponseMessage.style.color = "red";
-        return;
-    }
-
-    // Ask for confirmation before splitting.
-    const confirmed = confirm(
-        `Are you sure you want to split this lot into ${quantity1} and ${quantity2}?`
-    );
-
-    if (!confirmed) {
-        splitResponseMessage.textContent = "Lot split cancelled.";
-        splitResponseMessage.style.color = "black";
-        return;
+        url = `${API_URL}/search?${searchParams}`;
     }
 
     try {
 
-        const response = await fetch(
-            `http://127.0.0.1:5000/api/v1/lots/${encodeURIComponent(lotId)}/split`,
-            {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    parts: [
-                        { quantity: quantity1 },
-                        { quantity: quantity2 }
-                    ]
-                })
-            }
-        );
-
+        const response = await fetch(url);
         const result = await response.json();
 
-        if (response.ok) {
-
-            splitResponseMessage.textContent =
-                `Lot split successfully! Child Lots`;
-
-            splitResponseMessage.style.color = "green";
-
-            console.log("Lot split successfully:", result);
-
-        } else {
-
-            splitResponseMessage.textContent =
-                result.message || "Failed to split lot.";
-
-            splitResponseMessage.style.color = "red";
+        if (!response.ok) {
+            throw new Error(
+                result.message || result.error || "Unable to load lots."
+            );
         }
+
+        currentLots = result.lots.map(lot => ({
+            ...lot,
+            status: statusOverrides[lot.lot_id] ?? lot.status
+        }));
+
+        totalPages = Math.max(result.total_pages, 1);
+
+        renderLots();
+
+        totalLots.textContent =
+            `Total Lots: ${result.total}`;
+
+        pageInfo.textContent =
+            `Page ${result.page} of ${totalPages}`;
+
+        previousPageButton.disabled = currentPage <= 1;
+        nextPageButton.disabled = currentPage >= totalPages;
 
     } catch (error) {
 
-        splitResponseMessage.textContent =
-            "Unable to connect to the server. Please check whether Flask is running.";
+        lotsTableBody.innerHTML = `
+            <tr>
+                <td colspan="10">Failed to load lots.</td>
+            </tr>
+        `;
 
-        splitResponseMessage.style.color = "red";
+        showMessage(pageMessage, error.message, "red");
 
-        console.error("Split error:", error);
+        totalLots.textContent = "Unable to load lots.";
+        pageInfo.textContent = "";
+        
+        console.error("Load lots error:", error);
+    }
+}
+
+
+// Display lots in the table
+function renderLots() {
+
+    lotsTableBody.innerHTML = "";
+
+    if (currentLots.length === 0) {
+
+        lotsTableBody.innerHTML = `
+            <tr>
+                <td colspan="10">No lots found.</td>
+            </tr>
+        `;
+
+        return;
     }
 
+    currentLots.forEach(lot => {
+
+        const row = document.createElement("tr");
+
+        const values = [
+            lot.lot_id,
+            lot.lot_number,
+            lot.item_id,
+            lot.quantity,
+            lot.unit,
+            lot.status,
+            lot.supplier_id,
+            lot.supplier_lot_no,
+            lot.received_at
+                ? new Date(lot.received_at).toLocaleString()
+                : "-"
+        ];
+
+        values.forEach(value => {
+
+            const cell = document.createElement("td");
+
+            cell.textContent =
+                value === null || value === undefined || value === ""
+                    ? "-"
+                    : String(value);
+
+            row.appendChild(cell);
+        });
+
+        // Actions button
+        const actionCell = document.createElement("td");
+
+        const actionButton = document.createElement("button");
+
+        actionButton.textContent = "⋮";
+        actionButton.className = "btn btn-light";
+        actionButton.title = "View lot details";
+
+        actionButton.addEventListener("click", () => {
+            openLotDetails(lot);
+        });
+
+        actionCell.appendChild(actionButton);
+        row.appendChild(actionCell);
+
+        lotsTableBody.appendChild(row);
+    });
+}
+
+
+// Search lots
+document.getElementById("searchButton")
+    .addEventListener("click", function () {
+
+        const field = searchField.value;
+        const value = searchInput.value.trim();
+
+        if (!value) {
+            showMessage(
+                pageMessage,
+                "Please enter a value to search.",
+                "red"
+            );
+            return;
+        }
+
+        currentSearch = {
+            field: field,
+            value: value
+        };
+
+        currentPage = 1;
+
+        loadLots();
+    });
+
+
+// Search when Enter is pressed
+searchInput.addEventListener("keydown", function (event) {
+
+    if (event.key === "Enter") {
+        document.getElementById("searchButton").click();
+    }
 });
+
+
+// Clear search
+document.getElementById("clearSearchButton")
+    .addEventListener("click", function () {
+
+        searchInput.value = "";
+
+        currentSearch = null;
+        currentPage = 1;
+
+        loadLots();
+    });
+
+
+// Previous page
+previousPageButton.addEventListener("click", function () {
+
+    if (currentPage > 1) {
+        currentPage--;
+        loadLots();
+    }
+});
+
+
+// Next page
+nextPageButton.addEventListener("click", function () {
+
+    if (currentPage < totalPages) {
+        currentPage++;
+        loadLots();
+    }
+});
+
+
+// Open popup
+function openModal(modalId) {
+    document.getElementById(modalId).classList.remove("hidden");
+}
+
+
+// Close popup
+function closeModal(modalId) {
+    document.getElementById(modalId).classList.add("hidden");
+}
+
+
+// Close buttons
+document.querySelectorAll("[data-close]").forEach(button => {
+
+    button.addEventListener("click", function () {
+        closeModal(button.dataset.close);
+    });
+});
+
+
+// Open New Lot popup
+document.getElementById("newLotButton")
+    .addEventListener("click", function () {
+        openModal("newLotModal");
+    });
+
+
+// Open Split Lot popup
+document.getElementById("openSplitButton")
+    .addEventListener("click", function () {
+        openModal("splitLotModal");
+    });
+
+
+// Open Merge Lots popup
+document.getElementById("openMergeButton")
+    .addEventListener("click", function () {
+        openModal("mergeLotModal");
+    });
+
+
+// Open lot details
+let selectedLot = null;
+
+function openLotDetails(lot) {
+
+    selectedLot = lot;
+
+    const detailsContent =
+        document.getElementById("lotDetailsContent");
+
+    detailsContent.innerHTML = "";
+
+    const fields = [
+        ["Lot ID", lot.lot_id],
+        ["Lot Number", lot.lot_number],
+        ["Item ID", lot.item_id],
+        ["Quantity", lot.quantity],
+        ["Unit", lot.unit],
+        ["Status", lot.status],
+        ["Supplier ID", lot.supplier_id],
+        ["Supplier Lot Number", lot.supplier_lot_no],
+        ["Received At", lot.received_at]
+    ];
+
+    fields.forEach(([label, value]) => {
+
+        const detailRow = document.createElement("div");
+        detailRow.className = "detail-row";
+
+        const detailLabel = document.createElement("span");
+        detailLabel.className = "detail-label";
+        detailLabel.textContent = label;
+
+        const detailValue = document.createElement("span");
+        detailValue.className = "detail-value";
+        detailValue.textContent =
+            value === null || value === undefined || value === ""
+                ? "-"
+                : String(value);
+
+        detailRow.appendChild(detailLabel);
+        detailRow.appendChild(detailValue);
+
+        detailsContent.appendChild(detailRow);
+    });
+
+    openModal("lotDetailsModal");
+}
+
+
+// Load the first page when the page opens.
+loadLots();
