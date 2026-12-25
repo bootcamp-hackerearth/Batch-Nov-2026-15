@@ -1,0 +1,71 @@
+﻿:root {
+    --primary-color: #173b57;
+    --secondary-color: #245d78;
+    --background-color: #f3f6f9;
+    --card-background: #ffffff;
+    --text-color: #263746;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+    background-color: var(--background-color);
+    color: var(--text-color);
+}
+
+.navbar {
+    background-color: var(--primary-color);
+}
+
+.navbar-brand {
+    font-weight: bold;
+}
+
+.page-content {
+    min-height: 80vh;
+    padding: 35px;
+}
+
+.dashboard h1 {
+    font-size: 2rem;
+    font-weight: 700;
+}
+
+.welcome-text {
+    color: #607080;
+    margin-top: 10px;
+}
+
+.dashboard-card {
+    height: 100%;
+    padding: 25px;
+    background-color: var(--card-background);
+    border-radius: 10px;
+    border: 1px solid #e1e7ed;
+}
+
+.dashboard-card h2 {
+    color: var(--secondary-color);
+    font-size: 1.3rem;
+}
+
+.footer {
+    background-color: var(--primary-color);
+    color: white;
+    padding: 18px;
+}
+
+@media (max-width: 576px) {
+    .page-content {
+        padding: 20px 15px;
+    }
+
+    .dashboard h1 {
+        font-size: 1.5rem;
+    }
+}

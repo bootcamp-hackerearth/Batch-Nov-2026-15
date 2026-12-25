@@ -1,16 +1,27 @@
+
 import os
+from pathlib import Path
 
 from dotenv import load_dotenv
-from flask import Flask
+from flask import Flask, render_template
 from flask_sqlalchemy import SQLAlchemy
 
 load_dotenv()
 
 db = SQLAlchemy()
 
+# Locate the frontend directory at the repository root.
+PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
+FRONTEND_DIR = PROJECT_ROOT / "frontend"
+
 
 def create_app(test_config=None):
-    app = Flask(__name__)
+    app = Flask(
+        __name__,
+        template_folder=str(FRONTEND_DIR / "templates"),
+        static_folder=str(FRONTEND_DIR / "static"),
+        static_url_path="/static",
+    )
 
     app.config["SECRET_KEY"] = os.getenv("SECRET_KEY")
     app.config["SQLALCHEMY_DATABASE_URI"] = os.getenv("DATABASE_URL")
@@ -35,5 +46,9 @@ def create_app(test_config=None):
     app.register_blueprint(shipments_bp)
     app.register_blueprint(trace_bp)
     app.register_blueprint(recall_bp)
+
+    @app.route("/")
+    def dashboard():
+        return render_template("dashboard.html")
 
     return app
