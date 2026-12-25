@@ -645,6 +645,7 @@ document.getElementById("lotForm")
 
 
 // Split an existing lot
+
 document.getElementById("splitLotButton")
     .addEventListener("click", async function () {
 
