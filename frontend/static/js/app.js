@@ -45,3 +45,111 @@ if (lotForm) {
         }
     });
 }
+
+// Add child lot quantity fields dynamically
+const addChildLotButton = document.getElementById("addChildLot");
+const childLotsContainer = document.getElementById("childLots");
+
+if (addChildLotButton && childLotsContainer) {
+    addChildLotButton.addEventListener("click", function () {
+        const childCount = childLotsContainer.querySelectorAll(".child-lot-row").length + 1;
+
+        const row = document.createElement("div");
+        row.className = "row g-2 mb-2 child-lot-row";
+
+        row.innerHTML = `
+            <div class="col">
+                <input
+                    type="number"
+                    class="form-control child-quantity"
+                    min="0.001"
+                    step="0.001"
+                    required
+                    placeholder="Child ${childCount} quantity"
+                >
+            </div>
+            <div class="col-auto">
+                <button
+                    type="button"
+                    class="btn btn-outline-danger remove-child"
+                    aria-label="Remove child lot ${childCount}"
+                >
+                    Remove
+                </button>
+            </div>
+        `;
+
+        childLotsContainer.appendChild(row);
+    });
+
+    childLotsContainer.addEventListener("click", function (event) {
+        if (event.target.classList.contains("remove-child")) {
+            const rows = childLotsContainer.querySelectorAll(".child-lot-row");
+
+            if (rows.length > 2) {
+                event.target.closest(".child-lot-row").remove();
+            }
+        }
+    });
+}
+
+
+// Submit split lot request
+const splitLotForm = document.getElementById("splitLotForm");
+
+if (splitLotForm) {
+    splitLotForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        const message = document.getElementById("splitLotMessage");
+
+        const lotId = document.getElementById("parent_lot_id").value.trim();
+
+        const quantities = Array.from(
+            document.querySelectorAll(".child-quantity")
+        ).map(input => Number(input.value));
+
+        const parts = quantities.map(quantity => ({
+            quantity: quantity
+        }));
+
+        message.textContent = "Splitting lot...";
+        message.className = "mt-4 text-info";
+
+        try {
+            const response = await fetch(
+                `/api/v1/lots/${encodeURIComponent(lotId)}/split`,
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({ parts })
+                }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.error || "Unable to split lot.");
+            }
+
+            message.innerHTML = `
+                <strong>Lot split successfully!</strong>
+                <p>Created child lot IDs:</p>
+                <ul>
+                    ${result.child_lot_ids.map(id => `<li>${id}</li>`).join("")}
+                </ul>
+            `;
+
+            message.className = "mt-4 text-success";
+
+            splitLotForm.reset();
+
+        } catch (error) {
+            message.textContent = error.message;
+            message.className = "mt-4 text-danger";
+        }
+    });
+}
+

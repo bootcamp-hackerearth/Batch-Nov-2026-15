@@ -88,6 +88,86 @@
              aria-live="polite"></div>
 
     </div>
+       
+    <!-- Split Existing Lot -->
+    <div class="form-card mt-4">
+        <h2>Split Existing Lot</h2>
+
+        <p class="text-muted">
+            Divide an available material lot into smaller child lots.
+        </p>
+
+        <form id="splitLotForm">
+
+            <div class="mb-3">
+                <label for="parent_lot_id" class="form-label">
+                    Parent Lot ID *
+                </label>
+
+                <input
+                    type="text"
+                    class="form-control"
+                    id="parent_lot_id"
+                    required
+                    placeholder="Enter existing lot UUID"
+                >
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Child Lot Quantities *</label>
+
+                <div id="childLots">
+
+                    <div class="row g-2 mb-2 child-lot-row">
+                        <div class="col">
+                            <input
+                                type="number"
+                                class="form-control child-quantity"
+                                min="0.001"
+                                step="0.001"
+                                required
+                                placeholder="Child 1 quantity"
+                            >
+                        </div>
+                    </div>
+
+                    <div class="row g-2 mb-2 child-lot-row">
+                        <div class="col">
+                            <input
+                                type="number"
+                                class="form-control child-quantity"
+                                min="0.001"
+                                step="0.001"
+                                required
+                                placeholder="Child 2 quantity"
+                            >
+                        </div>
+                    </div>
+
+                </div>
+
+                <button
+                    type="button"
+                    class="btn btn-outline-secondary mt-2"
+                    id="addChildLot"
+                >
+                    + Add Child Lot
+                </button>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Split Lot
+            </button>
+
+        </form>
+
+        <div
+            id="splitLotMessage"
+            class="mt-4"
+            role="status"
+            aria-live="polite"
+        ></div>
+    </div>
 
 </section>
 {% endblock %}
