@@ -616,7 +616,7 @@ document.getElementById("holdLotButton")
 
         // If the lot is already on hold, release it
         if (currentStatus === "hold") {
-            
+
             const approvalRef = prompt(
                 "Enter the quality approval reference:"
             );
@@ -862,5 +862,6 @@ document.getElementById("splitLotButton")
         }
     });
 
+    
 // Load the first page when the page opens.
 loadLots();
