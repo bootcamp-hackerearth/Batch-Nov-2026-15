@@ -1,4 +1,4 @@
-
+console.log("LOTS.JS LOADED");
 const API_URL = "http://127.0.0.1:5000/api/v1/lots";
 
 const PAGE_SIZE = 20;
@@ -111,7 +111,8 @@ async function loadLots() {
 
 // Display lots in the table
 function renderLots() {
-
+    
+        console.log("Clearing search. Previous search:");
     lotsTableBody.innerHTML = "";
 
     if (currentLots.length === 0) {
@@ -232,7 +233,6 @@ document.getElementById("clearSearchButton")
     .addEventListener("click", function () {
 
         searchInput.value = "";
-
         currentSearch = null;
         currentPage = 1;
 
@@ -385,6 +385,7 @@ document.getElementById("lotForm")
                     result.message || result.error || "Failed to create lot."
                 );
             }
+            console.log("Lot created:", result);
 
             showMessage(
                 pageMessage,
@@ -413,6 +414,6 @@ document.getElementById("lotForm")
             console.error("Create lot error:", error);
         }
     });
-    
+
 // Load the first page when the page opens.
 loadLots();
