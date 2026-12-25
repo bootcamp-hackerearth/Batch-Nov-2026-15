@@ -1,71 +1,328 @@
-﻿:root {
-    --primary-color: #173b57;
-    --secondary-color: #245d78;
-    --background-color: #f3f6f9;
-    --card-background: #ffffff;
-    --text-color: #263746;
+﻿
+/* =================================
+   PRODUCTION TRACER - DARK THEME
+================================= */
+
+:root {
+    --primary: #101b2a;
+    --secondary: #182638;
+    --surface: #1d2d40;
+    --surface-hover: #26394f;
+    --accent: #16b8a6;
+    --accent-hover: #0e988b;
+    --background: #0d1724;
+    --text: #e5edf5;
+    --muted: #9aabba;
+    --border: #304257;
+    --success: #34d399;
+    --warning: #fbbf24;
+    --danger: #fb7185;
+    --radius: 12px;
+    --shadow: 0 4px 15px rgba(0, 0, 0, 0.18);
 }
+
+/* Reset */
 
 * {
     box-sizing: border-box;
+    margin: 0;
+    padding: 0;
 }
 
 body {
-    margin: 0;
-    padding: 0;
-    font-family: Arial, sans-serif;
-    background-color: var(--background-color);
-    color: var(--text-color);
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: var(--background);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.6;
 }
 
+/* Navigation */
+
 .navbar {
-    background-color: var(--primary-color);
+    background: var(--primary) !important;
+    border-bottom: 1px solid var(--border);
+    padding: 15px 0;
 }
 
 .navbar-brand {
-    font-weight: bold;
+    color: #ffffff !important;
+    font-size: 1.3rem;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+}
+
+.nav-link {
+    color: var(--muted) !important;
+    font-weight: 500;
+    margin: 0 5px;
+    transition: color 0.2s ease;
+}
+
+.nav-link:hover,
+.nav-link.active {
+    color: var(--accent) !important;
+}
+
+/* Main layout */
+
+main {
+    min-height: 80vh;
 }
 
 .page-content {
-    min-height: 80vh;
-    padding: 35px;
+    max-width: 1400px;
+    margin: auto;
+    padding: 35px 24px;
 }
 
-.dashboard h1 {
-    font-size: 2rem;
-    font-weight: 700;
+/* Typography */
+
+h1, h2, h3, h4, h5 {
+    color: var(--text);
+    font-weight: 650;
 }
 
-.welcome-text {
-    color: #607080;
-    margin-top: 10px;
+h1 {
+    font-size: 1.85rem;
+    margin-bottom: 8px;
 }
 
-.dashboard-card {
-    height: 100%;
-    padding: 25px;
-    background-color: var(--card-background);
-    border-radius: 10px;
-    border: 1px solid #e1e7ed;
+h2 {
+    font-size: 1.35rem;
+    margin-bottom: 16px;
 }
 
-.dashboard-card h2 {
-    color: var(--secondary-color);
-    font-size: 1.3rem;
+p {
+    color: var(--muted);
 }
 
-.footer {
-    background-color: var(--primary-color);
-    color: white;
+.page-header,
+.dashboard-header {
+    margin-bottom: 28px;
+}
+
+/* Cards */
+
+.card,
+.dashboard-card,
+.stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    transition: 0.2s ease;
+}
+
+.card:hover,
+.dashboard-card:hover,
+.stat-card:hover {
+    background: var(--surface-hover);
+    transform: translateY(-2px);
+}
+
+.card-body {
+    padding: 22px;
+}
+
+/* Forms */
+
+.form-label {
+    color: var(--text);
+    font-weight: 600;
+    margin-bottom: 7px;
+}
+
+.form-control,
+.form-select {
+    min-height: 44px;
+    background: var(--secondary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    padding: 10px 12px;
+}
+
+.form-control::placeholder {
+    color: #8495a8;
+}
+
+.form-control:focus,
+.form-select:focus {
+    background: var(--secondary);
+    color: var(--text);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(22, 184, 166, 0.15);
+}
+
+.form-select option {
+    background: var(--secondary);
+    color: var(--text);
+}
+
+/* Buttons */
+
+.btn {
+    border-radius: 8px;
+    font-weight: 600;
+    padding: 9px 18px;
+}
+
+.btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #071c22;
+}
+
+.btn-primary:hover {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+    color: #ffffff;
+}
+
+.btn-secondary {
+    background: var(--surface-hover);
+    border-color: var(--border);
+    color: var(--text);
+}
+
+/* Tables */
+
+.table {
+    color: var(--text);
+    background: var(--surface);
+    vertical-align: middle;
+    --bs-table-bg: var(--surface);
+    --bs-table-color: var(--text);
+    --bs-table-border-color: var(--border);
+    --bs-table-hover-bg: var(--surface-hover);
+    --bs-table-hover-color: var(--text);
+}
+
+.table thead th {
+    background: var(--secondary);
+    color: var(--accent);
+    border-color: var(--border);
+    white-space: nowrap;
+}
+
+.table td,
+.table th {
+    padding: 13px 15px;
+    border-color: var(--border);
+}
+
+/* Status badges */
+
+.badge {
+    border-radius: 20px;
+    padding: 6px 10px;
+    font-weight: 600;
+}
+
+/* Alerts */
+
+.alert {
+    border: 1px solid var(--border);
+    border-radius: 9px;
+}
+
+/* Links */
+
+a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+a:hover {
+    color: #54e2d0;
+}
+
+/* Footer */
+
+footer {
+    background: var(--primary);
+    border-top: 1px solid var(--border);
+    color: var(--muted);
     padding: 18px;
+    text-align: center;
+    margin-top: 35px;
 }
 
-@media (max-width: 576px) {
+footer p {
+    color: var(--muted);
+    margin: 0;
+}
+
+/* Accessibility */
+
+:focus-visible {
+    outline: 3px solid rgba(22, 184, 166, 0.6);
+    outline-offset: 3px;
+}
+
+/* Responsive */
+
+@media (max-width: 768px) {
     .page-content {
-        padding: 20px 15px;
+        padding: 22px 15px;
     }
 
-    .dashboard h1 {
+    h1 {
         font-size: 1.5rem;
     }
+
+    .card-body {
+        padding: 16px;
+    }
+
+    .table {
+        font-size: 13px;
+    }
 }
+
+
+/* Lots page */
+
+.form-card {
+    background: #1d2d40;
+    border: 1px solid #304257;
+    border-radius: 12px;
+    padding: 28px;
+    max-width: 1000px;
+}
+
+.form-card h2 {
+    color: #e5edf5;
+    font-size: 1.4rem;
+    margin-bottom: 8px;
+}
+
+.form-label {
+    color: #e5edf5;
+    font-weight: 500;
+}
+
+.form-control {
+    background-color: #182638;
+    color: #e5edf5;
+    border: 1px solid #304257;
+    padding: 11px 12px;
+}
+
+.form-control:focus {
+    background-color: #182638;
+    color: #e5edf5;
+    border-color: #16b8a6;
+    box-shadow: 0 0 0 0.2rem rgba(22, 184, 166, 0.15);
+}
+
+.form-control::placeholder {
+    color: #9aabba;
+}
+
+.form-control option {
+    background-color: #182638;
+    color: #e5edf5;
+}
+

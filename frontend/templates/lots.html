@@ -1,0 +1,93 @@
+
+{% extends "base.html" %}
+
+{% block title %}Lots | Production Tracer{% endblock %}
+
+{% block content %}
+<section class="lots-page">
+
+    <div class="page-heading">
+        <h1>Lot Management</h1>
+        <p class="welcome-text">
+            Register new material lots and manage incoming inventory.
+        </p>
+    </div>
+
+    <div class="form-card mt-4">
+        <h2>Create New Lot</h2>
+        <p class="text-muted">
+            Enter the material lot details below.
+        </p>
+
+        <form id="lotForm">
+
+            <div class="row g-3">
+
+                <div class="col-12 col-md-6">
+                    <label for="item_id" class="form-label">Item ID *</label>
+                    <input type="text" class="form-control"
+                           id="item_id" name="item_id" required
+                           placeholder="e.g. DEMO-ITEM-001">
+                </div>
+
+                <div class="col-12 col-md-6">
+                    <label for="lot_number" class="form-label">Lot Number *</label>
+                    <input type="text" class="form-control"
+                           id="lot_number" name="lot_number" required
+                           placeholder="e.g. LOT-001">
+                </div>
+
+                <div class="col-12 col-md-6">
+                    <label for="quantity" class="form-label">Quantity *</label>
+                    <input type="number" class="form-control"
+                           id="quantity" name="quantity"
+                           min="0.001" step="0.001" required
+                           placeholder="Enter quantity">
+                </div>
+
+                <div class="col-12 col-md-6">
+                    <label for="unit" class="form-label">Unit *</label>
+                    <input type="text" class="form-control"
+                           id="unit" name="unit" required
+                           placeholder="e.g. kg, pcs">
+                </div>
+
+                <div class="col-12 col-md-6">
+                    <label for="supplier_id" class="form-label">
+                        Supplier ID <span class="text-muted">(Optional)</span>
+                    </label>
+                    <input type="text" class="form-control"
+                           id="supplier_id" name="supplier_id"
+                           placeholder="Enter supplier ID">
+                </div>
+
+                <div class="col-12 col-md-6">
+                    <label for="supplier_lot_no" class="form-label">
+                        Supplier Lot Number
+                        <span class="text-muted">(Optional)</span>
+                    </label>
+                    <input type="text" class="form-control"
+                           id="supplier_lot_no" name="supplier_lot_no"
+                           placeholder="Enter supplier lot number">
+                </div>
+
+            </div>
+
+            <div class="mt-4">
+                <button type="submit" class="btn btn-primary">
+                    Create Lot
+                </button>
+                <button type="reset" class="btn btn-outline-secondary ms-2">
+                    Clear Form
+                </button>
+            </div>
+
+        </form>
+
+        <div id="lotMessage" class="mt-4" role="status"
+             aria-live="polite"></div>
+
+    </div>
+
+</section>
+{% endblock %}

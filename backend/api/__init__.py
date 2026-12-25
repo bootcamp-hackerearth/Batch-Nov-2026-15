@@ -49,6 +49,10 @@ def create_app(test_config=None):
 
     @app.route("/")
     def dashboard():
-        return render_template("dashboard.html")
+     return render_template("dashboard.html")
+
+    @app.route("/lots")
+    def lots_page():
+     return render_template("lots.html")
 
     return app
