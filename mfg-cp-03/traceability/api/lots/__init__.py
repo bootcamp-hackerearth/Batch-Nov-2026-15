@@ -230,6 +230,10 @@ def split_lot_api(lot_id):
         error = ValidationError("a split needs at least two parts")
         return jsonify(error.to_dict()), 422
 
+    if not isinstance(parts, list) or len(parts) > 10:
+        error = ValidationError("a split can have at most ten parts")
+        return jsonify(error.to_dict()), 422
+
     try:
         with SessionLocal() as session:
 

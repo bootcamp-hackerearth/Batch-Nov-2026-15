@@ -79,6 +79,8 @@
                 <table>
                     <thead>
                         <tr>
+
+                            <th>Select</th>
                             <th>Lot ID</th>
                             <th>Lot Number</th>
                             <th>Item ID</th>
@@ -94,7 +96,7 @@
 
                     <tbody id="lotsTableBody">
                         <tr>
-                            <td colspan="10">Loading lots...</td>
+                            <td colspan="11">Loading lots...</td>
                         </tr>
                     </tbody>
                 </table>
@@ -179,29 +181,49 @@
                 <button class="close-button" data-close="splitLotModal">&times;</button>
             </div>
 
-            <label for="splitLotId">Parent Lot ID</label>
-            <input type="text" id="splitLotId">
+            <!-- Selected parent lot details -->
+            <h3>Selected Lot Details</h3>
+            <div id="splitLotDetails" class="lot-summary">
+                Select a lot to view its details.
+            </div>
 
-            <label for="childQuantity1">First Child Quantity</label>
-            <input type="number" id="childQuantity1" min="0.001" step="0.001">
+            <!-- Number of child lots -->
+            <label for="splitCount">Number of Child Lots</label>
+            <input
+                type="number"
+                id="splitCount"
+                min="2"
+                max="10"
+                step="1"
+            >
+            <!-- Dynamic quantity inputs will appear here -->
+            <div id="splitQuantitiesContainer"></div>
 
-            <label for="childQuantity2">Second Child Quantity</label>
-            <input type="number" id="childQuantity2" min="0.001" step="0.001">
+            <!-- Quantity validation -->
+            <p id="splitQuantitySummary">
+                Enter the quantity for each child lot.
+            </p>
 
             <p id="splitResponseMessage" role="status" aria-live="polite"></p>
 
             <div class="modal-actions">
-                <button class="btn btn-light" data-close="splitLotModal">
+                <button type="button" class="btn btn-light" data-close="splitLotModal">
                     Cancel
                 </button>
 
-                <button type="button" id="splitLotButton" class="btn btn-primary">
+                <button
+                    type="button"
+                    id="splitLotButton"
+                    class="btn btn-primary"
+                    disabled
+                >
                     Split Lot
                 </button>
             </div>
 
         </div>
     </div>
+
 
     <!-- Merge Lots Popup -->
     <div id="mergeLotModal" class="modal hidden">
