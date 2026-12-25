@@ -536,9 +536,22 @@ document.getElementById("splitCount").addEventListener(
 function openLotDetails(lot) {
 
     selectedLot = lot;
+    const holdLotButton = document.getElementById("holdLotButton");
 
-    const detailsContent =
-        document.getElementById("lotDetailsContent");
+    if (lot.status === "hold") {
+        holdLotButton.textContent = "Release Hold";
+        holdLotButton.disabled = false;
+
+    } else if (lot.status === "consumed") {
+        holdLotButton.textContent = "Cannot Hold";
+        holdLotButton.disabled = true;
+
+    } else {
+        holdLotButton.textContent = "Put on Hold";
+        holdLotButton.disabled = false;
+    }
+
+    const detailsContent = document.getElementById("lotDetailsContent");
 
     detailsContent.innerHTML = "";
 
@@ -578,7 +591,108 @@ function openLotDetails(lot) {
 
     openModal("lotDetailsModal");
 }
+// Hold or release the selected lot
+document.getElementById("holdLotButton")
+    .addEventListener("click", async function () {
 
+        if (!selectedLot) {
+            return;
+        }
+
+        const lotId = selectedLot.lot_id;
+        const lotNumber = selectedLot.lot_number;
+        const currentStatus = selectedLot.status;
+
+        // A consumed lot cannot be held or released
+        if (currentStatus === "consumed") {
+            return;
+        }
+
+        let endpoint = "";
+        let requestBody = {};
+        let actionMessage = "";
+        let successMessage = "";
+        let newStatus = "";
+
+        // If the lot is already on hold, release it
+        if (currentStatus === "hold") {
+            
+            const approvalRef = prompt(
+                "Enter the quality approval reference:"
+            );
+
+            if (!approvalRef || !approvalRef.trim()) {
+                return;
+            }
+
+            endpoint = "release";
+            requestBody = {
+                quality_approval_ref: approvalRef.trim()
+            };
+
+            actionMessage = `Are you sure you want to release lot ${lotNumber}?`;
+            successMessage = `Lot ${lotNumber} successfully released.`;
+            newStatus = "released";
+
+        } else {
+
+            endpoint = "hold";
+            requestBody = {};
+
+            actionMessage = `Are you sure you want to put lot ${lotNumber} on hold?`;
+            successMessage = `Lot ${lotNumber} successfully placed on hold.`;
+            newStatus = "hold";
+        }
+
+        const confirmed = confirm(actionMessage);
+
+        if (!confirmed) {
+            return;
+        }
+
+        try {
+            const response = await fetch(
+                `${API_URL}/${lotId}/${endpoint}`,
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(requestBody)
+                }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    result.message || result.error || "Lot status update failed."
+                );
+            }
+
+            showMessage(
+                pageMessage,
+                successMessage,
+                "green"
+            );
+
+            selectedLot.status = newStatus;
+
+            closeModal("lotDetailsModal");
+
+            selectedLot = null;
+
+            await loadLots();
+
+        } catch (error) {
+
+            showMessage(
+                pageMessage,
+                error.message,
+                "red"
+            );
+        }
+    });
 // Create a new lot
 document.getElementById("lotForm")
     .addEventListener("submit", async function (event) {
