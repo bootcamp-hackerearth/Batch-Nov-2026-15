@@ -152,4 +152,43 @@ if (splitLotForm) {
         }
     });
 }
+// Place Lot on Hold
+const holdLotForm = document.getElementById("holdLotForm");
 
+if (holdLotForm) {
+    holdLotForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const lotId = document.getElementById("hold_lot_id").value.trim();
+        const reason = document.getElementById("hold_reason").value.trim();
+        const message = document.getElementById("holdLotMessage");
+
+        try {
+            const response = await fetch(
+                `/api/v1/lots/${encodeURIComponent(lotId)}/hold`,
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({ reason })
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || "Unable to place lot on hold");
+            }
+
+            message.textContent = "Success! Lot has been placed on hold.";
+            message.className = "mt-3 text-success";
+
+            holdLotForm.reset();
+
+        } catch (error) {
+            message.textContent = error.message;
+            message.className = "mt-3 text-danger";
+        }
+    });
+}
