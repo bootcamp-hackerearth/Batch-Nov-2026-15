@@ -351,6 +351,68 @@ function openLotDetails(lot) {
     openModal("lotDetailsModal");
 }
 
+// Create a new lot
+document.getElementById("lotForm")
+    .addEventListener("submit", async function (event) {
 
+        event.preventDefault();
+
+        const lotData = {
+            item_id: document.getElementById("item_id").value.trim(),
+            lot_number: document.getElementById("lot_number").value.trim(),
+            quantity: document.getElementById("quantity").value,
+            unit: document.getElementById("unit").value,
+            supplier_id:
+                document.getElementById("supplier_id").value.trim() || null,
+            supplier_lot_no:
+                document.getElementById("supplier_lot_no").value.trim() || null
+        };
+
+        try {
+
+            const response = await fetch(API_URL, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(lotData)
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    result.message || result.error || "Failed to create lot."
+                );
+            }
+
+            showMessage(
+                pageMessage,
+                "Lot registered successfully!",
+                "green"
+            );
+
+            this.reset();
+
+            closeModal("newLotModal");
+
+            currentSearch = null;
+            searchInput.value = "";
+            currentPage = 1;
+
+            await loadLots();
+
+        } catch (error) {
+
+            showMessage(
+                document.getElementById("responseMessage"),
+                error.message,
+                "red"
+            );
+
+            console.error("Create lot error:", error);
+        }
+    });
+    
 // Load the first page when the page opens.
 loadLots();
