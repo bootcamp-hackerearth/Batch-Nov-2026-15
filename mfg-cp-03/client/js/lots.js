@@ -143,14 +143,29 @@ function renderLots() {
                 : "-"
         ];
 
-        values.forEach(value => {
+        values.forEach((value, index) => {
 
             const cell = document.createElement("td");
 
-            cell.textContent =
-                value === null || value === undefined || value === ""
-                    ? "-"
-                    : String(value);
+            // Special styling for Status column (index 5)
+            if (index === 5) {
+
+                const statusBadge = document.createElement("span");
+
+                const status = (value || "unknown").toLowerCase();
+
+                statusBadge.className = `status-badge status-${status}`;
+                statusBadge.textContent = value || "-";
+
+                cell.appendChild(statusBadge);
+
+            } else {
+
+                cell.textContent =
+                    value === null || value === undefined || value === ""
+                        ? "-"
+                        : String(value);
+            }
 
             row.appendChild(cell);
         });
