@@ -1,0 +1,69 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSS Selectors Assignment</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <header>
+        <h1>Student Profile</h1>
+    </header>
+
+    <!-- Type selector: Navigation -->
+    <nav>
+        <a href="#home">Home</a>
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
+    </nav>
+
+    <main id="main-content">
+
+        <section id="home">
+            <h2>Welcome</h2>
+            <p>This is a student profile page.</p>
+        </section>
+
+        <!-- Class selector: Reusable cards -->
+        <section id="about">
+            <h2>About Students</h2>
+
+            <div class="card">
+                <h3>Student 1</h3>
+                <p>Name: Vetha</p>
+                <p>Course: Computer Science</p>
+            </div>
+
+            <div class="card">
+                <h3>Student 2</h3>
+                <p>Name: Priya</p>
+                <p>Course: Information Technology</p>
+            </div>
+        </section>
+
+        <!-- Attribute selector and form -->
+        <section id="contact">
+            <h2>Contact Form</h2>
+
+            <form>
+                <label for="name">Name:</label>
+                <input type="text" id="name" required>
+
+                <label for="email">Email:</label>
+                <input type="email" id="email" required>
+
+                <button type="submit">Submit</button>
+            </form>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>Student Profile Page</p>
+    </footer>
+
+</body>
+</html>

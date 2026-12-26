@@ -1,0 +1,477 @@
+/*
+Prediction BEFORE testing:
+The ID selector (#special-text) will win
+because ID specificity is higher than class
+and element specificity.
+*/
+
+/* Element selector */
+p {
+    color: blue;
+}
+
+/* Class selector */
+.highlight {
+    color: green;
+}
+
+/* ID selector */
+#special-text {
+    color: red;
+}
+
+/*
+REVERSE THE ORDER
+
+Now reverse the three rules below.
+
+Expected result: The paragraph will STILL be red.
+Reason: ID specificity is higher than class and element selectors.
+Source order cannot override higher specificity.
+*/
+
+/* Reversed order demonstration */
+#special-text {
+    color: red;
+}
+
+.highlight {
+    color: green;
+}
+
+p {
+    color: blue;
+}
+
+
+/*
+Both selectors have equal specificity.
+The second rule wins because it appears last.
+*/
+
+/* First class rule */
+.first,
+.second {
+    font-weight: normal;
+}
+
+/* Second class rule */
+.first,
+.second {
+    font-weight: bold;
+    color: purple;
+}
+
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f4f4f4;
+    margin: 0;
+    padding: 20px;
+}
+
+header {
+    text-align: center;
+    background-color: #222;
+    color: white;
+    padding: 20px;
+}
+
+main {
+    max-width: 800px;
+    margin: 30px auto;
+}
+
+section {
+    background-color: white;
+    padding: 20px;
+    margin-bottom: 20px;
+    border-radius: 8px;
+}
+
+h2 {
+    color: #333;
+}
+
+p {
+    font-size: 18px;
+}
+
+.explanation {
+    color: #555;
+    font-size: 15px;
+}
+
+footer {
+    text-align: center;
+    padding: 15px;
+}
+
+/* 1. TYPE SELECTOR */
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f2f2f2;
+    margin: 0;
+}
+
+/* Style navigation */
+nav {
+    background-color: black;
+    padding: 15px;
+    text-align: center;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin: 15px;
+}
+
+
+/* 2. CLASS SELECTOR */
+
+/* Reusable card design */
+.card {
+    background-color: white;
+    padding: 20px;
+    margin: 15px;
+    border-radius: 8px;
+}
+
+/* 3. ID SELECTOR */
+
+/* ID is used because main-content is unique */
+#main-content {
+    padding: 20px;
+    max-width: 800px;
+    margin: auto;
+}
+
+
+/* 4. ATTRIBUTE SELECTOR */
+
+/* Select all required inputs */
+input[required] {
+    border: 2px solid blue;
+    padding: 10px;
+}
+
+
+/* 5. PSEUDO-CLASS */
+
+/* Link hover effect */
+a:hover {
+    color: orange;
+    text-decoration: underline;
+}
+
+/* Keyboard focus for interactive elements */
+a:focus-visible,
+input:focus-visible,
+button:focus-visible {
+    outline: 3px solid orange;
+    outline-offset: 3px;
+}
+
+/* Button hover */
+button:hover {
+    background-color: green;
+    color: white;
+}
+
+
+/* 6. PSEUDO-ELEMENT */
+
+/* Add content before headings */
+h2::before {
+    content: "★ ";
+    color: blue;
+}
+
+
+/* 7. DESCENDANT SELECTOR */
+
+/* Select paragraphs inside cards */
+.card p {
+    color: gray;
+}
+
+
+/* 8. CHILD SELECTOR */
+
+/* Select direct links inside navigation */
+nav > a {
+    font-weight: bold;
+}
+
+
+/* General styling */
+section {
+    background-color: white;
+    padding: 15px;
+    margin-bottom: 20px;
+    border-radius: 8px;
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+button {
+    background-color: blue;
+    color: white;
+    padding: 10px;
+    border: none;
+    cursor: pointer;
+}
+
+footer {
+    background-color: black;
+    color: white;
+    text-align: center;
+    padding: 10px;
+}
+
+/* =================================
+   TASK 1: CONTENT BOX
+   ================================= */
+
+.content-box {
+    width: 300px;
+    padding: 20px;
+    border: 5px solid red;
+    background-color: lightblue;
+
+    /*
+    OBSERVATION:
+    Width = 300px + 40px padding + 10px border
+    Actual rendered width = 350px.
+
+    This happens because the default box-sizing
+    value is content-box.
+    */
+}
+
+
+/* =================================
+   TASK 2: BORDER BOX
+   ================================= */
+
+.border-box {
+    width: 300px;
+    padding: 20px;
+    border: 5px solid green;
+    background-color: lightgreen;
+
+    box-sizing: border-box;
+
+    /*
+    OBSERVATION:
+    Actual rendered width = 300px.
+
+    Padding and border are included within
+    the specified width because of border-box.
+    */
+}
+
+
+/* =================================
+   TASK 3: UNIVERSAL BOX SIZING
+   ================================= */
+
+/* Apply border-box to every element */
+* {
+    box-sizing: border-box;
+}
+
+.universal-box {
+    width: 300px;
+    padding: 20px;
+    border: 5px solid blue;
+    background-color: lightyellow;
+
+    /*
+    OBSERVATION:
+    Actual rendered width = 300px.
+    Universal border-box applies to this element
+    and all other elements on the page.
+    */
+}
+
+
+/* =================================
+   GENERAL STYLING
+   ================================= */
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f2f2f2;
+    margin: 0;
+}
+
+header {
+    background-color: #222;
+    color: white;
+    text-align: center;
+    padding: 20px;
+}
+
+main {
+    padding: 20px;
+}
+
+section {
+    background-color: white;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+h2 {
+    color: #333;
+}
+
+/* =====================================
+   TASK 1: COMPLETE CSS RESET
+   ===================================== */
+
+/* Apply border-box to every element */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+/* Remove default margin and padding */
+* {
+    margin: 0;
+    padding: 0;
+}
+
+/* Body typography defaults */
+body {
+    font-family: Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    color: #333;
+    background-color: #f4f4f4;
+}
+
+/* Table basics */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    border-spacing: 0;
+}
+
+th,
+td {
+    padding: 12px;
+    text-align: left;
+    border: 1px solid #ccc;
+}
+
+th {
+    background-color: #2563eb;
+    color: white;
+}
+
+caption {
+    font-weight: bold;
+    padding: 10px;
+}
+
+
+/* =====================================
+   TASK 2: MARGIN COLLAPSING
+   ===================================== */
+
+.box-one {
+    background-color: lightblue;
+    padding: 20px;
+    margin-bottom: 30px;
+}
+
+.box-two {
+    background-color: lightgreen;
+    padding: 20px;
+    margin-top: 20px;
+}
+
+/*
+OBSERVATION:
+
+First box margin-bottom = 30px
+Second box margin-top = 20px
+
+Actual gap = 30px, NOT 50px.
+
+The vertical margins collapse.
+The larger margin wins.
+*/
+
+
+/* =====================================
+   TASK 3: HORIZONTAL OVERFLOW
+   ===================================== */
+
+.table-wrapper {
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+.table-wrapper table {
+    min-width: 700px;
+}
+
+/*
+OBSERVATION:
+
+When available screen width is less than
+700px, the table wrapper becomes scrollable.
+
+When available width is sufficient,
+horizontal scrolling is not required.
+*/
+
+
+/* =====================================
+   GENERAL PAGE STYLING
+   ===================================== */
+
+header {
+    background-color: #222;
+    color: white;
+    text-align: center;
+    padding: 25px;
+}
+
+main {
+    max-width: 1000px;
+    margin: 30px auto;
+    padding: 20px;
+}
+
+section {
+    background-color: white;
+    padding: 20px;
+    margin-bottom: 30px;
+}
+
+h2 {
+    margin-bottom: 20px;
+    color: #2563eb;
+}
+
+.note {
+    margin-top: 15px;
+    color: #555;
+}
+
+footer {
+    background-color: #222;
+    color: white;
+    text-align: center;
+    padding: 15px;
+}

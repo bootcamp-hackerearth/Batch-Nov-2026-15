@@ -1,0 +1,45 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assignment 1 - CSS Cascade</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <header>
+        <h1>CSS Cascade - Predicted and Proven</h1>
+        <p>Understanding Specificity and Source Order</p>
+    </header>
+
+    <main>
+        <section>
+            <h2>Task 1 & 2: Specificity Test</h2>
+
+            <p id="special-text" class="highlight">
+                This paragraph tests element, class and ID selectors.
+            </p>
+
+            <p class="explanation">
+                The ID selector wins because it has higher specificity.
+                Changing the order of these rules does not change the winner.
+            </p>
+        </section>
+
+        <section>
+            <h2>Task 3: Source Order Test</h2>
+
+            <p class="first">This paragraph demonstrates source order.</p>
+
+            <p class="second">This paragraph also demonstrates source order.</p>
+
+            <p class="explanation">
+                Both class selectors have equal specificity.
+                Therefore, the rule appearing last wins.
+            </p>
+        </section>
+    </main>
+</body>
+</html>
