@@ -1,6 +1,5 @@
-
 from flask import Flask, jsonify
-
+from flask_cors import CORS
 from extensions import db, migrate
 
 # Import models so Flask-Migrate can detect all tables
@@ -27,6 +26,16 @@ def create_app(test_config=None):
 
     app = Flask(__name__)
 
+    CORS(
+        app,
+        resources={
+            r"/api/*": {
+                "origins": ["http://127.0.0.1:5500"]
+            }
+        },
+        methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+        allow_headers=["Content-Type", "Authorization"]
+    )
     # Load configuration from config.py and .env
     app.config.from_object("config.Config")
 

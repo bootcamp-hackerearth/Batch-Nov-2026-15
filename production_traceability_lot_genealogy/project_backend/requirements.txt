@@ -6,3 +6,4 @@ cryptography
 Flask-Migrate
 python-dotenv
 pytest
+Flask-Cors

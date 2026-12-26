@@ -207,10 +207,10 @@
                         Refresh
                     </button>
 
-                    <button class="btn-primary-custom" id="newLotBtn" type="button">
-                        <i class="bi bi-plus-lg"></i>
-                        New Lot
-                    </button>
+                  <a href="lots.html" class="btn-primary-custom">
+    <i class="bi bi-plus-lg"></i>
+    New Lot
+</a>
 
                 </div>
 
@@ -654,9 +654,6 @@
         alert(action + " will be connected to your Flask backend.");
     };
 
-    document.getElementById("newLotBtn").addEventListener("click", () => {
-        showDemoMessage("New Lot");
-    });
 
     document.getElementById("refreshBtn").addEventListener("click", () => {
         showDemoMessage("Refresh");
