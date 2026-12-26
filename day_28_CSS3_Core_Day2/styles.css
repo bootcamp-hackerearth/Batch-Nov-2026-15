@@ -1,0 +1,170 @@
+
+:root {
+    /* Colour palette: 8 tokens */
+
+    --color-navy: #1e3a5f;
+    --color-blue: #2563eb;
+    --color-white: #ffffff;
+    --color-light: #f4f4f4;
+    --color-dark: #1f2937;
+    --color-gray: #64748b;
+
+
+    --color-overlay: rgba(255, 255, 255, 0.5);
+
+    --color-purple: hsl(260, 70%, 55%);
+
+    /* Spacing tokens */
+    --space-xs: 4px;
+    --space-sm: 8px;
+    --space-md: 16px;
+    --space-lg: 20px;
+    --space-xl: 32px;
+
+    /* Typography tokens */
+    --font-primary: Arial, Helvetica, sans-serif;
+    font-size: 16px;
+
+    --font-h1: 2.5rem;
+    --font-h2: 2rem;
+    --font-h3: 1.5rem;
+    --font-body: 1rem;
+    --font-small: 0.875rem;
+}
+
+
+body {
+    font-family: var(--font-primary);
+    font-size: var(--font-body);
+    line-height: 1.5;
+    margin: 0;
+    padding: var(--space-lg);
+    background-color: var(--color-light);
+    color: var(--color-dark);
+}
+
+
+h1 {
+    font-size: var(--font-h1);
+    line-height: 1.2;
+    color: var(--color-navy);
+}
+
+h2 {
+    font-size: var(--font-h2);
+    line-height: 1.2;
+    color: var(--color-blue);
+}
+
+h3 {
+    font-size: var(--font-h3);
+    line-height: 1.3;
+    color: var(--color-navy);
+}
+
+p {
+    font-size: var(--font-body);
+    line-height: 1.5;
+}
+
+small {
+    font-size: var(--font-small);
+}
+
+
+.gradient-section {
+    background: linear-gradient(
+        135deg,
+        var(--color-navy),
+        var(--color-blue)
+    );
+
+    color: var(--color-white);
+    padding: var(--space-xl);
+    border-radius: var(--space-md);
+    margin: var(--space-lg) 0;
+}
+
+
+.gradient-badge {
+    display: inline-block;
+
+    background: radial-gradient(
+        circle,
+        var(--color-purple),
+        var(--color-blue)
+    );
+
+    color: var(--color-white);
+    padding: var(--space-md);
+    border-radius: 50%;
+}
+
+
+.color-button {
+    background-color: var(--color-blue);
+    color: var(--color-white);
+
+    /* currentColor uses the button's existing text colour.
+       This avoids repeating #ffffff for the border. */
+    border: 2px solid currentColor;
+
+    padding: var(--space-sm) var(--space-md);
+    border-radius: var(--space-xs);
+    cursor: pointer;
+}
+
+
+.overlay-card {
+    background-color: var(--color-overlay);
+    padding: var(--space-lg);
+    border-radius: var(--space-md);
+}
+
+
+.truncate-text {
+    width: 200px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+
+section {
+    background-color: var(--color-white);
+    padding: var(--space-lg);
+    margin: var(--space-lg) 0;
+    border-radius: var(--space-sm);
+}
+
+.parent-em,
+.parent-rem {
+    background-color: lightblue;
+    padding: var(--space-md);
+    margin: var(--space-sm) 0;
+}
+
+.child-em,
+.child-rem {
+    background-color: lightgreen;
+    padding: var(--space-md);
+    margin: var(--space-sm) 0;
+}
+
+.inner-em,
+.inner-rem {
+    background-color: lightyellow;
+    padding: var(--space-md);
+    margin: var(--space-sm) 0;
+}
+
+/* Responsive container */
+
+.container {
+    width: min(90%, 1200px);
+    margin: 0 auto;
+}
+
+.responsive-heading {
+    font-size: clamp(1.5rem, 4vw, 3rem);
+}
