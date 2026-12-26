@@ -1,0 +1,113 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Trainee</title>
+</head>
+<body>
+
+    <header>
+        <h1>Create Trainee</h1>
+        <p>Enter the trainee details below.</p>
+    </header>
+
+    <main>
+        <form action="#" method="post">
+
+            <fieldset>
+                <legend>Trainee Information</legend>
+
+                <!-- Name Field -->
+                <div>
+                    <label for="name">Full Name:</label>
+                    <input
+                        type="text"
+                        id="name"
+                        name="name"
+                        minlength="3"
+                        maxlength="50"
+                        required
+                    >
+                </div>
+
+                <br>
+
+                <!-- Email Field -->
+                <div>
+                    <label for="email">Email:</label>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        required
+                    >
+                </div>
+
+                <br>
+
+                <!-- Score Field -->
+                <div>
+                    <label for="score">Score:</label>
+                    <input
+                        type="number"
+                        id="score"
+                        name="score"
+                        min="0"
+                        max="100"
+                        step="1"
+                        required
+                    >
+                </div>
+
+                <br>
+
+                <!-- Joined Date Field -->
+                <div>
+                    <label for="joined">Joined Date:</label>
+                    <input
+                        type="date"
+                        id="joined"
+                        name="joined"
+                        required
+                    >
+                </div>
+
+                <br>
+
+                <!-- Batch Selection -->
+                <div>
+                    <label for="batch">Select Batch:</label>
+                    <select id="batch" name="batch" required>
+                        <option value="">-- Select Batch --</option>
+                        <option value="POD-15">POD 15</option>
+                        <option value="POD-16">POD 16</option>
+                        <option value="POD-17">POD 17</option>
+                    </select>
+                </div>
+
+                <br>
+
+                <!-- Form Buttons -->
+                <button type="submit">Create Trainee</button>
+                <button type="button">Cancel</button>
+
+                <!--
+                    If the Cancel button's type is omitted,
+                    the default type inside a form is "submit".
+                    This means clicking Cancel would submit the form
+                    instead of simply cancelling the action.
+                -->
+
+            </fieldset>
+
+        </form>
+    </main>
+
+    <footer>
+        <p>Trainee Management System</p>
+    </footer>
+
+</body>
+</html>
