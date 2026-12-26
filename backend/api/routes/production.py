@@ -15,6 +15,71 @@ production_bp = Blueprint(
     url_prefix="/api/v1/production-orders"
 )
 
+@production_bp.route("", methods=["POST"])
+def create_production_order():
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({"error": "A JSON object is required"}), 422
+
+    po_id = data.get("po_id")
+    item_id = data.get("item_id")
+    raw_quantity = data.get("qty_planned")
+
+    if not po_id or not item_id or raw_quantity is None:
+        return jsonify({
+            "error": "po_id, item_id and qty_planned are required"
+        }), 422
+
+    po_id = str(po_id).strip()
+    item_id = str(item_id).strip()
+
+    if not po_id or not item_id:
+        return jsonify({
+            "error": "po_id and item_id cannot be blank"
+        }), 422
+
+    try:
+        quantity = Decimal(str(raw_quantity))
+    except (InvalidOperation, ValueError, TypeError):
+        return jsonify({
+            "error": "qty_planned must be a valid number"
+        }), 422
+
+    if not quantity.is_finite() or quantity <= 0:
+        return jsonify({
+            "error": "qty_planned must be greater than zero"
+        }), 422
+
+    if quantity.as_tuple().exponent < -3:
+        return jsonify({
+            "error": "qty_planned supports at most 3 decimal places"
+        }), 422
+
+    existing_order = db.session.get(ProductionOrder, po_id)
+
+    if existing_order:
+        return jsonify({
+            "error": "Production Order ID already exists"
+        }), 409
+
+    production_order = ProductionOrder(
+        po_id=po_id,
+        item_id=item_id,
+        qty_planned=quantity,
+        qty_good=Decimal("0")
+    )
+
+    try:
+        db.session.add(production_order)
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        raise
+
+    return jsonify({
+        "po_id": production_order.po_id
+    }), 201
+
 
 @production_bp.route("/<string:po_id>/consume", methods=["POST"])
 def consume_lot(po_id):
