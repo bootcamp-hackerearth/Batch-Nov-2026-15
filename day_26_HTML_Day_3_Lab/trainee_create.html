@@ -1,83 +1,55 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Create Trainee</title>
+    <title>Create Trainee - Trainee Management System</title>
+    <link rel="stylesheet" href="css/style.css">
+    
 </head>
 <body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
 
     <header>
-        <h1>Create Trainee</h1>
-        <p>Enter the trainee details below.</p>
+        <h1>Trainee Management System</h1>
+        <nav aria-label="Main navigation">
+            <a href="index.html">Home</a>
+            <a href="trainees.html">Trainees</a>
+            <a href="trainee_create.html" aria-current="page">Create Trainee</a>
+        </nav>
     </header>
 
-    <main>
-        <form action="#" method="post">
+    <main id="main-content" tabindex="-1">
+        <h2>Create Trainee</h2>
+        <p>Enter the new trainee details below.</p>
 
+        <form action="#" method="post">
             <fieldset>
                 <legend>Trainee Information</legend>
 
-                <!-- Name Field -->
-                <div>
+                <div class="form-field">
                     <label for="name">Full Name:</label>
-                    <input
-                        type="text"
-                        id="name"
-                        name="name"
-                        minlength="3"
-                        maxlength="50"
-                        required
-                    >
+                    <input type="text" id="name" name="name"
+                           minlength="3" maxlength="50" required>
                 </div>
 
-                <br>
-
-                <!-- Email Field -->
-                <div>
+                <div class="form-field">
                     <label for="email">Email:</label>
-                    <input
-                        type="email"
-                        id="email"
-                        name="email"
-                        required
-                    >
+                    <input type="email" id="email" name="email" required>
                 </div>
 
-                <br>
-
-                <!-- Score Field -->
-                <div>
+                <div class="form-field">
                     <label for="score">Score:</label>
-                    <input
-                        type="number"
-                        id="score"
-                        name="score"
-                        min="0"
-                        max="100"
-                        step="1"
-                        required
-                    >
+                    <input type="number" id="score" name="score"
+                           min="0" max="100" step="1" required>
                 </div>
 
-                <br>
-
-                <!-- Joined Date Field -->
-                <div>
+                <div class="form-field">
                     <label for="joined">Joined Date:</label>
-                    <input
-                        type="date"
-                        id="joined"
-                        name="joined"
-                        required
-                    >
+                    <input type="date" id="joined" name="joined" required>
                 </div>
 
-                <br>
-
-                <!-- Batch Selection -->
-                <div>
+                <div class="form-field">
                     <label for="batch">Select Batch:</label>
                     <select id="batch" name="batch" required>
                         <option value="">-- Select Batch --</option>
@@ -87,27 +59,11 @@
                     </select>
                 </div>
 
-                <br>
-
-                <!-- Form Buttons -->
                 <button type="submit">Create Trainee</button>
-                <button type="button">Cancel</button>
-
-                <!--
-                    If the Cancel button's type is omitted,
-                    the default type inside a form is "submit".
-                    This means clicking Cancel would submit the form
-                    instead of simply cancelling the action.
-                -->
-
+                <button type="reset">Reset Form</button>
+                <a href="trainees.html">Cancel and return to list</a>
             </fieldset>
-
         </form>
     </main>
-
-    <footer>
-        <p>Trainee Management System</p>
-    </footer>
-
 </body>
 </html>
