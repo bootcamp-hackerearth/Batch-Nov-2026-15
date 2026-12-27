@@ -9,7 +9,7 @@
   <link href="css/styles.css" rel="stylesheet">
 </head>
 <body class="d-flex flex-column min-vh-100">
-  <a class="visually-hidden-focusable p-2 bg-light text-dark" href="#main-content">Skip to main content</a>
+  <a class="visually-hidden-focusable mfg-skip-link p-2 bg-light text-dark" href="#main-content">Skip to main content</a>
 
   <header class="mfg-header py-3">
     <div class="container d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2">
@@ -38,16 +38,16 @@
             <a class="nav-link" href="lots.html">Lots</a>
           </li>
           <li class="nav-item">
-            <a class="nav-link disabled" role="link" aria-disabled="true">Serials</a>
+            <span class="nav-link disabled">Serials <span class="visually-hidden">(planned for Sprint 3)</span></span>
           </li>
           <li class="nav-item">
-            <a class="nav-link disabled" role="link" aria-disabled="true">Shipments</a>
+            <span class="nav-link disabled">Shipments <span class="visually-hidden">(planned for Sprint 3)</span></span>
           </li>
           <li class="nav-item">
-            <a class="nav-link disabled" role="link" aria-disabled="true">Trace</a>
+            <span class="nav-link disabled">Trace <span class="visually-hidden">(planned for Sprint 3)</span></span>
           </li>
           <li class="nav-item">
-            <a class="nav-link disabled" role="link" aria-disabled="true">Recall Scope</a>
+            <span class="nav-link disabled">Recall Scope <span class="visually-hidden">(planned for Sprint 3)</span></span>
           </li>
         </ul>
       </div>
@@ -60,7 +60,7 @@
         <div class="mfg-card p-4">
           <h2 id="welcome-heading" class="h5 mb-2">Shop Floor Traceability Console</h2>
           <p class="mfg-muted mb-0">
-            Base layout shell for Sprint 3 front-end pages. Disabled navigation links will be enabled as each page is wired to the Flask REST API (<code>/api/v1/*</code>).
+            Base layout shell for Sprint 3 front-end pages. Disabled navigation items will become links as each page is wired to the Flask REST API (<code>/api/v1/*</code>).
           </p>
         </div>
       </section>
