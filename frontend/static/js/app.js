@@ -192,3 +192,52 @@ if (holdLotForm) {
         }
     });
 }
+
+// Create Production Order
+const productionOrderForm = document.getElementById("productionOrderForm");
+
+if (productionOrderForm) {
+    productionOrderForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        const message = document.getElementById("productionOrderMessage");
+
+        const productionOrderData = {
+            po_id: document.getElementById("po_id").value.trim(),
+            item_id: document.getElementById("item_id").value.trim(),
+            qty_planned: Number(document.getElementById("qty_planned").value)
+        };
+
+        message.textContent = "Creating production order...";
+        message.className = "mt-3 text-info";
+
+        try {
+            const response = await fetch("/api/v1/production-orders", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(productionOrderData)
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    result.error || "Unable to create production order."
+                );
+            }
+
+            message.textContent =
+                `Production Order created successfully! ID: ${result.po_id}`;
+
+            message.className = "mt-3 text-success";
+
+            productionOrderForm.reset();
+
+        } catch (error) {
+            message.textContent = error.message;
+            message.className = "mt-3 text-danger";
+        }
+    });
+}

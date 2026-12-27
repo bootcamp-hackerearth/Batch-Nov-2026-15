@@ -55,4 +55,8 @@ def create_app(test_config=None):
     def lots_page():
      return render_template("lots.html")
 
+    @app.route("/production")
+    def production_page():
+     return render_template("production.html")
+
     return app

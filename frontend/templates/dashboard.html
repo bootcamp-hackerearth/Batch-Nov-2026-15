@@ -1,9 +1,12 @@
-﻿{% extends "base.html" %}
+﻿
+{% extends "base.html" %}
 
 {% block title %}Dashboard | Production Tracer{% endblock %}
 
 {% block content %}
+
 <section class="dashboard">
+
     <h1>Production Traceability Dashboard</h1>
 
     <p class="welcome-text">
@@ -12,26 +15,42 @@
     </p>
 
     <div class="row g-4 mt-3">
+
+        <!-- Lots Card -->
         <div class="col-12 col-md-6 col-lg-4">
-            <div class="dashboard-card">
-                <h2>Lots</h2>
-                <p>Manage manufacturing material lots.</p>
-            </div>
+            <a href="/lots" class="dashboard-link">
+                <div class="dashboard-card">
+                    <h2>Lots</h2>
+                    <p>Manage manufacturing material lots.</p>
+                    <span>Open Lots &rarr;</span>
+                </div>
+            </a>
         </div>
 
+        <!-- Production Card -->
         <div class="col-12 col-md-6 col-lg-4">
-            <div class="dashboard-card">
-                <h2>Production</h2>
-                <p>Track production orders and material consumption.</p>
-            </div>
+            <a href="/production" class="dashboard-link">
+                <div class="dashboard-card">
+                    <h2>Production</h2>
+                    <p>Manage production orders and material consumption.</p>
+                    <span>Open Production &rarr;</span>
+                </div>
+            </a>
         </div>
 
+        <!-- Traceability Card -->
         <div class="col-12 col-md-6 col-lg-4">
-            <div class="dashboard-card">
-                <h2>Traceability</h2>
-                <p>Trace products through their manufacturing history.</p>
-            </div>
+            <a href="#" class="dashboard-link">
+                <div class="dashboard-card">
+                    <h2>Traceability</h2>
+                    <p>Trace products through their manufacturing history.</p>
+                    <span>Coming Soon</span>
+                </div>
+            </a>
         </div>
+
     </div>
+
 </section>
+
 {% endblock %}
