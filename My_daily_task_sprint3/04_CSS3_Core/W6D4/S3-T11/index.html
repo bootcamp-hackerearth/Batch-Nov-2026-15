@@ -1,0 +1,182 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Student Registration and Results</title>
+
+    <!-- External CSS -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+    <header>
+        <h1>Student Registration Form</h1>
+        <p>Enter your details to register.</p>
+    </header>
+
+    <main>
+
+        <!-- REGISTRATION SECTION -->
+        <section class="card" aria-labelledby="registration-heading">
+
+            <h2 id="registration-heading">Registration Details</h2>
+
+            <!-- Success Message -->
+            <div id="successMessage" class="success-message" role="status" aria-live="polite" hidden>
+                Registration successful! Your details have been submitted.
+            </div>
+
+            <form id="registrationForm" action="#" method="post">
+
+                <div class="form-group">
+                    <label for="name">Full Name:</label>
+                    <input type="text" id="name" name="name"
+                        required minlength="3"
+                        pattern="[A-Za-z ]+"
+                        autocomplete="name"
+                        title="Enter at least 3 letters. Only letters and spaces are allowed.">
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email:</label>
+                    <input type="email" id="email" name="email"
+                        required autocomplete="email">
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">Phone Number:</label>
+                    <input type="tel" id="phone" name="phone"
+                        pattern="[0-9]{10}" required
+                        autocomplete="tel"
+                        title="Enter exactly 10 digits.">
+                </div>
+
+                <div class="form-group">
+                    <label for="age">Age:</label>
+                    <input type="number" id="age" name="age"
+                        min="17" max="30" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="roll">Roll Number:</label>
+                    <input type="text" id="roll" name="roll"
+                        minlength="5" maxlength="10"
+                        pattern="[A-Za-z0-9]+" required
+                        title="Enter 5 to 10 letters or numbers.">
+                </div>
+
+                <div class="form-group">
+                    <label for="gender">Gender:</label>
+                    <select id="gender" name="gender" required>
+                        <option value="">Select Gender</option>
+                        <option value="female">Female</option>
+                        <option value="male">Male</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="course">Course:</label>
+                    <select id="course" name="course" required>
+                        <option value="">Select Course</option>
+                        <option value="cse">Computer Science</option>
+                        <option value="it">Information Technology</option>
+                        <option value="ece">Electronics</option>
+                    </select>
+                </div>
+
+                <div class="button-group">
+                    <button type="submit">Register</button>
+                    <button type="reset">Reset</button>
+                </div>
+
+            </form>
+        </section>
+
+
+        <!-- RESULTS SECTION -->
+        <section class="card" aria-labelledby="results-heading">
+
+            <h2 id="results-heading">Student Results</h2>
+
+            <div class="table-container">
+
+                <table>
+
+                    <caption>Semester Examination Results</caption>
+
+                    <thead>
+                        <tr>
+                            <th rowspan="2" scope="col">Roll No</th>
+                            <th rowspan="2" scope="col">Student Name</th>
+                            <th colspan="3" scope="colgroup">Subject Marks</th>
+                            <th rowspan="2" scope="col">Total</th>
+                        </tr>
+
+                        <tr>
+                            <th scope="col">HTML</th>
+                            <th scope="col">Python</th>
+                            <th scope="col">SQL</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr>
+                            <th scope="row">101</th>
+                            <td>Arun</td>
+                            <td>85</td>
+                            <td>90</td>
+                            <td>88</td>
+                            <td>263</td>
+                        </tr>
+
+                        <tr>
+                            <th scope="row">102</th>
+                            <td>Priya</td>
+                            <td>92</td>
+                            <td>89</td>
+                            <td>95</td>
+                            <td>276</td>
+                        </tr>
+
+                        <tr>
+                            <th scope="row">103</th>
+                            <td>Rahul</td>
+                            <td>78</td>
+                            <td>82</td>
+                            <td>80</td>
+                            <td>240</td>
+                        </tr>
+                    </tbody>
+
+                    <tfoot>
+                        <tr>
+                            <th colspan="2" scope="row">Total Marks</th>
+                            <td>255</td>
+                            <td>261</td>
+                            <td>263</td>
+                            <td>779</td>
+                        </tr>
+                    </tfoot>
+
+                </table>
+
+            </div>
+        </section>
+
+    </main>
+
+
+    <footer>
+        <p>2026 Student Portal. All rights reserved.</p>
+    </footer>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
