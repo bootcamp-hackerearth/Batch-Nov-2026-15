@@ -172,3 +172,212 @@
         padding: 18px;
     }
 }
+
+/* ==========================================
+   TRACEFLOW - HOLD LOT MODAL
+========================================== */
+
+.hold-modal-overlay {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 99999 !important;
+
+    display: none;
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+    background: rgba(15, 23, 42, 0.70);
+    backdrop-filter: blur(5px);
+}
+
+.hold-modal-overlay.active {
+    display: flex !important;
+}
+
+.hold-modal {
+    width: 100%;
+    max-width: 460px;
+    max-height: 90vh;
+    overflow-y: auto;
+
+    background: #ffffff;
+    border-radius: 18px;
+    box-shadow: 0 25px 70px rgba(0, 0, 0, 0.25);
+
+    animation: holdPopup 0.25s ease-out;
+}
+
+@keyframes holdPopup {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.hold-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 24px 26px 10px;
+}
+
+.hold-modal-icon {
+    width: 50px;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #fff4df;
+    color: #d97706;
+    border-radius: 14px;
+    font-size: 23px;
+}
+
+.hold-close {
+    width: 34px;
+    height: 34px;
+    border: none;
+    border-radius: 8px;
+    background: #f1f5f9;
+    color: #64748b;
+    cursor: pointer;
+}
+
+.hold-close:hover {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+.hold-modal-body {
+    padding: 12px 26px 26px;
+}
+
+.hold-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.3px;
+    color: #d97706;
+}
+
+.hold-modal-body h3 {
+    margin: 9px 0;
+    font-size: 24px;
+    font-weight: 700;
+    color: #1e293b;
+}
+
+.hold-description {
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.6;
+    margin-bottom: 20px;
+}
+
+.selected-lot {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 14px;
+    margin-bottom: 22px;
+
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+}
+
+.selected-lot > i {
+    font-size: 22px;
+    color: #d97706;
+}
+
+.selected-lot div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.selected-lot small {
+    color: #64748b;
+    font-size: 11px;
+}
+
+.selected-lot strong {
+    color: #1e293b;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.hold-modal .form-label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #334155;
+}
+
+.hold-modal .form-label span {
+    color: #dc2626;
+}
+
+.hold-modal .form-control {
+    width: 100%;
+    padding: 11px 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    font-size: 13px;
+    box-shadow: none;
+}
+
+.hold-modal .form-control:focus {
+    border-color: #d97706;
+    box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.12);
+}
+
+.hold-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 22px;
+}
+
+.hold-modal-actions button {
+    padding: 10px 17px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.hold-modal-actions .btn-warning {
+    background: #d97706;
+    border-color: #d97706;
+    color: white;
+}
+
+.hold-modal-actions .btn-warning:hover {
+    background: #b45309;
+}
+
+@media (max-width: 480px) {
+    .hold-modal-body {
+        padding: 12px 18px 20px;
+    }
+
+    .hold-modal-header {
+        padding: 18px 18px 10px;
+    }
+
+    .hold-modal-actions {
+        flex-direction: column-reverse;
+    }
+
+    .hold-modal-actions button {
+        width: 100%;
+    }
+}

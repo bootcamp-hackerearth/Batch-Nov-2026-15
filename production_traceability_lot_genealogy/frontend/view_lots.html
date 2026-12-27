@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -7,12 +8,15 @@
 
     <title>Lot Management | TraceFlow</title>
 
+    <!-- Bootstrap 5 -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
           rel="stylesheet">
 
+    <!-- Bootstrap Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
           rel="stylesheet">
 
+    <!-- Custom CSS -->
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/lots.css">
 </head>
@@ -21,11 +25,13 @@
 
 <div class="lot-page">
 
-    <!-- HEADER -->
+    <!-- ================= HEADER ================= -->
+
     <header class="lot-header">
         <div class="container d-flex justify-content-between align-items-center">
 
             <a href="index.html" class="lot-brand">
+
                 <div class="lot-brand-icon">
                     <i class="bi bi-boxes"></i>
                 </div>
@@ -34,6 +40,7 @@
                     <h5>TraceFlow<span>.</span></h5>
                     <small>MANUFACTURING INTELLIGENCE</small>
                 </div>
+
             </a>
 
             <a href="index.html" class="btn btn-outline-secondary btn-sm">
@@ -44,12 +51,17 @@
         </div>
     </header>
 
-    <!-- MAIN CONTENT -->
+
+    <!-- ================= MAIN CONTENT ================= -->
+
     <main class="container py-5">
+
+        <!-- PAGE HEADING -->
 
         <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
 
             <div>
+
                 <div class="text-primary fw-bold small mb-2">
                     LOT MANAGEMENT
                 </div>
@@ -59,6 +71,7 @@
                 <p class="text-muted">
                     View and manage registered manufacturing lots.
                 </p>
+
             </div>
 
             <a href="lots.html" class="btn btn-primary">
@@ -68,15 +81,20 @@
 
         </div>
 
-        <!-- STATUS MESSAGE -->
+
+        <!-- ================= STATUS MESSAGE ================= -->
+
         <div id="lotMessage"
              class="alert d-none"
              role="status"
              aria-live="polite">
         </div>
 
-        <!-- FILTER -->
+
+        <!-- ================= STATUS FILTER ================= -->
+
         <div class="mb-4">
+
             <label for="statusFilter" class="form-label">
                 Filter by Status
             </label>
@@ -86,10 +104,14 @@
                     style="max-width:250px">
 
                 <option value="all">All Lots</option>
+
             </select>
+
         </div>
 
-        <!-- LOT TABLE -->
+
+        <!-- ================= LOT TABLE ================= -->
+
         <section class="form-card">
 
             <div class="table-responsive">
@@ -97,6 +119,7 @@
                 <table class="table table-hover align-middle">
 
                     <thead>
+
                         <tr>
                             <th>Lot Number</th>
                             <th>Item ID</th>
@@ -105,14 +128,17 @@
                             <th>Status</th>
                             <th>Actions</th>
                         </tr>
+
                     </thead>
 
                     <tbody id="lotsTable">
+
                         <tr>
                             <td colspan="6" class="text-center">
                                 Loading lots...
                             </td>
                         </tr>
+
                     </tbody>
 
                 </table>
@@ -124,6 +150,149 @@
     </main>
 
 </div>
+
+
+<!-- ==================================================
+     HOLD LOT MODAL
+================================================== -->
+
+<div class="hold-modal-overlay"
+     id="holdModal"
+     aria-hidden="true">
+
+    <div class="hold-modal"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="holdModalTitle">
+
+        <!-- MODAL HEADER -->
+
+        <div class="hold-modal-header">
+
+            <div class="hold-modal-icon">
+                <i class="bi bi-shield-exclamation"></i>
+            </div>
+
+            <button type="button"
+                    class="hold-close"
+                    id="closeHoldModal"
+                    aria-label="Close popup">
+
+                <i class="bi bi-x-lg"></i>
+
+            </button>
+
+        </div>
+
+
+        <!-- MODAL BODY -->
+
+        <div class="hold-modal-body">
+
+            <span class="hold-label">
+                QUALITY CONTROL
+            </span>
+
+            <h3 id="holdModalTitle">
+                Place Lot on Hold
+            </h3>
+
+            <p class="hold-description">
+                This action will temporarily prevent the lot from
+                being used until the quality issue is resolved.
+            </p>
+
+
+            <!-- SELECTED LOT -->
+
+            <div class="selected-lot">
+
+                <i class="bi bi-box-seam"></i>
+
+                <div>
+
+                    <small>Selected Lot ID</small>
+
+                    <strong id="selectedLotId">-</strong>
+
+                </div>
+
+            </div>
+
+
+            <!-- HOLD FORM -->
+
+            <form id="holdForm">
+
+                <!-- HOLD REASON -->
+
+                <div class="mb-3">
+
+                    <label for="holdReason" class="form-label">
+                        Hold Reason <span>*</span>
+                    </label>
+
+                    <textarea
+                        id="holdReason"
+                        class="form-control"
+                        rows="3"
+                        placeholder="Enter the reason for placing this lot on hold..."
+                        required></textarea>
+
+                </div>
+
+
+                <!-- INSPECTION REFERENCE -->
+
+                <div class="mb-3">
+
+                    <label for="inspectionReference" class="form-label">
+                        Inspection Reference <span>*</span>
+                    </label>
+
+                    <input
+                        type="text"
+                        id="inspectionReference"
+                        class="form-control"
+                        placeholder="Example: QC-INS-001"
+                        required>
+
+                </div>
+
+
+                <!-- MODAL BUTTONS -->
+
+                <div class="hold-modal-actions">
+
+                    <button type="button"
+                            class="btn btn-light"
+                            id="cancelHold">
+
+                        Cancel
+
+                    </button>
+
+                    <button type="submit"
+                            class="btn btn-warning"
+                            id="confirmHold">
+
+                        <i class="bi bi-pause-circle me-1"></i>
+                        Place on Hold
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ================= JAVASCRIPT ================= -->
 
 <script src="js/view_lots.js"></script>
 
