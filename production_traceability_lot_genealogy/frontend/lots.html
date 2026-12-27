@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="MFG-CP-03 goods receipt lot creation form, lot list, and lot split workflow.">
+  <meta name="description" content="MFG-CP-03 goods receipt lot creation form, lot list, lot split, and quality hold workflow.">
   <title>Lots — MFG-CP-03 Production Traceability</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="css/styles.css" rel="stylesheet">
@@ -67,9 +67,9 @@
 
         <p class="small mfg-muted mb-3">Fields marked with <span class="text-danger" aria-hidden="true">*</span> are required.</p>
 
-        <div id="form-alert" class="alert mfg-alert d-none" role="status" aria-live="polite" aria-atomic="true" tabindex="-1"></div>
+        <div id="form-alert" class="alert mfg-alert is-hidden" role="status" aria-live="polite" aria-atomic="true" tabindex="-1"></div>
 
-        <form id="lot-form">
+        <form id="lot-form" class="mfg-form">
           <div class="row g-3">
             <div class="col-12 col-md-4">
               <label for="item-id" class="form-label">Item ID <span class="text-danger" aria-hidden="true">*</span></label>
@@ -148,18 +148,18 @@
           <div>
             <h2 id="lots-list-heading" class="h5 mb-1">Registered Lots</h2>
             <p class="small mfg-muted mb-0">
-              Loaded from <code>GET /api/v1/lots</code>. Use <strong>Copy</strong> for full UUIDs or <strong>Split</strong> to divide eligible lots via <code>POST /api/v1/lots/{lot_id}/split</code>.
+              Loaded from <code>GET /api/v1/lots</code>. Use <strong>Copy</strong> for full UUIDs, <strong>Split</strong> (<code>POST /api/v1/lots/{lot_id}/split</code>), or <strong>Hold</strong> (<code>POST /api/v1/lots/{lot_id}/hold</code>).
             </p>
           </div>
           <button type="button" id="refresh-btn" class="btn btn-sm btn-outline-secondary">Refresh</button>
         </div>
 
-        <div id="table-alert" class="alert mfg-alert d-none" role="status" aria-live="polite" aria-atomic="true" tabindex="-1"></div>
+        <div id="table-alert" class="alert mfg-alert is-hidden" role="status" aria-live="polite" aria-atomic="true" tabindex="-1"></div>
         <div id="copy-status" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></div>
 
         <div class="table-responsive">
           <table class="table table-sm table-striped table-hover align-middle mb-0">
-            <caption class="visually-hidden">List of lots stored in mfg_traceability with UUID copy and split actions</caption>
+            <caption class="visually-hidden">List of lots stored in mfg_traceability with UUID copy, split, and hold actions</caption>
             <thead class="table-light">
               <tr>
                 <th scope="col">Lot ID</th>
@@ -198,7 +198,7 @@
             Parent: <strong id="split-parent-number">-</strong> (<span id="split-parent-qty">-</span>) · UUID: <code id="split-parent-uuid">-</code>
           </p>
 
-          <div id="split-alert" class="alert mfg-alert d-none" role="status" aria-live="polite" aria-atomic="true" tabindex="-1"></div>
+          <div id="split-alert" class="alert mfg-alert is-hidden" role="status" aria-live="polite" aria-atomic="true" tabindex="-1"></div>
 
           <div id="split-step-input">
             <p id="split-parts-help" class="small mfg-muted mb-2">
@@ -220,7 +220,7 @@
 
           <div id="split-step-confirm" class="d-none">
             <h3 id="split-confirm-heading" class="h6 mb-2" tabindex="-1">Confirm Lot Split</h3>
-            <div class="mfg-confirm-box p-3 small mb-3">
+            <div class="mfg-confirm-box small">
               <p class="fw-semibold mb-1">Please verify before submitting:</p>
               <p class="mb-0" id="split-confirm-warning"></p>
             </div>
@@ -230,6 +230,59 @@
             <div class="d-flex justify-content-end gap-2">
               <button type="button" id="split-back-btn" class="btn btn-outline-secondary">Back to Edit</button>
               <button type="button" id="split-confirm-btn" class="btn btn-primary">Confirm Split</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="hold-modal" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="hold-modal-title" aria-describedby="hold-modal-desc" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title h5 mb-0" id="hold-modal-title">Place Lot on Hold</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close place lot on hold dialog"></button>
+        </div>
+
+        <div class="modal-body">
+          <p id="hold-modal-desc" class="small mfg-muted mb-3">
+            Lot: <strong id="hold-lot-number">-</strong> (<span id="hold-lot-qty">-</span>) · Status: <span id="hold-lot-status" class="badge text-bg-light">-</span><br>
+            UUID: <code id="hold-lot-uuid">-</code>
+          </p>
+
+          <div id="hold-alert" class="alert mfg-alert is-hidden" role="status" aria-live="polite" aria-atomic="true" tabindex="-1"></div>
+
+          <div id="hold-step-input">
+            <div class="mb-3">
+              <label for="hold-reason" class="form-label">Hold Reason <span class="text-danger" aria-hidden="true">*</span></label>
+              <textarea class="form-control" id="hold-reason" rows="3" maxlength="255" required
+                placeholder="e.g., Supplier contamination investigation"
+                aria-describedby="hold-reason-help hold-reason-count"></textarea>
+              <div class="d-flex justify-content-between gap-2 mt-1">
+                <div id="hold-reason-help" class="form-text">Required (max 255 characters). Recorded on the hold audit trail.</div>
+                <span id="hold-reason-count" class="form-text text-nowrap" aria-live="polite">0 / 255</span>
+              </div>
+            </div>
+
+            <div class="d-flex justify-content-end gap-2">
+              <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+              <button type="button" id="hold-review-btn" class="btn mfg-btn-danger-solid">Review &amp; Confirm</button>
+            </div>
+          </div>
+
+          <div id="hold-step-confirm" class="d-none">
+            <h3 id="hold-confirm-heading" class="h6 mb-2" tabindex="-1">Confirm Quality Hold</h3>
+            <div class="mfg-confirm-box small">
+              <p class="fw-semibold mb-1">Please verify before submitting:</p>
+              <p class="mb-0" id="hold-confirm-warning"></p>
+            </div>
+
+            <ul id="hold-confirm-list" class="list-group list-group-flush border rounded mb-3 small"></ul>
+
+            <div class="d-flex justify-content-end gap-2">
+              <button type="button" id="hold-back-btn" class="btn btn-outline-secondary">Back to Edit</button>
+              <button type="button" id="hold-confirm-btn" class="btn mfg-btn-danger-solid">Confirm Hold</button>
             </div>
           </div>
         </div>

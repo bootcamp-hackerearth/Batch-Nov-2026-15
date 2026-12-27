@@ -26,15 +26,42 @@ const splitConfirmList = document.getElementById("split-confirm-list");
 const splitBackBtn = document.getElementById("split-back-btn");
 const splitConfirmBtn = document.getElementById("split-confirm-btn");
 
+const holdModalEl = document.getElementById("hold-modal");
+const holdLotNumberEl = document.getElementById("hold-lot-number");
+const holdLotQtyEl = document.getElementById("hold-lot-qty");
+const holdLotStatusEl = document.getElementById("hold-lot-status");
+const holdLotUuidEl = document.getElementById("hold-lot-uuid");
+const holdAlert = document.getElementById("hold-alert");
+const holdStepInput = document.getElementById("hold-step-input");
+const holdReasonInput = document.getElementById("hold-reason");
+const holdReasonCount = document.getElementById("hold-reason-count");
+const holdReviewBtn = document.getElementById("hold-review-btn");
+const holdStepConfirm = document.getElementById("hold-step-confirm");
+const holdConfirmHeading = document.getElementById("hold-confirm-heading");
+const holdConfirmWarning = document.getElementById("hold-confirm-warning");
+const holdConfirmList = document.getElementById("hold-confirm-list");
+const holdBackBtn = document.getElementById("hold-back-btn");
+const holdConfirmBtn = document.getElementById("hold-confirm-btn");
+
 const splitModal =
   typeof bootstrap !== "undefined" && bootstrap.Modal
     ? new bootstrap.Modal(splitModalEl)
     : null;
 
+const holdModal =
+  typeof bootstrap !== "undefined" && bootstrap.Modal
+    ? new bootstrap.Modal(holdModalEl)
+    : null;
+
 let activeSplitLot = null;
 let activeSplitTrigger = null;
 let pendingSplitQuantities = [];
-let pendingTableAlertFocus = false;
+let pendingSplitAlertFocus = false;
+
+let activeHoldLot = null;
+let activeHoldTrigger = null;
+let pendingHoldReason = "";
+let pendingHoldAlertFocus = false;
 
 function showAlert(el, type, message, moveFocus = false) {
   const isError = type === "danger" || type === "warning";
@@ -50,7 +77,7 @@ function showAlert(el, type, message, moveFocus = false) {
 function hideAlert(el) {
   el.setAttribute("role", "status");
   el.setAttribute("aria-live", "polite");
-  el.className = "alert mfg-alert d-none";
+  el.className = "alert mfg-alert is-hidden";
   el.textContent = "";
 }
 
@@ -85,6 +112,23 @@ function splitDisabledReason(lot) {
     return `Cannot split ${label}: no available quantity remaining.`;
   }
   return `Cannot split ${label}: quantity (${formatMilli(qtyMilli)} ${lot?.unit || ""}) is too small to split into 2 positive parts.`.trim();
+}
+
+function canHoldLot(lot) {
+  const status = String(lot?.status || "").toLowerCase();
+  return status === "available" || status === "released";
+}
+
+function holdDisabledReason(lot) {
+  const status = String(lot?.status || "").toLowerCase();
+  const label = lot?.lot_number || lot?.lot_id || "lot";
+  if (status === "hold") {
+    return `Cannot place ${label} on hold: lot is already on hold.`;
+  }
+  if (status === "consumed") {
+    return `Cannot place ${label} on hold: lot is already consumed.`;
+  }
+  return `Cannot place ${label} on hold: unsupported status (${lot?.status || "unknown"}).`;
 }
 
 function statusBadgeClass(status) {
@@ -185,6 +229,9 @@ function appendUuidCell(row, value, lotLabel) {
 
 function appendActionCell(row, lot) {
   const td = document.createElement("td");
+  const group = document.createElement("div");
+  group.className = "d-flex flex-wrap gap-1";
+
   const splitBtn = document.createElement("button");
   splitBtn.type = "button";
   splitBtn.className = "btn btn-sm mfg-btn-split";
@@ -200,7 +247,24 @@ function appendActionCell(row, lot) {
     splitBtn.setAttribute("aria-label", reason);
   }
 
-  td.appendChild(splitBtn);
+  const holdBtn = document.createElement("button");
+  holdBtn.type = "button";
+  holdBtn.className = "btn btn-sm mfg-btn-hold";
+  holdBtn.textContent = "Hold";
+
+  if (canHoldLot(lot)) {
+    holdBtn.setAttribute("aria-label", `Place lot ${lot.lot_number || lot.lot_id} on hold`);
+    holdBtn.addEventListener("click", () => openHoldModal(lot, holdBtn));
+  } else {
+    const reason = holdDisabledReason(lot);
+    holdBtn.disabled = true;
+    holdBtn.title = reason;
+    holdBtn.setAttribute("aria-label", reason);
+  }
+
+  group.appendChild(splitBtn);
+  group.appendChild(holdBtn);
+  td.appendChild(group);
   row.appendChild(td);
 }
 
@@ -376,7 +440,7 @@ function openSplitModal(lot, triggerBtn) {
   activeSplitLot = lot;
   activeSplitTrigger = triggerBtn;
   pendingSplitQuantities = [];
-  pendingTableAlertFocus = false;
+  pendingSplitAlertFocus = false;
 
   hideAlert(splitAlert);
   splitParentNumberEl.textContent = lot.lot_number ?? "-";
@@ -392,6 +456,65 @@ function openSplitModal(lot, triggerBtn) {
 
   showSplitStep("input");
   splitModal.show();
+}
+
+function updateHoldReasonCount() {
+  const len = holdReasonInput.value.length;
+  holdReasonCount.textContent = `${len} / 255`;
+}
+
+function showHoldStep(step) {
+  if (step === "confirm") {
+    holdStepInput.classList.add("d-none");
+    holdStepConfirm.classList.remove("d-none");
+    holdConfirmHeading.focus();
+  } else {
+    holdStepConfirm.classList.add("d-none");
+    holdStepInput.classList.remove("d-none");
+  }
+}
+
+function appendSummaryRow(listEl, labelText, valueText) {
+  const li = document.createElement("li");
+  li.className = "list-group-item d-flex justify-content-between gap-3";
+  const nameSpan = document.createElement("span");
+  nameSpan.className = "mfg-muted";
+  nameSpan.textContent = labelText;
+  const valSpan = document.createElement("strong");
+  valSpan.className = "text-end text-break";
+  valSpan.textContent = valueText;
+  li.appendChild(nameSpan);
+  li.appendChild(valSpan);
+  listEl.appendChild(li);
+}
+
+function openHoldModal(lot, triggerBtn) {
+  if (!holdModal) {
+    showAlert(
+      tableAlert,
+      "danger",
+      "Bootstrap Modal library failed to load. Check your internet connection or reload the page.",
+      true
+    );
+    return;
+  }
+
+  activeHoldLot = lot;
+  activeHoldTrigger = triggerBtn;
+  pendingHoldReason = "";
+  pendingHoldAlertFocus = false;
+
+  hideAlert(holdAlert);
+  holdLotNumberEl.textContent = lot.lot_number ?? "-";
+  holdLotQtyEl.textContent = `${formatMilli(toMilli(lot.quantity))} ${lot.unit || ""}`.trim();
+  holdLotStatusEl.className = `badge ${statusBadgeClass(lot.status)}`;
+  holdLotStatusEl.textContent = lot.status ?? "unknown";
+  holdLotUuidEl.textContent = lot.lot_id ?? "-";
+
+  holdReasonInput.value = "";
+  updateHoldReasonCount();
+  showHoldStep("input");
+  holdModal.show();
 }
 
 function renderEmptyRow(message) {
@@ -450,7 +573,7 @@ function extractErrorMessage(data, status) {
     return data.error || data.message || data.detail;
   }
   if (status === 409) return "Conflict: check lot status (R-02) or duplicate lot number (R-03).";
-  if (status === 422) return "Validation error: check field values and split quantity sum (R-01).";
+  if (status === 422) return "Validation error: check field values and constraints.";
   return `Request failed with HTTP ${status}.`;
 }
 
@@ -504,15 +627,7 @@ splitReviewBtn.addEventListener("click", () => {
 
   splitConfirmList.textContent = "";
   pendingSplitQuantities.forEach((qty, idx) => {
-    const li = document.createElement("li");
-    li.className = "list-group-item d-flex justify-content-between";
-    const nameSpan = document.createElement("span");
-    nameSpan.textContent = `Child Part ${idx + 1}`;
-    const qtySpan = document.createElement("strong");
-    qtySpan.textContent = `${formatMilli(toMilli(qty))} ${unit}`.trim();
-    li.appendChild(nameSpan);
-    li.appendChild(qtySpan);
-    splitConfirmList.appendChild(li);
+    appendSummaryRow(splitConfirmList, `Child Part ${idx + 1}`, `${formatMilli(toMilli(qty))} ${unit}`.trim());
   });
 
   showSplitStep("confirm");
@@ -560,7 +675,7 @@ splitConfirmBtn.addEventListener("click", async () => {
         : [];
     const idsText = childIds.length ? ` Child lot IDs: ${childIds.join(", ")}.` : "";
 
-    pendingTableAlertFocus = true;
+    pendingSplitAlertFocus = true;
     splitModal.hide();
 
     const refresh = await loadLots({ clearAlert: false });
@@ -595,14 +710,144 @@ splitConfirmBtn.addEventListener("click", async () => {
 
 splitModalEl.addEventListener("hidden.bs.modal", () => {
   const trigger = activeSplitTrigger;
-  const focusAlert = pendingTableAlertFocus;
+  const focusAlert = pendingSplitAlertFocus;
 
   activeSplitLot = null;
   activeSplitTrigger = null;
   pendingSplitQuantities = [];
-  pendingTableAlertFocus = false;
+  pendingSplitAlertFocus = false;
   hideAlert(splitAlert);
   showSplitStep("input");
+
+  if (focusAlert) {
+    requestAnimationFrame(() => tableAlert.focus());
+  } else if (trigger && trigger.isConnected && !trigger.disabled) {
+    requestAnimationFrame(() => trigger.focus());
+  }
+});
+
+holdReasonInput.addEventListener("input", updateHoldReasonCount);
+
+holdReviewBtn.addEventListener("click", () => {
+  hideAlert(holdAlert);
+  if (!activeHoldLot) return;
+
+  const reason = holdReasonInput.value.trim();
+  if (!reason) {
+    showAlert(holdAlert, "danger", "Hold reason is required (cannot be blank).", true);
+    return;
+  }
+  if (reason.length > 255) {
+    showAlert(holdAlert, "danger", "Hold reason must be 255 characters or fewer.", true);
+    return;
+  }
+
+  pendingHoldReason = reason;
+  const lotLabel = activeHoldLot.lot_number || activeHoldLot.lot_id;
+  holdConfirmWarning.textContent =
+    `Confirming will set ${lotLabel} to status "hold" and create a hold record. ` +
+    "Held lots cannot be consumed, split, merged, or shipped until released (R-02).";
+
+  holdConfirmList.textContent = "";
+  appendSummaryRow(holdConfirmList, "Lot Number", lotLabel);
+  appendSummaryRow(
+    holdConfirmList,
+    "Quantity",
+    `${formatMilli(toMilli(activeHoldLot.quantity))} ${activeHoldLot.unit || ""}`.trim()
+  );
+  appendSummaryRow(holdConfirmList, "Hold Reason", pendingHoldReason);
+
+  showHoldStep("confirm");
+});
+
+holdBackBtn.addEventListener("click", () => {
+  hideAlert(holdAlert);
+  showHoldStep("input");
+  holdReasonInput.focus();
+});
+
+holdConfirmBtn.addEventListener("click", async () => {
+  if (!activeHoldLot || !pendingHoldReason) return;
+  hideAlert(holdAlert);
+
+  const lotRef = activeHoldLot;
+  const reasonText = pendingHoldReason;
+
+  holdConfirmBtn.disabled = true;
+  holdBackBtn.disabled = true;
+  holdConfirmBtn.textContent = "Placing Hold...";
+
+  try {
+    const response = await fetch(
+      `${API_BASE}/lots/${encodeURIComponent(lotRef.lot_id)}/hold`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reason: reasonText }),
+      }
+    );
+    const data = await parseJsonSafe(response);
+
+    if (!response.ok) {
+      const msg = extractErrorMessage(data, response.status);
+      showAlert(holdAlert, "danger", `HTTP ${response.status} — ${msg}`, true);
+      return;
+    }
+
+    const holdIdText = data?.hold_id ? ` Hold ID: ${data.hold_id}.` : "";
+    const statusText = data?.status ? ` Status is now "${data.status}".` : "";
+
+    pendingHoldAlertFocus = true;
+    holdModal.hide();
+
+    const refresh = await loadLots({ clearAlert: false });
+    if (refresh.ok) {
+      showAlert(
+        tableAlert,
+        "success",
+        `Lot ${lotRef.lot_number} placed on hold.${statusText}${holdIdText}`,
+        false
+      );
+    } else {
+      showAlert(
+        tableAlert,
+        "warning",
+        `Lot ${lotRef.lot_number} hold succeeded on the server, but refreshing the table failed (${refresh.error}). Click Refresh to view updated rows.${holdIdText}`,
+        false
+      );
+    }
+  } catch (err) {
+    showAlert(
+      holdAlert,
+      "danger",
+      `Network error reaching ${API_BASE}/lots/${lotRef.lot_id}/hold: ${err.message}. Confirm Flask is running.`,
+      true
+    );
+  } finally {
+    holdConfirmBtn.disabled = false;
+    holdBackBtn.disabled = false;
+    holdConfirmBtn.textContent = "Confirm Hold";
+  }
+});
+
+holdModalEl.addEventListener("shown.bs.modal", () => {
+  if (!holdStepInput.classList.contains("d-none")) {
+    holdReasonInput.focus();
+  }
+});
+
+holdModalEl.addEventListener("hidden.bs.modal", () => {
+  const trigger = activeHoldTrigger;
+  const focusAlert = pendingHoldAlertFocus;
+
+  activeHoldLot = null;
+  activeHoldTrigger = null;
+  pendingHoldReason = "";
+  pendingHoldAlertFocus = false;
+  holdReasonInput.value = "";
+  updateHoldReasonCount();
+  hideAlert(holdAlert);
+  showHoldStep("input");
 
   if (focusAlert) {
     requestAnimationFrame(() => tableAlert.focus());
