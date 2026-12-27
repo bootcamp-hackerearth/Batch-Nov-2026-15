@@ -1,0 +1,128 @@
+
+body {
+    background-color: #f5f7fb;
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
+}
+
+.page-header h2 {
+    color: #1e293b;
+}
+
+.back-link {
+    text-decoration: none;
+    color: #2563eb;
+    font-weight: 500;
+}
+
+.back-link:hover {
+    text-decoration: underline;
+}
+
+.card {
+    border: none;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.card-header {
+    padding: 16px 20px;
+    background-color: #ffffff;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.detail-label {
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.detail-value {
+    color: #1e293b;
+    font-weight: 600;
+    margin-top: 5px;
+}
+
+.child-lot-card {
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 16px;
+    background-color: #ffffff;
+}
+
+.child-lot-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+}
+
+.child-lot-heading h6 {
+    font-weight: 700;
+    color: #334155;
+}
+
+.quantity-summary {
+    background-color: #eff6ff;
+    border: 1px solid #bfdbfe;
+    padding: 20px;
+    border-radius: 10px;
+}
+
+#quantityMessage {
+    font-weight: 600;
+}
+
+.quantity-valid {
+    color: #15803d;
+}
+
+.quantity-invalid {
+    color: #dc2626;
+}
+
+.quantity-pending {
+    color: #b45309;
+}
+
+.form-label {
+    color: #334155;
+}
+
+.form-control,
+.form-select {
+    border-radius: 7px;
+    padding: 10px;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 0.2rem rgba(37, 99, 235, 0.12);
+}
+
+button {
+    border-radius: 7px !important;
+}
+
+footer {
+    margin-top: 40px;
+}
+
+@media (max-width: 576px) {
+
+    .page-header h2 {
+        font-size: 23px;
+    }
+
+    .child-lot-card {
+        padding: 14px;
+    }
+
+    .card-header {
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+}
