@@ -14,6 +14,10 @@ const holdState = {
   lotId: "",
 };
 
+const releaseState = {
+  lotId: "",
+};
+
 let splitPartCounter = 0;
 let suppressResetClear = false;
 let toastHideTimer = null;
@@ -84,6 +88,18 @@ function showHoldModalError(message) {
 
 function clearHoldModalError() {
   const alertEl = document.getElementById("holdModalAlert");
+  alertEl.className = "alert alert-danger d-none py-2 small";
+  alertEl.textContent = "";
+}
+
+function showReleaseModalError(message) {
+  const alertEl = document.getElementById("releaseModalAlert");
+  alertEl.className = "alert alert-danger py-2 small";
+  alertEl.textContent = message;
+}
+
+function clearReleaseModalError() {
+  const alertEl = document.getElementById("releaseModalAlert");
   alertEl.className = "alert alert-danger d-none py-2 small";
   alertEl.textContent = "";
 }
@@ -235,6 +251,7 @@ function renderLots(lots, totalCount, highlightLotId = "") {
     const isUsableStatus = statusClean === "available" || statusClean === "released";
     const canSplit = isUsableStatus && isWholeParent && qtyNum >= 2;
     const canHold = isUsableStatus;
+    const canRelease = statusClean === "hold";
 
     // 1. Lot ID
     const tdId = document.createElement("td");
@@ -312,6 +329,23 @@ function renderLots(lots, totalCount, highlightLotId = "") {
       holdBtn.title = `Cannot hold a lot with status "${statusClean || "unknown"}".`;
     }
     btnGroup.appendChild(holdBtn);
+
+    const releaseBtn = document.createElement("button");
+    releaseBtn.type = "button";
+    releaseBtn.className = "btn btn-sm btn-outline-release";
+    releaseBtn.textContent = "Release";
+    releaseBtn.setAttribute("aria-label", `Release lot ${lot.lot_id} from hold`);
+    releaseBtn.disabled = !canRelease;
+    if (canRelease) {
+      releaseBtn.addEventListener("click", () => openReleaseModal(lot));
+    } else if (statusClean === "released") {
+      releaseBtn.title = "Lot is already released.";
+    } else if (statusClean === "consumed" || statusClean === "depleted") {
+      releaseBtn.title = `Cannot release a ${statusClean} lot.`;
+    } else {
+      releaseBtn.title = "Only lots on hold can be released (F-08).";
+    }
+    btnGroup.appendChild(releaseBtn);
 
     tdActions.appendChild(btnGroup);
     tr.appendChild(tdActions);
@@ -685,6 +719,67 @@ async function handleHoldLotSubmit(event) {
   }
 }
 
+/* ---------- S3-T15: Release Lot modal helpers ---------- */
+
+function openReleaseModal(lot) {
+  clearStatus();
+  clearReleaseModalError();
+
+  releaseState.lotId = lot.lot_id;
+  document.getElementById("releaseLotId").value = lot.lot_id;
+  document.getElementById("releaseLotInfo").textContent =
+    `Lot: ${lot.lot_id} (${lot.lot_number || lot.lot_id}) — ` +
+    `${formatQuantity(lot.quantity, lot.unit)} [${lot.status || "unknown"}]`;
+  document.getElementById("qaApprovalRef").value = "";
+
+  const modalEl = document.getElementById("releaseLotModal");
+  bootstrap.Modal.getOrCreateInstance(modalEl).show();
+}
+
+async function handleReleaseLotSubmit(event) {
+  event.preventDefault();
+  clearReleaseModalError();
+
+  const form = event.currentTarget;
+  if (!form.checkValidity()) {
+    form.reportValidity();
+    return;
+  }
+
+  const qaRef = document.getElementById("qaApprovalRef").value.trim();
+  if (qaRef.length < 3) {
+    showReleaseModalError("Please enter a QA approval reference (at least 3 characters).");
+    return;
+  }
+
+  const lotId = releaseState.lotId;
+  const confirmBtn = document.getElementById("confirmReleaseBtn");
+  confirmBtn.disabled = true;
+
+  try {
+    const res = await apiRequest(`/lots/${encodeURIComponent(lotId)}/release`, {
+      method: "POST",
+      body: JSON.stringify({ qa_approval_ref: qaRef }),
+    });
+
+    if (!res.ok) {
+      const prefix = res.status ? `Error (${res.status}): ` : "";
+      showReleaseModalError(prefix + extractError(res.data, res.status));
+      return;
+    }
+
+    const modalEl = document.getElementById("releaseLotModal");
+    bootstrap.Modal.getOrCreateInstance(modalEl).hide();
+
+    const newStatus = res.data?.status || "released";
+    showStatus(`Lot ${lotId} released with status "${newStatus}". QA Ref: ${qaRef}`, "success");
+    showSuccessToast("Lot Released", `${lotId} · ${qaRef}`);
+    await loadLots(lotId);
+  } finally {
+    confirmBtn.disabled = false;
+  }
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   const createForm = document.getElementById("createLotForm");
   const qtyInput = document.getElementById("quantity");
@@ -718,6 +813,12 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("splitLotModal").addEventListener("shown.bs.modal", () => {
     const firstInput = document.querySelector("#splitPartsContainer input");
     if (firstInput) firstInput.focus();
+  });
+
+  document.getElementById("releaseLotForm").addEventListener("submit", handleReleaseLotSubmit);
+  document.getElementById("qaApprovalRef").addEventListener("input", clearReleaseModalError);
+  document.getElementById("releaseLotModal").addEventListener("shown.bs.modal", () => {
+    document.getElementById("qaApprovalRef").focus();
   });
 
   document.getElementById("holdLotForm").addEventListener("submit", handleHoldLotSubmit);

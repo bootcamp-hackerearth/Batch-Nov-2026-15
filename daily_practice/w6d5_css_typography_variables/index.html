@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>W6D5 · Typography, Positioning &amp; Themes</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">MFG-CP-03 · W6D5 Style Lab</div>
+      <div class="header-actions">
+        <nav class="top-nav" aria-label="Lab sections">
+          <a href="#typography">Typography</a>
+          <a href="#themes">Variables</a>
+          <a href="#badges">Positioning</a>
+          <a href="#scroll">Sticky Check</a>
+        </nav>
+        <button type="button" id="themeToggle" class="btn btn-theme" aria-pressed="false">
+          Dark Mode
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="typography" class="card">
+      <span class="corner-ribbon">S3-T14</span>
+      <h1>Typography, Positioning &amp; CSS Variables</h1>
+      <p class="muted">
+        Font stack: <code>--font-sans</code> for UI headings/prose and
+        <code>--font-mono</code> for lot IDs, quantities, and hex tokens.
+      </p>
+      <p>
+        Body text sits at <code>1rem</code> with <code>line-height: 1.55</code>, while the
+        main heading scales smoothly across screen widths using <code>clamp()</code>.
+      </p>
+      <div class="btn-row">
+        <a class="btn btn-primary" href="../../frontend/lots.html">Open Lots UI</a>
+        <a class="btn btn-outline" href="../../frontend/index.html">Open Overview</a>
+        <a class="text-link" href="#scroll">Jump to sticky scroll test &darr;</a>
+      </div>
+    </section>
+
+    <section id="themes" class="card">
+      <h2>Theme Palette (CSS Variables)</h2>
+      <p class="muted">
+        Click <strong>Dark Mode</strong> in the sticky header — toggling
+        <code>data-theme="dark"</code> on <code>&lt;html&gt;</code> swaps every color token
+        below without reloading the page.
+      </p>
+      <div class="swatch-grid">
+        <div class="swatch">
+          <div class="swatch-color" style="background-color: var(--bg-header);"></div>
+          <div class="swatch-meta">--bg-header</div>
+        </div>
+        <div class="swatch">
+          <div class="swatch-color" style="background-color: var(--accent);"></div>
+          <div class="swatch-meta">--accent</div>
+        </div>
+        <div class="swatch">
+          <div class="swatch-color" style="background-color: var(--bg-page);"></div>
+          <div class="swatch-meta">--bg-page</div>
+        </div>
+        <div class="swatch">
+          <div class="swatch-color" style="background-color: var(--badge-bg);"></div>
+          <div class="swatch-meta">--badge-bg</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="badges" class="card">
+      <h2>Positioned Badges &amp; Interactive Transitions</h2>
+      <p class="muted">
+        The pill badge on the top-right corner of every card uses <code>position: absolute</code>
+        inside a <code>position: relative</code> card. The counter below uses the same pattern on a button.
+      </p>
+      <div class="btn-row">
+        <span class="badge-anchor">
+          <button type="button" id="ackBtn" class="btn btn-primary">
+            Quality Alerts
+          </button>
+          <span id="alertCountBadge" class="notif-badge" aria-label="3 unread quality alerts">3</span>
+        </span>
+        <button type="button" id="resetBadgeBtn" class="btn btn-outline">Reset Count</button>
+      </div>
+      <p class="muted" style="margin-top: 0.9rem; margin-bottom: 0;">
+        Hover over cards, links, and buttons—or press <code>Tab</code>—to check smooth transitions and the focus ring.
+      </p>
+    </section>
+
+    <section id="scroll" class="card">
+      <h2>Sticky Header Scroll Check</h2>
+      <p class="muted">Scroll down this checklist and notice the header stays pinned at the top.</p>
+      <ol class="scroll-demo-list">
+        <li><strong>W6D1:</strong> Semantic HTML5 structure, landmarks, and local SVGs.</li>
+        <li><strong>W6D2:</strong> Validated forms, grouped table headers, and totals.</li>
+        <li><strong>W6D3:</strong> Keyboard access, live regions, and WCAG contrast checks.</li>
+        <li><strong>W6D4:</strong> CSS selectors, <code>border-box</code> sizing, and feedback toggles.</li>
+        <li><strong>W6D5:</strong> Typography scale, light/dark CSS variables, sticky header, positioned badges, and transitions.</li>
+        <li><strong>S3-T15:</strong> Lot release modal (<code>qa_approval_ref</code>) verified live on Flask <code>:5000</code>.</li>
+        <li><strong>Next (W7D1):</strong> Flexbox lab + Production Order Consume action (<code>S3-T18</code>).</li>
+        <li><strong>Next (W7D2):</strong> CSS Grid lab + Serial registration page (<code>S3-T21</code>).</li>
+        <li><strong>Next (W7D3):</strong> Responsive media queries + Shipments page (<code>S3-T24</code>).</li>
+        <li><strong>Next (W7D4):</strong> Bootstrap 5 utilities + Backward Trace table (<code>S3-T27</code>).</li>
+      </ol>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    W6D5 Lab (S3-T14) · Rajnish Kumar · Pod 15
+  </footer>
+
+  <script>
+    const root = document.documentElement;
+    const toggleBtn = document.getElementById("themeToggle");
+    const storageKey = "w6d5_theme";
+
+    function applyTheme(theme) {
+      const isDark = theme === "dark";
+      if (isDark) {
+        root.setAttribute("data-theme", "dark");
+        toggleBtn.textContent = "Light Mode";
+        toggleBtn.setAttribute("aria-pressed", "true");
+      } else {
+        root.removeAttribute("data-theme");
+        toggleBtn.textContent = "Dark Mode";
+        toggleBtn.setAttribute("aria-pressed", "false");
+      }
+    }
+
+    const saved = localStorage.getItem(storageKey);
+    if (saved) applyTheme(saved);
+
+    toggleBtn.addEventListener("click", () => {
+      const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      applyTheme(next);
+      localStorage.setItem(storageKey, next);
+    });
+
+    let count = 3;
+    const badge = document.getElementById("alertCountBadge");
+    document.getElementById("ackBtn").addEventListener("click", () => {
+      if (count > 0) count -= 1;
+      badge.textContent = String(count);
+      badge.setAttribute("aria-label", `${count} unread quality alerts`);
+      badge.style.display = count === 0 ? "none" : "inline-flex";
+    });
+    document.getElementById("resetBadgeBtn").addEventListener("click", () => {
+      count = 3;
+      badge.textContent = "3";
+      badge.setAttribute("aria-label", "3 unread quality alerts");
+      badge.style.display = "inline-flex";
+    });
+  </script>
+</body>
+</html>

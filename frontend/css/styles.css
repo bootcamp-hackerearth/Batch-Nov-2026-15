@@ -651,3 +651,32 @@ main {
     background-color: #dcfce7;
   }
 }
+/* Release button theme (matches .status-released #075985) */
+.btn-outline-release {
+  color: #075985;
+  border-color: #075985;
+  font-weight: 600;
+}
+
+.btn-outline-release:hover,
+.btn-outline-release:active,
+.btn-outline-release:focus-visible {
+  background-color: #075985 !important;
+  border-color: #075985 !important;
+  color: #ffffff !important;
+}
+
+.btn-release {
+  background-color: #075985;
+  border-color: #075985;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.btn-release:hover,
+.btn-release:active,
+.btn-release:focus-visible {
+  background-color: #0c4a6e !important;
+  border-color: #0c4a6e !important;
+  color: #ffffff !important;
+}

@@ -361,6 +361,55 @@
     </div>
   </div>
 
+  <!-- Release Lot Modal (S3-T15) -->
+  <div
+    class="modal fade"
+    id="releaseLotModal"
+    tabindex="-1"
+    aria-labelledby="releaseLotModalLabel"
+    aria-hidden="true"
+  >
+    <div class="modal-dialog modal-dialog-centered">
+      <form id="releaseLotForm" class="modal-content">
+        <div class="modal-header modal-header-slate">
+          <h2 class="modal-title h5 fw-bold" id="releaseLotModalLabel">Release Lot from Hold</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="releaseLotId">
+          <p id="releaseLotInfo" class="mb-2 fw-semibold"></p>
+          <p class="small text-muted-custom mb-3">
+            A QA approval reference is required to release a lot from hold (F-08).
+            Existing genealogy trace records remain unchanged.
+          </p>
+
+          <div id="releaseModalAlert" class="alert alert-danger d-none py-2 small" role="alert"></div>
+
+          <div class="mb-1">
+            <label for="qaApprovalRef" class="form-label fw-medium small">QA Approval Reference <span class="text-danger">*</span></label>
+            <input
+              type="text"
+              class="form-control"
+              id="qaApprovalRef"
+              name="qa_approval_ref"
+              required
+              minlength="3"
+              maxlength="100"
+              placeholder="e.g. QA-2026-041"
+              aria-describedby="qaApprovalHelp"
+            >
+            <div id="qaApprovalHelp" class="form-text">
+              Required reference (3 to 100 characters) confirming quality sign-off.
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" id="confirmReleaseBtn" class="btn btn-release">Confirm Release</button>
+        </div>
+      </form>
+    </div>
+  </div>
   <footer class="app-footer py-3 mt-auto">
     <div class="container d-flex flex-column flex-sm-row justify-content-between gap-2">
       <span>MFG-CP-03 &middot; Production Traceability &amp; Lot Genealogy</span>
