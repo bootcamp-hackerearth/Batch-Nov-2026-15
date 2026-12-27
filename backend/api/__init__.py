@@ -5,11 +5,12 @@ from pathlib import Path
 from dotenv import load_dotenv
 from flask import Flask, render_template
 from flask_sqlalchemy import SQLAlchemy
+from flask_migrate import Migrate
 
 load_dotenv()
 
 db = SQLAlchemy()
-
+migrate = Migrate()
 # Locate the frontend directory at the repository root.
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 FRONTEND_DIR = PROJECT_ROOT / "frontend"
@@ -31,6 +32,7 @@ def create_app(test_config=None):
         app.config.update(test_config)
 
     db.init_app(app)
+    migrate.init_app(app, db)
 
     from api import models
     from api.routes.lots import lots_bp

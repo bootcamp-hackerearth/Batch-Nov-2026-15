@@ -1,77 +1,200 @@
 
 {% extends "base.html" %}
 
-{% block title %}Production Orders | Production Tracer{% endblock %}
+{% block title %}Production Management | Production Tracer{% endblock %}
 
 {% block content %}
+<div class="container-fluid py-4">
 
-<div class="page-header mb-4">
-    <h1>Production Orders</h1>
-    <p class="text-muted">
-        Create and manage manufacturing production orders.
-    </p>
+    <!-- Page Heading -->
+    <div class="mb-4">
+        <h2 class="fw-bold">Production Management</h2>
+        <p class="text-secondary">
+            Create production orders and record material consumption.
+        </p>
+    </div>
+
+    <div class="row g-4">
+
+        <!-- Create Production Order -->
+        <div class="col-12 col-xl-6">
+            <div class="card h-100">
+                <div class="card-body p-4">
+
+                    <h4 class="fw-semibold mb-2">Create Production Order</h4>
+                    <p class="text-secondary mb-4">
+                        Create a production order by linking it to an existing
+                        available material lot.
+                    </p>
+
+                    <form id="productionOrderForm">
+
+                        <div class="mb-3">
+                            <label for="po_id" class="form-label">
+                                Production Order ID
+                            </label>
+                            <input
+                                type="text"
+                                class="form-control"
+                                id="po_id"
+                                name="po_id"
+                                placeholder="Enter Production Order ID"
+                                required
+                            >
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="item_id" class="form-label">
+                                Finished Product Item ID
+                            </label>
+                            <input
+                                type="text"
+                                class="form-control"
+                                id="item_id"
+                                name="item_id"
+                                placeholder="Enter finished product Item ID"
+                                required
+                            >
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="lot_id" class="form-label">
+                                Material Lot ID
+                            </label>
+                            <input
+                                type="text"
+                                class="form-control"
+                                id="lot_id"
+                                name="lot_id"
+                                placeholder="Enter an existing available Lot ID"
+                                required
+                            >
+                            <div class="form-text">
+                                Only an existing available lot can be linked.
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="qty_planned" class="form-label">
+                                Planned Quantity
+                            </label>
+                            <input
+                                type="number"
+                                class="form-control"
+                                id="qty_planned"
+                                name="qty_planned"
+                                min="0.001"
+                                step="0.001"
+                                placeholder="Enter planned quantity"
+                                required
+                            >
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100">
+                            Create Production Order
+                        </button>
+
+                        <div
+                            id="productionOrderMessage"
+                            class="mt-3"
+                            role="status"
+                            aria-live="polite"
+                        ></div>
+
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Consume Material Lot -->
+        <div class="col-12 col-xl-6">
+            <div class="card h-100">
+                <div class="card-body p-4">
+
+                    <h4 class="fw-semibold mb-2">Consume Material Lot</h4>
+                    <p class="text-secondary mb-4">
+                        Record material consumption against a production order.
+                        Only its linked lot can be consumed.
+                    </p>
+
+                    <form id="consumeLotForm">
+
+                        <div class="mb-3">
+                            <label for="consume_po_id" class="form-label">
+                                Production Order ID
+                            </label>
+                            <input
+                                type="text"
+                                class="form-control"
+                                id="consume_po_id"
+                                name="consume_po_id"
+                                placeholder="Enter Production Order ID"
+                                required
+                            >
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="consume_lot_id" class="form-label">
+                                Linked Material Lot ID
+                            </label>
+                            <input
+                                type="text"
+                                class="form-control"
+                                id="consume_lot_id"
+                                name="consume_lot_id"
+                                placeholder="Enter the lot linked to this order"
+                                required
+                            >
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="operation_seq" class="form-label">
+                                Operation Sequence
+                            </label>
+                            <input
+                                type="number"
+                                class="form-control"
+                                id="operation_seq"
+                                name="operation_seq"
+                                min="0"
+                                step="1"
+                                placeholder="Enter operation sequence"
+                                required
+                            >
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="consume_qty" class="form-label">
+                                Consumption Quantity
+                            </label>
+                            <input
+                                type="number"
+                                class="form-control"
+                                id="consume_qty"
+                                name="consume_qty"
+                                min="0.001"
+                                step="0.001"
+                                placeholder="Enter quantity to consume"
+                                required
+                            >
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100">
+                            Consume Material
+                        </button>
+
+                        <div
+                            id="consumeLotMessage"
+                            class="mt-3"
+                            role="status"
+                            aria-live="polite"
+                        ></div>
+
+                    </form>
+                </div>
+            </div>
+        </div>
+
+    </div>
 </div>
-
-<section class="form-card">
-    <h2>Create Production Order</h2>
-    <p class="text-muted">
-        Enter the finished product and planned production quantity.
-    </p>
-
-    <form id="productionOrderForm">
-
-        <div class="mb-3">
-            <label for="po_id" class="form-label">
-                Production Order ID
-            </label>
-            <input
-                type="text"
-                class="form-control"
-                id="po_id"
-                placeholder="Example: DEMO-PO-006"
-                required
-            >
-        </div>
-
-        <div class="mb-3">
-            <label for="item_id" class="form-label">
-                Finished Product Item ID
-            </label>
-            <input
-                type="text"
-                class="form-control"
-                id="item_id"
-                placeholder="Example: DEMO-ITEM-011"
-                required
-            >
-        </div>
-
-        <div class="mb-3">
-            <label for="qty_planned" class="form-label">
-                Planned Quantity
-            </label>
-            <input
-                type="number"
-                class="form-control"
-                id="qty_planned"
-                min="0.001"
-                step="0.001"
-                placeholder="Enter planned quantity"
-                required
-            >
-        </div>
-
-        <button type="submit" class="btn btn-primary">
-            Create Production Order
-        </button>
-
-    </form>
-
-    <div
-        id="productionOrderMessage"
-        class="mt-3"
-        role="status"
-    ></div>
-</section>
-
 {% endblock %}

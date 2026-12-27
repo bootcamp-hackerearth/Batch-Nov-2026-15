@@ -12,6 +12,9 @@ class Serial(db.Model):
         String(100), primary_key=True
     )
     item_id: Mapped[str] = mapped_column(String(100), nullable=False)
+    item_name: Mapped[str | None] = mapped_column(
+    String(150), nullable=True
+   )
     po_id: Mapped[str] = mapped_column(
         String(100),
         ForeignKey("production_order.po_id"),

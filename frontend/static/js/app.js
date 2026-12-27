@@ -203,11 +203,11 @@ if (productionOrderForm) {
         const message = document.getElementById("productionOrderMessage");
 
         const productionOrderData = {
-            po_id: document.getElementById("po_id").value.trim(),
-            item_id: document.getElementById("item_id").value.trim(),
-            qty_planned: Number(document.getElementById("qty_planned").value)
-        };
-
+    po_id: document.getElementById("po_id").value.trim(),
+    item_id: document.getElementById("item_id").value.trim(),
+    lot_id: document.getElementById("lot_id").value.trim(),
+    qty_planned: Number(document.getElementById("qty_planned").value)
+    };
         message.textContent = "Creating production order...";
         message.className = "mt-3 text-info";
 
@@ -234,6 +234,64 @@ if (productionOrderForm) {
             message.className = "mt-3 text-success";
 
             productionOrderForm.reset();
+
+        } catch (error) {
+            message.textContent = error.message;
+            message.className = "mt-3 text-danger";
+        }
+    });
+}
+// Consume Material Lot
+const consumeLotForm = document.getElementById("consumeLotForm");
+
+if (consumeLotForm) {
+    consumeLotForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        const message = document.getElementById("consumeLotMessage");
+
+        const poId = document.getElementById("consume_po_id").value.trim();
+        const lotId = document.getElementById("consume_lot_id").value.trim();
+
+        const consumptionData = {
+            lot_id: lotId,
+            operation_seq: Number(
+                document.getElementById("operation_seq").value
+            ),
+            qty: Number(
+                document.getElementById("consume_qty").value
+            )
+        };
+
+        message.textContent = "Processing material consumption...";
+        message.className = "mt-3 text-info";
+
+        try {
+            const response = await fetch(
+                `/api/v1/production-orders/${encodeURIComponent(poId)}/consume`,
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(consumptionData)
+                }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    result.error || "Unable to consume material."
+                );
+            }
+
+            message.textContent =
+    `Material successfully consumed! Genealogy Link ID: ${result.link_id}`;
+
+            message.className = "mt-3 text-success";
+
+            consumeLotForm.reset();
 
         } catch (error) {
             message.textContent = error.message;
