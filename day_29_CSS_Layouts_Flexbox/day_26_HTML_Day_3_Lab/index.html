@@ -1,0 +1,174 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home - Trainee Management System</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <!-- Skip link -->
+    <a href="#main-content" class="skip-link">
+        Skip to main content
+    </a>
+
+    <!-- ASSIGNMENT 4: FLEXBOX NAVBAR -->
+    <header class="site-header">
+
+        <h1>Trainee Management System</h1>
+
+        <nav aria-label="Main navigation">
+            <a href="index.html" aria-current="page">Home</a>
+            <a href="trainees.html">Trainees</a>
+            <a href="trainee_create.html">Create Trainee</a>
+        </nav>
+
+    </header>
+
+    <main id="main-content" tabindex="-1">
+
+        <!-- ASSIGNMENT 4: CENTRED HERO -->
+        <section class="hero" aria-labelledby="hero-heading">
+
+            <div class="hero-content">
+
+                <h2 id="hero-heading">
+                    Welcome to Trainee Management
+                </h2>
+
+                <p>
+                    Manage trainee records, create new trainees,
+                    and track performance in one place.
+                </p>
+
+                <a href="trainees.html" class="hero-button">
+                    Explore Trainees
+                </a>
+
+            </div>
+
+        </section>
+
+
+        <!-- ASSIGNMENT 4: SIDEBAR + MAIN CONTENT -->
+        <div class="page-layout">
+
+            <!-- Sidebar -->
+            <aside class="sidebar">
+
+                <h2>Dashboard</h2>
+
+                <nav aria-label="Dashboard navigation">
+
+                    <a href="index.html" aria-current="page">
+                        Home
+                    </a>
+
+                    <a href="trainees.html">
+                        View Trainees
+                    </a>
+
+                    <a href="trainee_create.html">
+                        Add Trainee
+                    </a>
+
+                </nav>
+
+            </aside>
+
+
+            <!-- Main content -->
+            <section class="main-content"
+                     aria-labelledby="quick-actions-heading">
+
+                <h2 id="quick-actions-heading">
+                    Quick Actions
+                </h2>
+
+                <p>
+                    Choose an option to manage your trainees.
+                </p>
+
+
+                <!-- ASSIGNMENT 4: FLEXBOX CARD ROW -->
+                <div class="card-row">
+
+                    <article class="card">
+
+                        <h3>Trainee Management</h3>
+
+                        <p>
+                            Manage trainee records and information.
+                        </p>
+
+                        <a href="trainees.html">
+                            View Trainees
+                        </a>
+
+                    </article>
+
+
+                    <article class="card">
+
+                        <h3>Add Trainee</h3>
+
+                        <p>
+                            Register new trainees into the system.
+                        </p>
+
+                        <a href="trainee_create.html">
+                            Create Trainee
+                        </a>
+
+                    </article>
+
+
+                    <article class="card">
+
+                        <h3>View Trainees</h3>
+
+                        <p>
+                            View and update trainee details.
+                        </p>
+
+                        <a href="trainees.html">
+                            View Records
+                        </a>
+
+                    </article>
+
+
+                    <article class="card">
+
+                        <h3>Gradebook</h3>
+
+                        <p>
+                            Review trainee scores and performance.
+                        </p>
+
+                        <a href="trainees.html">
+                            View Details
+                        </a>
+
+                    </article>
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2026 Trainee Management System. All rights reserved.</p>
+    </footer>
+
+</body>
+</html>
