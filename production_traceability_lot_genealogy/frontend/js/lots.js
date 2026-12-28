@@ -43,6 +43,23 @@ const holdConfirmList = document.getElementById("hold-confirm-list");
 const holdBackBtn = document.getElementById("hold-back-btn");
 const holdConfirmBtn = document.getElementById("hold-confirm-btn");
 
+const releaseModalEl = document.getElementById("release-modal");
+const releaseLotNumberEl = document.getElementById("release-lot-number");
+const releaseLotQtyEl = document.getElementById("release-lot-qty");
+const releaseLotStatusEl = document.getElementById("release-lot-status");
+const releaseLotUuidEl = document.getElementById("release-lot-uuid");
+const releaseAlert = document.getElementById("release-alert");
+const releaseStepInput = document.getElementById("release-step-input");
+const releaseRefInput = document.getElementById("release-approval-ref");
+const releaseRefCount = document.getElementById("release-ref-count");
+const releaseReviewBtn = document.getElementById("release-review-btn");
+const releaseStepConfirm = document.getElementById("release-step-confirm");
+const releaseConfirmHeading = document.getElementById("release-confirm-heading");
+const releaseConfirmWarning = document.getElementById("release-confirm-warning");
+const releaseConfirmList = document.getElementById("release-confirm-list");
+const releaseBackBtn = document.getElementById("release-back-btn");
+const releaseConfirmBtn = document.getElementById("release-confirm-btn");
+
 const splitModal =
   typeof bootstrap !== "undefined" && bootstrap.Modal
     ? new bootstrap.Modal(splitModalEl)
@@ -51,6 +68,11 @@ const splitModal =
 const holdModal =
   typeof bootstrap !== "undefined" && bootstrap.Modal
     ? new bootstrap.Modal(holdModalEl)
+    : null;
+
+const releaseModal =
+  typeof bootstrap !== "undefined" && bootstrap.Modal
+    ? new bootstrap.Modal(releaseModalEl)
     : null;
 
 let activeSplitLot = null;
@@ -62,6 +84,11 @@ let activeHoldLot = null;
 let activeHoldTrigger = null;
 let pendingHoldReason = "";
 let pendingHoldAlertFocus = false;
+
+let activeReleaseLot = null;
+let activeReleaseTrigger = null;
+let pendingReleaseRef = "";
+let pendingReleaseAlertFocus = false;
 
 function showAlert(el, type, message, moveFocus = false) {
   const isError = type === "danger" || type === "warning";
@@ -129,6 +156,25 @@ function holdDisabledReason(lot) {
     return `Cannot place ${label} on hold: lot is already consumed.`;
   }
   return `Cannot place ${label} on hold: unsupported status (${lot?.status || "unknown"}).`;
+}
+
+function canReleaseLot(lot) {
+  return String(lot?.status || "").toLowerCase() === "hold";
+}
+
+function releaseDisabledReason(lot) {
+  const status = String(lot?.status || "").toLowerCase();
+  const label = lot?.lot_number || lot?.lot_id || "lot";
+  if (status === "available") {
+    return `Cannot release ${label}: lot is available, not on hold.`;
+  }
+  if (status === "released") {
+    return `Cannot release ${label}: lot is already released.`;
+  }
+  if (status === "consumed") {
+    return `Cannot release ${label}: lot is consumed.`;
+  }
+  return `Cannot release ${label}: lot is not on hold (status: ${lot?.status || "unknown"}).`;
 }
 
 function statusBadgeClass(status) {
@@ -262,10 +308,40 @@ function appendActionCell(row, lot) {
     holdBtn.setAttribute("aria-label", reason);
   }
 
+  const releaseBtn = document.createElement("button");
+  releaseBtn.type = "button";
+  releaseBtn.className = "btn btn-sm mfg-btn-release";
+  releaseBtn.textContent = "Release";
+
+  if (canReleaseLot(lot)) {
+    releaseBtn.setAttribute("aria-label", `Release lot ${lot.lot_number || lot.lot_id} from hold`);
+    releaseBtn.addEventListener("click", () => openReleaseModal(lot, releaseBtn));
+  } else {
+    const reason = releaseDisabledReason(lot);
+    releaseBtn.disabled = true;
+    releaseBtn.title = reason;
+    releaseBtn.setAttribute("aria-label", reason);
+  }
+
   group.appendChild(splitBtn);
   group.appendChild(holdBtn);
+  group.appendChild(releaseBtn);
   td.appendChild(group);
   row.appendChild(td);
+}
+
+function appendSummaryRow(listEl, labelText, valueText) {
+  const li = document.createElement("li");
+  li.className = "list-group-item d-flex justify-content-between gap-3";
+  const nameSpan = document.createElement("span");
+  nameSpan.className = "mfg-muted";
+  nameSpan.textContent = labelText;
+  const valSpan = document.createElement("strong");
+  valSpan.className = "text-end text-break";
+  valSpan.textContent = valueText;
+  li.appendChild(nameSpan);
+  li.appendChild(valSpan);
+  listEl.appendChild(li);
 }
 
 function reindexSplitParts() {
@@ -459,8 +535,7 @@ function openSplitModal(lot, triggerBtn) {
 }
 
 function updateHoldReasonCount() {
-  const len = holdReasonInput.value.length;
-  holdReasonCount.textContent = `${len} / 255`;
+  holdReasonCount.textContent = `${holdReasonInput.value.length} / 255`;
 }
 
 function showHoldStep(step) {
@@ -472,20 +547,6 @@ function showHoldStep(step) {
     holdStepConfirm.classList.add("d-none");
     holdStepInput.classList.remove("d-none");
   }
-}
-
-function appendSummaryRow(listEl, labelText, valueText) {
-  const li = document.createElement("li");
-  li.className = "list-group-item d-flex justify-content-between gap-3";
-  const nameSpan = document.createElement("span");
-  nameSpan.className = "mfg-muted";
-  nameSpan.textContent = labelText;
-  const valSpan = document.createElement("strong");
-  valSpan.className = "text-end text-break";
-  valSpan.textContent = valueText;
-  li.appendChild(nameSpan);
-  li.appendChild(valSpan);
-  listEl.appendChild(li);
 }
 
 function openHoldModal(lot, triggerBtn) {
@@ -515,6 +576,50 @@ function openHoldModal(lot, triggerBtn) {
   updateHoldReasonCount();
   showHoldStep("input");
   holdModal.show();
+}
+
+function updateReleaseRefCount() {
+  releaseRefCount.textContent = `${releaseRefInput.value.length} / 100`;
+}
+
+function showReleaseStep(step) {
+  if (step === "confirm") {
+    releaseStepInput.classList.add("d-none");
+    releaseStepConfirm.classList.remove("d-none");
+    releaseConfirmHeading.focus();
+  } else {
+    releaseStepConfirm.classList.add("d-none");
+    releaseStepInput.classList.remove("d-none");
+  }
+}
+
+function openReleaseModal(lot, triggerBtn) {
+  if (!releaseModal) {
+    showAlert(
+      tableAlert,
+      "danger",
+      "Bootstrap Modal library failed to load. Check your internet connection or reload the page.",
+      true
+    );
+    return;
+  }
+
+  activeReleaseLot = lot;
+  activeReleaseTrigger = triggerBtn;
+  pendingReleaseRef = "";
+  pendingReleaseAlertFocus = false;
+
+  hideAlert(releaseAlert);
+  releaseLotNumberEl.textContent = lot.lot_number ?? "-";
+  releaseLotQtyEl.textContent = `${formatMilli(toMilli(lot.quantity))} ${lot.unit || ""}`.trim();
+  releaseLotStatusEl.className = `badge ${statusBadgeClass(lot.status)}`;
+  releaseLotStatusEl.textContent = lot.status ?? "unknown";
+  releaseLotUuidEl.textContent = lot.lot_id ?? "-";
+
+  releaseRefInput.value = "";
+  updateReleaseRefCount();
+  showReleaseStep("input");
+  releaseModal.show();
 }
 
 function renderEmptyRow(message) {
@@ -848,6 +953,135 @@ holdModalEl.addEventListener("hidden.bs.modal", () => {
   updateHoldReasonCount();
   hideAlert(holdAlert);
   showHoldStep("input");
+
+  if (focusAlert) {
+    requestAnimationFrame(() => tableAlert.focus());
+  } else if (trigger && trigger.isConnected && !trigger.disabled) {
+    requestAnimationFrame(() => trigger.focus());
+  }
+});
+
+releaseRefInput.addEventListener("input", updateReleaseRefCount);
+
+releaseReviewBtn.addEventListener("click", () => {
+  hideAlert(releaseAlert);
+  if (!activeReleaseLot) return;
+
+  const ref = releaseRefInput.value.trim();
+  if (!ref) {
+    showAlert(releaseAlert, "danger", "Quality approval reference is required (cannot be blank).", true);
+    return;
+  }
+  if (ref.length > 100) {
+    showAlert(releaseAlert, "danger", "Quality approval reference must be 100 characters or fewer.", true);
+    return;
+  }
+
+  pendingReleaseRef = ref;
+  const lotLabel = activeReleaseLot.lot_number || activeReleaseLot.lot_id;
+  releaseConfirmWarning.textContent =
+    `Confirming will close active hold record(s) on ${lotLabel}, record quality approval reference "${pendingReleaseRef}", ` +
+    'and set status to "released".';
+
+  releaseConfirmList.textContent = "";
+  appendSummaryRow(releaseConfirmList, "Lot Number", lotLabel);
+  appendSummaryRow(
+    releaseConfirmList,
+    "Quantity",
+    `${formatMilli(toMilli(activeReleaseLot.quantity))} ${activeReleaseLot.unit || ""}`.trim()
+  );
+  appendSummaryRow(releaseConfirmList, "Quality Approval Ref", pendingReleaseRef);
+
+  showReleaseStep("confirm");
+});
+
+releaseBackBtn.addEventListener("click", () => {
+  hideAlert(releaseAlert);
+  showReleaseStep("input");
+  releaseRefInput.focus();
+});
+
+releaseConfirmBtn.addEventListener("click", async () => {
+  if (!activeReleaseLot || !pendingReleaseRef) return;
+  hideAlert(releaseAlert);
+
+  const lotRef = activeReleaseLot;
+  const approvalRef = pendingReleaseRef;
+
+  releaseConfirmBtn.disabled = true;
+  releaseBackBtn.disabled = true;
+  releaseConfirmBtn.textContent = "Releasing...";
+
+  try {
+    const response = await fetch(
+      `${API_BASE}/lots/${encodeURIComponent(lotRef.lot_id)}/release`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ quality_approval_ref: approvalRef }),
+      }
+    );
+    const data = await parseJsonSafe(response);
+
+    if (!response.ok) {
+      const msg = extractErrorMessage(data, response.status);
+      showAlert(releaseAlert, "danger", `HTTP ${response.status} — ${msg}`, true);
+      return;
+    }
+
+    const statusText = data?.status ? ` Status is now "${data.status}".` : "";
+
+    pendingReleaseAlertFocus = true;
+    releaseModal.hide();
+
+    const refresh = await loadLots({ clearAlert: false });
+    if (refresh.ok) {
+      showAlert(
+        tableAlert,
+        "success",
+        `Lot ${lotRef.lot_number} released from hold with approval reference ${approvalRef}.${statusText}`,
+        false
+      );
+    } else {
+      showAlert(
+        tableAlert,
+        "warning",
+        `Lot ${lotRef.lot_number} release succeeded on the server, but refreshing the table failed (${refresh.error}). Click Refresh to view updated rows.`,
+        false
+      );
+    }
+  } catch (err) {
+    showAlert(
+      releaseAlert,
+      "danger",
+      `Network error reaching ${API_BASE}/lots/${lotRef.lot_id}/release: ${err.message}. Confirm Flask is running.`,
+      true
+    );
+  } finally {
+    releaseConfirmBtn.disabled = false;
+    releaseBackBtn.disabled = false;
+    releaseConfirmBtn.textContent = "Confirm Release";
+  }
+});
+
+releaseModalEl.addEventListener("shown.bs.modal", () => {
+  if (!releaseStepInput.classList.contains("d-none")) {
+    releaseRefInput.focus();
+  }
+});
+
+releaseModalEl.addEventListener("hidden.bs.modal", () => {
+  const trigger = activeReleaseTrigger;
+  const focusAlert = pendingReleaseAlertFocus;
+
+  activeReleaseLot = null;
+  activeReleaseTrigger = null;
+  pendingReleaseRef = "";
+  pendingReleaseAlertFocus = false;
+  releaseRefInput.value = "";
+  updateReleaseRefCount();
+  hideAlert(releaseAlert);
+  showReleaseStep("input");
 
   if (focusAlert) {
     requestAnimationFrame(() => tableAlert.focus());
