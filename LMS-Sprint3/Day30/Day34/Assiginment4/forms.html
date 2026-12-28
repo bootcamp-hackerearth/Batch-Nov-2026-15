@@ -1,0 +1,164 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Day 43 | Create Trainee</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="page-layout">
+
+        <header class="site-header">
+            <h1>GridSpace</h1>
+            <p>Day 43 - Consistent Forms & Interactions</p>
+        </header>
+
+        <main class="page-content">
+
+            <section class="intro">
+                <h2>Create Trainee</h2>
+                <p>Enter trainee information using the form below.</p>
+            </section>
+
+            <form class="trainee-form">
+
+                <fieldset class="form-section">
+                    <legend>Personal Information</legend>
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+                            <label for="name">Full Name</label>
+                            <input
+                                type="text"
+                                id="name"
+                                name="name"
+                                placeholder="Enter full name"
+                                required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="email">Email Address</label>
+                            <input
+                                type="email"
+                                id="email"
+                                name="email"
+                                placeholder="Enter email"
+                                required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="score">Assessment Score</label>
+                            <input
+                                type="number"
+                                id="score"
+                                name="score"
+                                min="0"
+                                max="100"
+                                step="1"
+                                placeholder="0 - 100">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="joined">Joining Date</label>
+                            <input
+                                type="date"
+                                id="joined"
+                                name="joined">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="batch">Select Batch</label>
+                            <select id="batch" name="batch" required>
+                                <option value="">Choose a batch</option>
+                                <option value="python">Python Development</option>
+                                <option value="java">Java Development</option>
+                                <option value="web">Web Development</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="notes">Additional Notes</label>
+                            <textarea
+                                id="notes"
+                                name="notes"
+                                rows="4"
+                                placeholder="Enter additional information">
+                            </textarea>
+                        </div>
+
+                    </div>
+                </fieldset>
+
+                <fieldset class="form-section">
+                    <legend>Trainee Preferences</legend>
+
+                    <p class="group-label">Tags</p>
+
+                    <div class="choice-group">
+                        <label class="choice">
+                            <input type="checkbox" name="tags" value="remote">
+                            Remote
+                        </label>
+
+                        <label class="choice">
+                            <input type="checkbox" name="tags" value="mentor">
+                            Mentor Assigned
+                        </label>
+                    </div>
+
+                    <p class="group-label">Trainee Status</p>
+
+                    <div class="choice-group">
+                        <label class="choice">
+                            <input type="radio" name="status" value="active" checked>
+                            Active
+                        </label>
+
+                        <label class="choice">
+                            <input type="radio" name="status" value="paused">
+                            Paused
+                        </label>
+
+                        <label class="choice">
+                            <input type="radio" name="status" value="completed">
+                            Completed
+                        </label>
+                    </div>
+                </fieldset>
+
+                <div class="form-actions">
+                    <button type="submit" class="primary-btn">
+                        Create Trainee
+                    </button>
+
+                    <button type="reset" class="secondary-btn">
+                        Reset Form
+                    </button>
+                </div>
+
+            </form>
+
+        </main>
+
+        <aside class="page-sidebar">
+            <h2>Navigation</h2>
+
+            <nav>
+                <a href="index.html">Dashboard</a>
+                <a href="forms.html">Create Trainee</a>
+            </nav>
+        </aside>
+
+        <footer class="site-footer">
+            <p>© 2026 GridSpace | Day 43 CSS Practice</p>
+        </footer>
+
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,173 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Day 41 | CSS Positioning</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="page-layout">
+
+        <!-- Sticky Header -->
+        <header class="site-header">
+            <h1>GridSpace</h1>
+            <p>Day 41 - CSS Positioning Practice</p>
+        </header>
+
+        <!-- Main Content -->
+        <main class="page-content">
+
+            <section class="intro">
+                <h2>Dashboard Overview</h2>
+                <p>Exploring sticky, fixed and overlay positioning.</p>
+            </section>
+
+            <section class="dashboard-grid">
+
+                <article class="card featured">
+                    <span class="tag">Featured</span>
+                    <h3>Responsive Grid Layout</h3>
+                    <p>Build flexible layouts using CSS Grid.</p>
+                </article>
+
+                <article class="card">
+                    <h3>Sticky Header</h3>
+                    <p>The header stays visible while scrolling.</p>
+                </article>
+
+                <article class="card">
+                    <h3>Fixed Button</h3>
+                    <p>The floating button stays at the same screen position.</p>
+                </article>
+
+                <article class="card">
+                    <h3>Modal Overlay</h3>
+                    <p>A centred dialog appears above the page.</p>
+                </article>
+
+            </section>
+
+            <!-- Extra content to enable scrolling -->
+            <section class="extra-content">
+                <h2>Explore More</h2>
+
+                <article class="card">
+                    <h3>Positioning in CSS</h3>
+                    <p>Learn how positioned elements behave relative to their containing blocks.</p>
+                </article>
+
+                <article class="card">
+                    <h3>Z-Index Management</h3>
+                    <p>Control the stacking order of overlapping elements.</p>
+                </article>
+
+                <article class="card">
+                    <h3>Responsive Interfaces</h3>
+                    <p>Combine positioning and responsive layouts to create better interfaces.</p>
+                </article>
+
+                <article class="card">
+                    <h3>More Practice</h3>
+                    <p>Scroll the page to observe the sticky header and fixed action button.</p>
+                </article>
+            </section>
+
+        </main>
+
+        <!-- Sidebar -->
+        <aside class="page-sidebar">
+            <h2>Navigation</h2>
+            <nav>
+                <a href="#">Dashboard</a>
+                <a href="#">Grid Layout</a>
+                <a href="#">Components</a>
+                <a href="#">Settings</a>
+            </nav>
+        </aside>
+
+        <!-- Footer -->
+        <footer class="site-footer">
+            <p>© 2026 GridSpace | Day 41 CSS Practice</p>
+        </footer>
+
+    </div>
+
+    <!-- Fixed Floating Action Button -->
+    <button class="floating-btn" id="openModal"
+            aria-label="Open quick action modal">
+        +
+    </button>
+
+    <!-- Modal Overlay -->
+    <div class="modal-overlay" id="modalOverlay"
+         aria-hidden="true">
+
+        <div class="modal-content"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="modalTitle">
+
+            <button class="close-btn" id="closeModal"
+                    aria-label="Close modal">
+                &times;
+            </button>
+
+            <h2 id="modalTitle">Welcome to GridSpace!</h2>
+
+            <p>
+                This is a centred modal dialog created
+                using CSS positioning and Flexbox.
+            </p>
+
+            <button class="modal-action" id="modalDone">
+                Got it!
+            </button>
+
+        </div>
+
+    </div>
+
+    <script>
+        const openModal = document.getElementById("openModal");
+        const closeModal = document.getElementById("closeModal");
+        const modalDone = document.getElementById("modalDone");
+        const modalOverlay = document.getElementById("modalOverlay");
+
+        function showModal() {
+            modalOverlay.classList.add("active");
+            modalOverlay.setAttribute("aria-hidden", "false");
+            closeModal.focus();
+        }
+
+        function hideModal() {
+            modalOverlay.classList.remove("active");
+            modalOverlay.setAttribute("aria-hidden", "true");
+            openModal.focus();
+        }
+
+        openModal.addEventListener("click", showModal);
+        closeModal.addEventListener("click", hideModal);
+        modalDone.addEventListener("click", hideModal);
+
+        // Close modal when clicking outside the content box
+        modalOverlay.addEventListener("click", function(event) {
+            if (event.target === modalOverlay) {
+                hideModal();
+            }
+        });
+
+        // Close modal using Escape key
+        document.addEventListener("keydown", function(event) {
+            if (event.key === "Escape" &&
+                modalOverlay.classList.contains("active")) {
+                hideModal();
+            }
+        });
+    </script>
+
+</body>
+</html>

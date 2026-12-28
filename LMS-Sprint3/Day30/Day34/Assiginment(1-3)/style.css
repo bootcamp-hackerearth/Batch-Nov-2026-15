@@ -1,0 +1,398 @@
+
+/* BASIC RESET */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* DAY 28 SPACING TOKENS */
+:root {
+    --space-1: 8px;
+    --space-2: 16px;
+    --space-3: 24px;
+    --space-4: 32px;
+
+    --bg: #0b1220;
+    --surface: #172438;
+    --surface-light: #20334b;
+    --accent: #28c7b7;
+    --text: #f1f5f9;
+    --muted: #a7b4c5;
+}
+
+/* BODY */
+body {
+    font-family: Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: var(--space-2);
+    line-height: 1.6;
+}
+
+/* PAGE GRID */
+.page-layout {
+    display: grid;
+    grid-template-areas:
+        "header"
+        "content"
+        "sidebar"
+        "footer";
+    gap: var(--space-2);
+}
+
+/* GRID AREA ASSIGNMENTS */
+.site-header {
+    grid-area: header;
+}
+
+.page-content {
+    grid-area: content;
+}
+
+.page-sidebar {
+    grid-area: sidebar;
+}
+
+.site-footer {
+    grid-area: footer;
+}
+
+/* STICKY HEADER */
+.site-header {
+    background: var(--surface);
+    padding: var(--space-3);
+    border-radius: 12px;
+    border-left: 4px solid var(--accent);
+
+    position: sticky;
+    top: 0;
+
+    z-index: 100;
+}
+
+.site-header h1 {
+    color: var(--accent);
+}
+
+/* MAIN CONTENT */
+.page-content {
+    background: var(--surface);
+    padding: var(--space-3);
+    border-radius: 12px;
+    min-height: 1000px;
+}
+
+.intro {
+    margin-bottom: var(--space-3);
+}
+
+.intro p {
+    color: var(--muted);
+}
+
+/* DASHBOARD GRID */
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: var(--space-2);
+}
+
+/* CARDS */
+.card {
+    background: var(--surface-light);
+    padding: var(--space-3);
+    border-radius: 10px;
+    border: 1px solid #34465c;
+    margin-bottom: var(--space-2);
+}
+
+.card h3 {
+    color: var(--accent);
+    margin-bottom: var(--space-1);
+}
+
+.card p {
+    color: var(--muted);
+}
+
+.card.featured {
+    grid-column: auto;
+    border-color: var(--accent);
+    background: #193b43;
+}
+
+.tag {
+    display: inline-block;
+    background: var(--accent);
+    color: #071923;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+    margin-bottom: var(--space-1);
+}
+
+/* EXTRA CONTENT */
+.extra-content {
+    margin-top: 60px;
+}
+
+.extra-content h2 {
+    margin-bottom: var(--space-3);
+    color: var(--accent);
+}
+
+/* SIDEBAR */
+.page-sidebar {
+    background: var(--surface);
+    padding: var(--space-3);
+    border-radius: 12px;
+}
+
+.page-sidebar h2 {
+    color: var(--accent);
+    margin-bottom: var(--space-2);
+}
+
+.page-sidebar nav {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+}
+
+.page-sidebar a {
+    color: var(--text);
+    text-decoration: none;
+    padding: 8px;
+    border-radius: 6px;
+}
+
+.page-sidebar a:hover {
+    background: var(--surface-light);
+    color: var(--accent);
+}
+
+/* FOOTER */
+.site-footer {
+    background: var(--surface);
+    padding: var(--space-2);
+    text-align: center;
+    border-radius: 12px;
+    color: var(--muted);
+}
+
+/* FIXED FLOATING ACTION BUTTON */
+.floating-btn {
+    position: fixed;
+    bottom: 25px;
+    right: 25px;
+
+    width: 60px;
+    height: 60px;
+
+    border: none;
+    border-radius: 50%;
+
+    background: var(--accent);
+    color: #071923;
+
+    font-size: 32px;
+    cursor: pointer;
+
+    /* Before: z-index 1200.
+       After: z-index 900.
+       The button was incorrectly appearing above the modal.
+       Lowering its z-index places it below the modal overlay. */
+    z-index: 900;
+
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+}
+
+.floating-btn:hover {
+    transform: scale(1.08);
+}
+
+/* MODAL OVERLAY */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+
+    background: rgba(0, 0, 0, 0.75);
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    /* Overlay stacking level */
+    z-index: 1000;
+
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+/* SHOW MODAL */
+.modal-overlay.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* MODAL CONTENT */
+.modal-content {
+    position: relative;
+
+    background: var(--surface);
+    padding: 40px;
+    width: min(90%, 450px);
+
+    border-radius: 15px;
+    text-align: center;
+
+    border: 1px solid var(--accent);
+
+    /*
+       The overlay is at z-index 1000.
+       The modal content gets its own z-index of 1001
+       so it is explicitly layered above the overlay.
+       Note: this z-index is relative to the overlay's
+       stacking context, not the entire page.
+    */
+    z-index: 1001;
+}
+
+.modal-content h2 {
+    color: var(--accent);
+    margin-bottom: var(--space-2);
+}
+
+.modal-content p {
+    color: var(--muted);
+    margin-bottom: var(--space-3);
+}
+
+/* CLOSE BUTTON */
+.close-btn {
+    position: absolute;
+    top: 10px;
+    right: 15px;
+
+    border: none;
+    background: transparent;
+    color: var(--text);
+
+    font-size: 28px;
+    cursor: pointer;
+}
+
+/* MODAL ACTION BUTTON */
+.modal-action {
+    padding: 10px 25px;
+    background: var(--accent);
+    color: #071923;
+
+    border: none;
+    border-radius: 6px;
+
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.modal-action:hover {
+    background: #20a99d;
+}
+
+/* ACCESSIBILITY */
+button:focus-visible,
+a:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+}
+
+/* =================================
+   TABLET LAYOUT - 768px
+================================= */
+
+@media (min-width: 768px) {
+
+    .page-layout {
+        grid-template-areas:
+            "header header"
+            "sidebar content"
+            "footer footer";
+
+        grid-template-columns: 200px minmax(0, 1fr);
+        gap: var(--space-2);
+    }
+
+    .page-sidebar {
+        align-self: start;
+    }
+
+    .card.featured {
+        grid-column: span 2;
+    }
+
+    /* FIX documented after testing:
+       A 220px sidebar left insufficient inner width
+       for two 220px cards plus their gap.
+       Reduced sidebar to 200px so two cards fit. */
+}
+
+/* =================================
+   DESKTOP LAYOUT - 1024px
+================================= */
+
+@media (min-width: 1024px) {
+
+    .page-layout {
+        grid-template-areas:
+            "header header"
+            "sidebar content"
+            "footer footer";
+
+        grid-template-columns: 240px minmax(0, 1fr);
+        gap: var(--space-3);
+
+        max-width: 1440px;
+        margin: 0 auto;
+    }
+
+    .page-content {
+        padding: var(--space-4);
+    }
+
+    .page-sidebar {
+        padding: var(--space-3);
+    }
+}
+/* =================================
+   LARGE DESKTOP - 1280px
+================================= */
+
+@media (min-width: 1280px) {
+
+    .page-layout {
+        grid-template-columns: 260px minmax(0, 1fr);
+    }
+
+    .page-content {
+        padding: 40px;
+    }
+}
+/* =================================
+   DARK MODE - SYSTEM PREFERENCE
+================================= */
+
+@media (prefers-color-scheme: dark) {
+
+    :root {
+        --bg: #070d18;
+        --surface: #101c2d;
+        --surface-light: #1a2b40;
+        --accent: #35e0ce;
+        --text: #f8fafc;
+        --muted: #a7b4c5;
+    }
+
+}
