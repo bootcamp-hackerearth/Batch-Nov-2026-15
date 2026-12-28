@@ -1,0 +1,101 @@
+
+{% extends "base.html" %}
+
+{% block title %}Serial Generation | Production Tracer{% endblock %}
+
+{% block content %}
+
+<section class="page-header mb-4">
+    <h1>Serial Generation</h1>
+    <p class="text-secondary">
+        Generate and register unique serial numbers for production orders.
+    </p>
+</section>
+
+<div class="row g-4">
+
+    <div class="col-12 col-lg-7">
+        <div class="card p-4 h-100">
+            <h4 class="mb-3">Generate Serial Number</h4>
+
+            <form id="serialForm">
+
+                <div class="mb-3">
+                    <label for="serial_no" class="form-label">
+                        Serial Number
+                    </label>
+                    <input
+                        type="text"
+                        class="form-control"
+                        id="serial_no"
+                        placeholder="Enter numeric serial number"
+                        required
+                    >
+                    <small class="text-secondary">
+                        Final digit must equal the sum of preceding digits modulo 10.
+                    </small>
+                </div>
+
+                <div class="mb-3">
+                    <label for="serial_item_id" class="form-label">
+                        Item ID
+                    </label>
+                    <input
+                        type="text"
+                        class="form-control"
+                        id="serial_item_id"
+                        placeholder="Enter item ID"
+                        required
+                    >
+                </div>
+
+                <div class="mb-3">
+                    <label for="serial_po_id" class="form-label">
+                        Production Order ID
+                    </label>
+                    <input
+                        type="text"
+                        class="form-control"
+                        id="serial_po_id"
+                        placeholder="Enter production order ID"
+                        required
+                    >
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100">
+                    Generate Serial
+                </button>
+
+                <div
+                    id="serialMessage"
+                    class="mt-3"
+                    role="status"
+                    aria-live="polite"
+                ></div>
+
+            </form>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-5">
+        <div class="card p-4 h-100">
+            <h4 class="mb-3">Serial Information</h4>
+
+            <p class="text-secondary">
+                Each serial number is associated with a valid Production Order
+                and its corresponding Item ID.
+            </p>
+
+            <ul class="text-secondary">
+                <li>Serial numbers must be unique.</li>
+                <li>Only numeric serial numbers are accepted.</li>
+                <li>Check-digit validation is mandatory.</li>
+                <li>Production Order must exist.</li>
+                <li>Item ID must match the Production Order.</li>
+            </ul>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

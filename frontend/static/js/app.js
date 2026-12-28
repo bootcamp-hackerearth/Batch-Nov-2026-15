@@ -299,3 +299,52 @@ if (consumeLotForm) {
         }
     });
 }
+
+// Create Serial Number
+const serialForm = document.getElementById("serialForm");
+
+if (serialForm) {
+    serialForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        const message = document.getElementById("serialMessage");
+
+        const serialData = {
+            serial_no: document.getElementById("serial_no").value.trim(),
+            item_id: document.getElementById("serial_item_id").value.trim(),
+            po_id: document.getElementById("serial_po_id").value.trim()
+        };
+
+        message.textContent = "Generating serial number...";
+        message.className = "mt-3 text-info";
+
+        try {
+            const response = await fetch("/api/v1/serials", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(serialData)
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    result.error || "Unable to generate serial number."
+                );
+            }
+
+            message.textContent =
+                `Serial generated successfully! Serial Number: ${result.serial_no}`;
+
+            message.className = "mt-3 text-success";
+
+            serialForm.reset();
+
+        } catch (error) {
+            message.textContent = error.message;
+            message.className = "mt-3 text-danger";
+        }
+    });
+}
