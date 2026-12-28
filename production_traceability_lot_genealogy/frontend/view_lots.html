@@ -290,7 +290,283 @@
     </div>
 
 </div>
+<!-- ==================================================
+     RELEASE LOT MODAL
+================================================== -->
 
+<div class="hold-modal-overlay"
+     id="releaseModal"
+     aria-hidden="true">
+
+    <div class="hold-modal"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="releaseModalTitle">
+
+        <!-- MODAL HEADER -->
+
+        <div class="hold-modal-header">
+
+            <div class="hold-modal-icon">
+                <i class="bi bi-shield-check"></i>
+            </div>
+
+            <button type="button"
+                    class="hold-close"
+                    id="closeReleaseModal"
+                    aria-label="Close popup">
+
+                <i class="bi bi-x-lg"></i>
+
+            </button>
+
+        </div>
+
+
+        <!-- MODAL BODY -->
+
+        <div class="hold-modal-body">
+
+            <span class="hold-label">
+                QUALITY APPROVAL
+            </span>
+
+            <h3 id="releaseModalTitle">
+                Release Lot
+            </h3>
+
+            <p class="hold-description">
+                This action will release the selected lot from hold
+                after quality approval.
+            </p>
+
+
+            <!-- SELECTED HOLD -->
+
+            <div class="selected-lot">
+
+                <i class="bi bi-box-seam"></i>
+
+                <div>
+
+                    <small>Selected Hold ID</small>
+
+                    <strong id="selectedHoldId">-</strong>
+
+                </div>
+
+            </div>
+
+
+            <!-- RELEASE FORM -->
+
+            <form id="releaseForm">
+
+                <!-- QUALITY APPROVAL REFERENCE -->
+
+                <div class="mb-3">
+
+                    <label for="qualityApprovalReference"
+                           class="form-label">
+
+                        Quality Approval Reference <span>*</span>
+
+                    </label>
+
+                    <input
+                        type="text"
+                        id="qualityApprovalReference"
+                        class="form-control"
+                        placeholder="Example: QC-APP-001"
+                        required>
+
+                </div>
+
+
+                <!-- RELEASE REASON -->
+
+                <div class="mb-3">
+
+                    <label for="releaseReason" class="form-label">
+                        Release Reason
+                    </label>
+
+                    <textarea
+                        id="releaseReason"
+                        class="form-control"
+                        rows="3"
+                        placeholder="Enter the reason for releasing this lot..."></textarea>
+
+                </div>
+
+
+                <!-- MODAL BUTTONS -->
+
+                <div class="hold-modal-actions">
+
+                    <button type="button"
+                            class="btn btn-light"
+                            id="cancelRelease">
+
+                        Cancel
+
+                    </button>
+
+                    <button type="submit"
+                            class="btn btn-success"
+                            id="confirmRelease">
+
+                        <i class="bi bi-check-circle me-1"></i>
+                        Release Lot
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ==================================================
+     RELEASE LOT MODAL
+================================================== -->
+
+<div class="hold-modal-overlay"
+     id="releaseModal"
+     aria-hidden="true">
+
+    <div class="hold-modal"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="releaseModalTitle">
+
+        <!-- MODAL HEADER -->
+
+        <div class="hold-modal-header">
+
+            <div class="hold-modal-icon">
+                <i class="bi bi-shield-check"></i>
+            </div>
+
+            <button type="button"
+                    class="hold-close"
+                    id="closeReleaseModal"
+                    aria-label="Close popup">
+
+                <i class="bi bi-x-lg"></i>
+
+            </button>
+
+        </div>
+
+        <!-- MODAL BODY -->
+
+        <div class="hold-modal-body">
+
+            <span class="hold-label">
+                QUALITY CONTROL
+            </span>
+
+            <h3 id="releaseModalTitle">
+                Release Lot
+            </h3>
+
+            <p class="hold-description">
+                Confirm that the quality inspection is complete
+                before releasing this lot.
+            </p>
+
+            <!-- SELECTED HOLD -->
+
+            <div class="selected-lot">
+
+                <i class="bi bi-box-seam"></i>
+
+                <div>
+                    <small>Selected Hold ID</small>
+                    <strong id="selectedHoldId">-</strong>
+                </div>
+
+            </div>
+
+            <!-- RELEASE FORM -->
+
+            <form id="releaseForm">
+
+                <!-- QUALITY APPROVAL REFERENCE -->
+
+                <div class="mb-3">
+
+                    <label for="qualityApprovalReference"
+                           class="form-label">
+
+                        Quality Approval Reference <span>*</span>
+
+                    </label>
+
+                    <input
+                        type="text"
+                        id="qualityApprovalReference"
+                        class="form-control"
+                        placeholder="Example: QC-APP-001"
+                        required>
+
+                </div>
+
+                <!-- RELEASE REASON -->
+
+                <div class="mb-3">
+
+                    <label for="releaseReason"
+                           class="form-label">
+
+                        Release Reason <span>*</span>
+
+                    </label>
+
+                    <textarea
+                        id="releaseReason"
+                        class="form-control"
+                        rows="3"
+                        placeholder="Enter the reason for releasing this lot..."
+                        required></textarea>
+
+                </div>
+
+                <!-- MODAL BUTTONS -->
+
+                <div class="hold-modal-actions">
+
+                    <button type="button"
+                            class="btn btn-light"
+                            id="cancelRelease">
+
+                        Cancel
+
+                    </button>
+
+                    <button type="submit"
+                            class="btn btn-success"
+                            id="confirmRelease">
+
+                        <i class="bi bi-check-circle me-1"></i>
+                        Release Lot
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
 
 <!-- ================= JAVASCRIPT ================= -->
 
