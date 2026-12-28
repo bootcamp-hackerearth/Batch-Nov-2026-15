@@ -1,0 +1,429 @@
+
+/* =====================================
+   1. PRODUCTION PAGE
+===================================== */
+
+.production-container {
+    width: 92%;
+    max-width: 1200px;
+    margin: 2rem auto;
+    min-height: 70vh;
+}
+
+
+/* =====================================
+   2. NAVBAR
+===================================== */
+
+.production-header {
+    background-color: #1e3a8a;
+    color: white;
+}
+
+.production-navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+
+    padding: 1rem 4%;
+}
+
+.brand {
+    color: white;
+    font-size: 1.5rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.production-navbar .nav-links {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    list-style: none;
+}
+
+.production-navbar .nav-links a {
+    color: white;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.production-navbar .nav-links a:hover,
+.production-navbar .nav-links a.active {
+    color: #facc15;
+}
+
+
+/* =====================================
+   3. PAGE HEADING
+===================================== */
+
+.page-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+
+    margin-bottom: 2rem;
+}
+
+.page-heading h1 {
+    font-size: 2rem;
+    color: var(--text-color, #1e293b);
+}
+
+.page-heading p {
+    color: #64748b;
+    margin-top: 0.4rem;
+}
+
+
+/* =====================================
+   4. SUMMARY CARDS
+===================================== */
+
+.summary-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+    margin-bottom: 2rem;
+}
+
+.summary-card {
+    flex: 1 1 12rem;
+
+    background-color: var(--card-color, #ffffff);
+    padding: 1.5rem;
+
+    border: 1px solid var(--border-color, #cbd5e1);
+    border-radius: 0.75rem;
+
+    box-shadow: 0 0.2rem 0.5rem rgba(0, 0, 0, 0.05);
+}
+
+.summary-card span {
+    color: #64748b;
+    font-size: 0.9rem;
+}
+
+.summary-card h2 {
+    color: var(--primary-color, #2563eb);
+    font-size: 1.8rem;
+    margin-top: 0.5rem;
+}
+
+
+/* =====================================
+   5. PRODUCTION SECTIONS
+===================================== */
+
+.production-card {
+    background-color: var(--card-color, #ffffff);
+
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+
+    border: 1px solid var(--border-color, #cbd5e1);
+    border-radius: 0.75rem;
+
+    box-shadow: 0 0.2rem 0.75rem rgba(0, 0, 0, 0.05);
+}
+
+.section-heading {
+    margin-bottom: 1.5rem;
+}
+
+.section-heading h2 {
+    color: var(--primary-color, #2563eb);
+    font-size: 1.4rem;
+    margin-bottom: 0.3rem;
+}
+
+.section-heading p {
+    color: #64748b;
+    font-size: 0.9rem;
+}
+
+
+/* =====================================
+   6. FORMS
+===================================== */
+
+.form-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+}
+
+.form-group {
+    flex: 1 1 15rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.form-group label {
+    color: var(--label-color, #334155);
+    font-weight: 600;
+}
+
+.form-group input,
+.form-group select {
+    width: 100%;
+    padding: 0.75rem;
+
+    border: 1px solid var(--border-color, #cbd5e1);
+    border-radius: 0.4rem;
+
+    background-color: var(--input-color, #ffffff);
+    color: var(--text-color, #1e293b);
+
+    font-size: 1rem;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    outline: 2px solid var(--primary-color, #2563eb);
+    outline-offset: 1px;
+}
+
+
+/* =====================================
+   7. BUTTONS
+===================================== */
+
+.form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+}
+
+.btn {
+    padding: 0.7rem 1.25rem;
+    border: none;
+    border-radius: 0.4rem;
+
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+
+    transition: background-color 0.2s, transform 0.2s;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+}
+
+.btn-primary {
+    background-color: #2563eb;
+    color: white;
+}
+
+.btn-primary:hover {
+    background-color: #1d4ed8;
+}
+
+.btn-secondary {
+    background-color: #64748b;
+    color: white;
+}
+
+.btn-secondary:hover {
+    background-color: #475569;
+}
+
+.btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+
+/* =====================================
+   8. TABLES
+===================================== */
+
+.table-container {
+    width: 100%;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 650px;
+}
+
+th,
+td {
+    padding: 0.9rem;
+    border: 1px solid var(--border-color, #cbd5e1);
+    text-align: left;
+    white-space: nowrap;
+}
+
+thead {
+    background-color: #1e3a8a;
+    color: white;
+}
+
+tbody tr:nth-child(even) {
+    background-color: var(--table-even, #f1f5f9);
+}
+
+tbody tr:hover {
+    background-color: var(--table-hover, #dbeafe);
+}
+
+.empty-state {
+    text-align: center;
+    padding: 2rem;
+    color: #64748b;
+}
+
+
+/* =====================================
+   9. ACTION BUTTON
+===================================== */
+
+.view-btn {
+    background-color: #0f766e;
+    color: white;
+
+    border: none;
+    border-radius: 0.3rem;
+    padding: 0.45rem 0.8rem;
+
+    cursor: pointer;
+}
+
+.view-btn:hover {
+    background-color: #115e59;
+}
+
+
+/* =====================================
+   10. NOTIFICATION MESSAGES
+===================================== */
+
+.message-box {
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+    border-radius: 0.5rem;
+    font-weight: 600;
+}
+
+.message-box[hidden] {
+    display: none;
+}
+
+.message-box.success {
+    background-color: #dcfce7;
+    color: #166534;
+    border: 1px solid #86efac;
+}
+
+.message-box.error {
+    background-color: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #fca5a5;
+}
+
+
+/* =====================================
+   11. FOOTER
+===================================== */
+
+.production-footer {
+    background-color: var(--footer-color, #1e293b);
+    color: white;
+    text-align: center;
+
+    padding: 1.25rem;
+    margin-top: 2rem;
+}
+
+
+/* =====================================
+   12. RESPONSIVE DESIGN
+===================================== */
+
+@media (max-width: 768px) {
+
+    .production-navbar {
+        flex-direction: column;
+    }
+
+    .production-navbar .nav-links {
+        justify-content: center;
+        gap: 1rem;
+    }
+
+    .page-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .production-container {
+        width: 95%;
+    }
+
+    .production-card {
+        padding: 1rem;
+    }
+
+    .summary-card {
+        flex-basis: 100%;
+    }
+
+    .form-group {
+        flex-basis: 100%;
+    }
+
+    .form-actions {
+        flex-direction: column;
+    }
+
+    .form-actions .btn {
+        width: 100%;
+    }
+}
+
+
+/* =====================================
+   13. ACCESSIBILITY
+===================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        transition: none !important;
+        animation: none !important;
+    }
+}
+/* Material lot selection */
+
+.field-help {
+    display: block;
+    margin-top: 0.4rem;
+    color: #64748b;
+    font-size: 0.85rem;
+}
+
+select:disabled {
+    background-color: #f1f5f9;
+    cursor: not-allowed;
+}
+
+input[readonly] {
+    background-color: #f1f5f9;
+    color: #475569;
+    cursor: default;
+}
