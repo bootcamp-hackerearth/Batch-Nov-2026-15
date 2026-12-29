@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trainee Portal - Edit Trainee</title>
+  <style>
+    body { font-family: Arial, sans-serif; color: #1B3A6B; background: #FFFFFF; line-height: 1.5; }
+    header { background: #1B3A6B; color: #FFFFFF; padding: 12px 16px; }
+    header a { color: #FFFFFF; margin-right: 12px; }
+    a { color: #1B3A6B; }
+    fieldset { margin-bottom: 16px; padding: 12px; border: 1px solid #D1D5DB; }
+    label { display: block; margin-top: 10px; font-weight: 700; }
+    label.inline { display: inline-block; font-weight: 400; margin-right: 12px; }
+    input, select { padding: 6px 8px; }
+    .skip-link { position: absolute; left: -9999px; }
+    .skip-link:focus { position: static; display: inline-block; padding: 8px 12px; background: #FFFFFF; color: #1B3A6B; }
+    *:focus-visible { outline: 2px solid #0F6E56; outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <header>
+    <h1>Trainee Portal</h1>
+    <nav aria-label="Main navigation">
+      <a href="index.html">Home</a>
+      <a href="trainees.html">Trainees</a>
+      <a href="batches.html">Batches</a>
+      <a href="trainee-create.html">Add Trainee</a>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <h2>Edit Trainee</h2>
+
+    <!--
+      Jinja2 template changes (static HTML -> Sprint 4 template):
+      - hidden id:   value="1"                 -> value="{{ trainee.id }}"
+      - text (name): value="Alice"             -> value="{{ trainee.name }}"
+      - email:       value="alice@example.com" -> value="{{ trainee.email }}"
+      - number:      value="92"                -> value="{{ trainee.score }}"
+      - date:        value="2026-01-06"        -> value="{{ trainee.joined }}"
+      - select:      selected on <option>      -> {% if trainee.batch_id == 1 %}selected{% endif %}
+      - checkbox:    checked on <input>        -> {% if 'remote' in trainee.tags %}checked{% endif %}
+      - radio:       checked on <input>        -> {% if trainee.status == 'active' %}checked{% endif %}
+    -->
+    <form action="/api/v1/trainees/1" method="POST">
+      <!--
+        Stretch (hidden id input):
+        Carrying the trainee ID in a hidden input submits it as part of the form POST payload
+        alongside the editable fields. Unlike relying only on a URL query string (which can be
+        dropped or omitted depending on how the form action is built), the submitted body always
+        identifies which record is being updated while preventing casual editing in the form UI.
+      -->
+      <input type="hidden" name="id" value="1">
+
+      <fieldset>
+        <legend>Trainee Details</legend>
+
+        <label for="name">Name</label>
+        <input
+          type="text"
+          id="name"
+          name="name"
+          value="Alice"
+          required
+          minlength="2"
+          maxlength="100"
+          autocomplete="name">
+
+        <label for="email">Email</label>
+        <input
+          type="email"
+          id="email"
+          name="email"
+          value="alice@example.com"
+          required
+          autocomplete="email">
+
+        <label for="score">Score</label>
+        <input
+          type="number"
+          id="score"
+          name="score"
+          value="92"
+          required
+          min="0"
+          max="100"
+          step="1"
+          aria-describedby="score-hint">
+        <small id="score-hint">Enter a whole number from 0 to 100.</small>
+
+        <label for="joined">Joined Date</label>
+        <input type="date" id="joined" name="joined" value="2026-01-06" required>
+
+        <label for="batch">Batch</label>
+        <select id="batch" name="batch_id" required>
+          <option value="">Select a batch</option>
+          <optgroup label="Sprint 1">
+            <option value="1" selected>Sprint1-Batch</option>
+          </optgroup>
+          <optgroup label="Sprint 2">
+            <option value="2">Sprint2-Batch</option>
+          </optgroup>
+        </select>
+
+        <fieldset>
+          <legend>Tags</legend>
+          <input type="checkbox" id="tag-remote" name="tags" value="remote" checked>
+          <label class="inline" for="tag-remote">Remote</label>
+
+          <input type="checkbox" id="tag-mentor" name="tags" value="mentor-assigned">
+          <label class="inline" for="tag-mentor">Mentor Assigned</label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Status</legend>
+          <input type="radio" id="status-active" name="status" value="active" checked>
+          <label class="inline" for="status-active">Active</label>
+
+          <input type="radio" id="status-paused" name="status" value="paused">
+          <label class="inline" for="status-paused">Paused</label>
+
+          <input type="radio" id="status-completed" name="status" value="completed">
+          <label class="inline" for="status-completed">Completed</label>
+        </fieldset>
+      </fieldset>
+
+      <button type="submit">Save Changes</button>
+      <button type="button">Cancel</button>
+    </form>
+
+    <p><a href="trainee-detail.html?id=1">Back to Trainee Detail</a></p>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 UST ELEVATE</p>
+  </footer>
+
+  <!--
+    Assignment 2 Reflection (every difference from trainee-create.html):
+    1. <title> and <h2>: "Edit Trainee" instead of "Add Trainee" / "Add a Trainee" so users and screen readers know the mode.
+    2. Nav aria-current="page": removed from "Add Trainee" because this is a record edit view, not the create page.
+    3. Jinja2 mapping comment above <form>: documents which attribute becomes a template expression in Sprint 4.
+    4. form action: points to /api/v1/trainees/1 to target the existing record rather than the collection endpoint.
+    5. Hidden input name="id" value="1": passes the record identifier in the form payload.
+    6. Pre-filled value="..." on text/email/number/date, selected on option 1, and checked on tag-remote.
+    7. Placeholders and autofocus omitted: fields already contain data, and users may not intend to overwrite the name first.
+    8. Submit button text: "Save Changes" instead of "Create Trainee" to reflect an update action.
+    9. Back link to trainee-detail.html?id=1 added beneath the form.
+  -->
+</body>
+</html>
