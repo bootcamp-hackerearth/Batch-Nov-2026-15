@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trainee Portal - Add Trainee</title>
+  <style>
+    body { font-family: Arial, sans-serif; color: #1B3A6B; background: #FFFFFF; line-height: 1.5; }
+    header { background: #1B3A6B; color: #FFFFFF; padding: 12px 16px; }
+    header a { color: #FFFFFF; margin-right: 12px; }
+    a { color: #1B3A6B; }
+    fieldset { margin-bottom: 16px; padding: 12px; border: 1px solid #D1D5DB; }
+    label { display: block; margin-top: 10px; font-weight: 700; }
+    label.inline { display: inline-block; font-weight: 400; margin-right: 12px; }
+    input, select { padding: 6px 8px; }
+    .skip-link { position: absolute; left: -9999px; }
+    .skip-link:focus { position: static; display: inline-block; padding: 8px 12px; background: #FFFFFF; color: #1B3A6B; }
+    *:focus-visible { outline: 2px solid #0F6E56; outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <header>
+    <h1>Trainee Portal</h1>
+    <nav aria-label="Main navigation">
+      <a href="index.html">Home</a>
+      <a href="trainees.html">Trainees</a>
+      <a href="batches.html">Batches</a>
+      <a href="trainee-create.html" aria-current="page">Add Trainee</a>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <h2>Add a Trainee</h2>
+
+    <form action="/api/v1/trainees" method="POST">
+      <fieldset>
+        <legend>Trainee Details</legend>
+
+        <label for="name">Name</label>
+        <input
+          type="text"
+          id="name"
+          name="name"
+          required
+          minlength="2"
+          maxlength="100"
+          placeholder="e.g. Alice Johnson"
+          autocomplete="name"
+          autofocus>
+
+        <label for="email">Email</label>
+        <input
+          type="email"
+          id="email"
+          name="email"
+          required
+          placeholder="name@example.com"
+          autocomplete="email">
+
+        <label for="score">Score</label>
+        <input
+          type="number"
+          id="score"
+          name="score"
+          required
+          min="0"
+          max="100"
+          step="1"
+          aria-describedby="score-hint">
+        <small id="score-hint">Enter a whole number from 0 to 100.</small>
+
+        <label for="joined">Joined Date</label>
+        <input type="date" id="joined" name="joined" required>
+
+        <label for="batch">Batch</label>
+        <select id="batch" name="batch_id" required>
+          <option value="">Select a batch</option>
+          <optgroup label="Sprint 1">
+            <option value="1">Sprint1-Batch</option>
+          </optgroup>
+          <optgroup label="Sprint 2">
+            <option value="2">Sprint2-Batch</option>
+          </optgroup>
+        </select>
+
+        <!-- Stretch: checkbox group (zero, one, or multiple allowed) -->
+        <fieldset>
+          <legend>Tags</legend>
+          <input type="checkbox" id="tag-remote" name="tags" value="remote">
+          <label class="inline" for="tag-remote">Remote</label>
+
+          <input type="checkbox" id="tag-mentor" name="tags" value="mentor-assigned">
+          <label class="inline" for="tag-mentor">Mentor Assigned</label>
+        </fieldset>
+
+        <!-- Stretch: radio group (shared name="status" keeps options mutually exclusive) -->
+        <fieldset>
+          <legend>Status</legend>
+          <input type="radio" id="status-active" name="status" value="active" checked>
+          <label class="inline" for="status-active">Active</label>
+
+          <input type="radio" id="status-paused" name="status" value="paused">
+          <label class="inline" for="status-paused">Paused</label>
+
+          <input type="radio" id="status-completed" name="status" value="completed">
+          <label class="inline" for="status-completed">Completed</label>
+        </fieldset>
+      </fieldset>
+
+      <!--
+        Both buttons declare type explicitly.
+        If type were omitted from Cancel (<button>Cancel</button>), it would silently default to
+        type="submit" inside a <form> and accidentally submit the form when clicked.
+      -->
+      <button type="submit">Create Trainee</button>
+      <button type="button">Cancel</button>
+    </form>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 UST ELEVATE</p>
+  </footer>
+
+  <!--
+    Assignment 1 Reflection:
+    1. Score empty: Because required is set, the browser blocks submission before any network
+       request runs, focuses the Score field, and shows a native prompt such as "Please fill out this field."
+    2. Score set to 200: Because max="100" is set, the browser again blocks submission locally,
+       focuses the Score field, and reports that the value must be less than or equal to 100.
+    Client-side checks improve UX, though server-side validation is still necessary because browser
+    rules can be bypassed.
+  -->
+</body>
+</html>
