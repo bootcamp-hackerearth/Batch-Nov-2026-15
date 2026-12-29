@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trainee Portal - Gradebook</title>
+</head>
+<body>
+  <header>
+    <h1>Trainee Gradebook</h1>
+    <nav>
+      <a href="assignment1_links.html">Home</a>
+      <a href="trainees.html">Trainees</a>
+      <a href="about.html">About</a>
+      <a href="assignment2_images.html">Images</a>
+      <a href="assignment3_media.html">Media</a>
+      <a href="assignment4_table.html">Gradebook</a>
+    </nav>
+  </header>
+
+  <main>
+    <!--
+      Layout-table anti-pattern to avoid (Section 6.3):
+      It might be tempting to use a 2-column <table> to place the <nav> links on the left
+      and the <main> gradebook content on the right. That would be wrong because page layout
+      is not tabular data; a screen reader would announce it as "table, 1 row, 2 columns"
+      and mislead users. Use semantic landmarks plus CSS Grid or Flexbox for layout instead.
+    -->
+    <table>
+      <caption>Sprint 1 and Sprint 2 Trainee Scores</caption>
+      <thead>
+        <tr>
+          <th scope="col">Name</th>
+          <th scope="col">Batch</th>
+          <th scope="col">Score</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!--
+          Stretch (scope="row"):
+          Changing each trainee name from <td> to <th scope="row"> marks it as the header
+          for that row. When navigating across cells, a screen reader announces both the
+          column header and the row header alongside the value (for example: "Alice, Score: 92").
+        -->
+        <tr>
+          <th scope="row">Alice</th>
+          <td>Sprint 1</td>
+          <td>92</td>
+        </tr>
+        <tr>
+          <th scope="row">Bob</th>
+          <td>Sprint 1</td>
+          <td>58</td>
+        </tr>
+        <tr>
+          <th scope="row">Charlie</th>
+          <td>Sprint 2</td>
+          <td>78</td>
+        </tr>
+        <tr>
+          <th scope="row">Diana</th>
+          <td>Sprint 2</td>
+          <td>84</td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="2">Average</td>
+          <td>78</td>
+        </tr>
+      </tfoot>
+    </table>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 UST ELEVATE</p>
+  </footer>
+
+  <!--
+    Reflection:
+    In the browser DevTools accessibility tree, the table should expose the caption
+    "Sprint 1 and Sprint 2 Trainee Scores" as its accessible name, each columnheader
+    (Name, Batch, Score) mapped to the cells below it, and each rowheader (Alice, Bob,
+    Charlie, Diana) mapped to the cells in its row. If <td> had been used instead of <th>
+    for the header row, browsers and screen readers would treat those labels as ordinary
+    data cells rather than headers, breaking column-header announcements for every score cell.
+  -->
+</body>
+</html>
