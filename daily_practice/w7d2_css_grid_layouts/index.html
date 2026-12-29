@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>W7D2 · CSS Grid Lab (S3-T20)</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-grid-shell">
+    <header class="region-header">
+      <div class="brand">
+        <span class="brand-mark">W7D2</span>
+        <span>CSS Grid &amp; Responsive Breakpoints · MFG-CP-03</span>
+      </div>
+      <button type="button" id="themeToggle" class="theme-btn" aria-pressed="true">Light Mode</button>
+    </header>
+
+    <nav class="region-sidebar panel" aria-label="Grid regions">
+      <h2 style="margin: 0; font-size: 1rem;">Navigation Area</h2>
+      <p class="mono" style="margin: 0.25rem 0 0;">grid-area: sidebar</p>
+      <ul class="side-nav">
+        <li><a href="../../frontend/index.html">Overview Console</a></li>
+        <li><a href="../../frontend/lots.html">Lots App</a></li>
+        <li><a href="../../frontend/production-orders.html">Orders App</a></li>
+        <li><a href="../../frontend/serials.html">Serials App (S3-T21)</a></li>
+      </ul>
+    </nav>
+
+    <main class="region-main panel">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem;">
+        <h1 style="margin: 0; font-size: 1.35rem;">Auto-Fit Grid + Spanning Track</h1>
+        <span class="bp-indicator" aria-live="polite"></span>
+      </div>
+      <p class="mono" style="margin: 0.35rem 0 0;">
+        Resize Chrome across 640px, 768px, 1024px, and 1280px to watch grid-template-areas shift.
+      </p>
+
+      <div class="cards-grid">
+        <article class="grid-card featured-span">
+          <div class="grid-card-top">
+            <span class="mono">grid-column: span 2</span>
+            <span class="tag">Featured</span>
+          </div>
+          <div>
+            <h3 style="margin: 0 0 0.25rem; font-size: 1.05rem;">Serial Registration (R-08)</h3>
+            <p style="margin: 0; font-size: 0.9rem; color: var(--muted);">
+              On screens &gt;= 768px, this card spans two Grid tracks while keeping Flexbox alignment inside.
+            </p>
+          </div>
+        </article>
+
+        <article class="grid-card">
+          <div class="grid-card-top">
+            <span class="mono">Track 1fr</span>
+            <span class="tag">PO</span>
+          </div>
+          <div>
+            <h3 style="margin: 0 0 0.2rem; font-size: 1rem;">Item Matching</h3>
+            <p style="margin: 0; font-size: 0.88rem; color: var(--muted);">Serial item_id must match the chosen Production Order.</p>
+          </div>
+        </article>
+
+        <article class="grid-card">
+          <div class="grid-card-top">
+            <span class="mono">Track 1fr</span>
+            <span class="tag">R-02</span>
+          </div>
+          <div>
+            <h3 style="margin: 0 0 0.2rem; font-size: 1rem;">Hold Gate</h3>
+            <p style="margin: 0; font-size: 0.88rem; color: var(--muted);">Serializing directly from a held lot returns HTTP 409.</p>
+          </div>
+        </article>
+
+        <article class="grid-card">
+          <div class="grid-card-top">
+            <span class="mono">Track 1fr</span>
+            <span class="tag">Pack</span>
+          </div>
+          <div>
+            <h3 style="margin: 0 0 0.2rem; font-size: 1rem;">Genealogy Link</h3>
+            <p style="margin: 0; font-size: 0.88rem; color: var(--muted);">Each serial writes a pack link (qty 1.000) automatically.</p>
+          </div>
+        </article>
+      </div>
+    </main>
+
+    <aside class="region-aside panel">
+      <h2 style="margin: 0 0 0.4rem; font-size: 1rem;">Aside Inspector</h2>
+      <p class="mono" style="margin: 0 0 0.65rem;">grid-area: aside</p>
+      <p style="margin: 0; font-size: 0.88rem; color: var(--muted);">
+        Stacks below <code>main</code> on phones and tablets, then docks into a 3rd column at
+        <code>1024px</code> and widens gently at <code>1280px</code>.
+      </p>
+    </aside>
+
+    <footer class="region-footer">
+      W7D2 CSS Grid Lab (S3-T20) · Rajnish Kumar · Pod 15
+    </footer>
+  </div>
+
+  <script>
+    const root = document.documentElement;
+    const btn = document.getElementById("themeToggle");
+    btn.addEventListener("click", () => {
+      const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      btn.textContent = next === "dark" ? "Light Mode" : "Dark Mode";
+      btn.setAttribute("aria-pressed", String(next === "dark"));
+    });
+  </script>
+</body>
+</html>

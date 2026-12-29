@@ -1,0 +1,256 @@
+/* W7D2 Guided Lab (S3-T20): CSS Grid Tracks, fr, grid-template-areas,
+   Grid + Flexbox nesting, and mobile-first breakpoints (640 / 768 / 1024 / 1280px) */
+
+:root {
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+
+  --bg-page: #e2e8f0;
+  --bg-header: #0f172a;
+  --surface: #ffffff;
+  --surface-alt: #f1f5f9;
+  --border: #94a3b8;
+  --border-soft: #cbd5e1;
+  --text: #0f172a;
+  --muted: #475569;
+  --amber: #d97706;
+  --accent: #1e40af;
+  --accent-text: #ffffff;
+}
+
+[data-theme="dark"] {
+  --bg-page: #0b1120;
+  --bg-header: #070b14;
+  --surface: #131c2e;
+  --surface-alt: #0e1626;
+  --border: #334663;
+  --border-soft: #24344e;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --amber: #f59e0b;
+  --accent: #f59e0b;
+  --accent-text: #0b1120;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background-color: var(--bg-page);
+  color: var(--text);
+  line-height: 1.5;
+}
+
+/* Mobile-first named Grid shell (1 column by default) */
+.app-grid-shell {
+  min-height: 100vh;
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: 1fr;
+  grid-template-rows: auto auto 1fr auto auto;
+  grid-template-areas:
+    "header"
+    "sidebar"
+    "main"
+    "aside"
+    "footer";
+  padding: 0 0 1rem;
+}
+
+.region-header {
+  grid-area: header;
+  background-color: var(--bg-header);
+  color: #f8fafc;
+  border-bottom: 3px solid var(--amber);
+  padding: 0.9rem 1.25rem;
+  /* Flexbox nested inside Grid area */
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.region-sidebar { grid-area: sidebar; }
+.region-main { grid-area: main; min-width: 0; }
+.region-aside { grid-area: aside; min-width: 0; }
+.region-footer {
+  grid-area: footer;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--muted);
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--border-soft);
+}
+
+.panel {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-bottom: 3px solid var(--border);
+  border-radius: 0.5rem;
+  padding: 1.1rem;
+  margin-inline: 1rem;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-weight: 800;
+  font-size: 1rem;
+}
+
+.brand-mark {
+  background-color: #f59e0b;
+  color: #0b1120;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 800;
+  padding: 0.2rem 0.5rem;
+  border-radius: 0.3rem;
+}
+
+.theme-btn {
+  background-color: #1e293b;
+  color: #f8fafc;
+  border: 1px solid #475569;
+  border-radius: 0.35rem;
+  padding: 0.38rem 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.side-nav {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.side-nav a {
+  display: block;
+  padding: 0.45rem 0.65rem;
+  border-radius: 0.35rem;
+  background-color: var(--surface-alt);
+  border: 1px solid var(--border-soft);
+  color: var(--text);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.side-nav a:hover {
+  border-color: var(--amber);
+}
+
+/* Auto-fit responsive Grid cards */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.9rem;
+  margin-top: 0.9rem;
+}
+
+.grid-card {
+  background-color: var(--surface-alt);
+  border: 1px solid var(--border-soft);
+  border-radius: 0.45rem;
+  padding: 1rem;
+  min-width: 0;
+  /* Flexbox inside each Grid item for aligned top/bottom */
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.grid-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.tag {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 0.14rem 0.48rem;
+  border-radius: 0.25rem;
+  background-color: var(--accent);
+  color: var(--accent-text);
+  text-transform: uppercase;
+}
+
+.bp-indicator {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  padding: 0.35rem 0.65rem;
+  border-radius: 0.35rem;
+  background-color: var(--surface-alt);
+  border: 1px solid var(--border-soft);
+}
+.bp-indicator::after {
+  content: "Base (< 640px) — 1 col";
+  font-weight: 700;
+}
+
+/* Mobile-first breakpoints: 640 / 768 / 1024 / 1280px */
+@media (min-width: 640px) {
+  .bp-indicator::after { content: "sm (>= 640px)"; }
+}
+
+@media (min-width: 768px) {
+  .panel { margin-inline: 0; }
+  .app-grid-shell {
+    padding-inline: 1rem;
+    grid-template-columns: 220px 1fr;
+    grid-template-rows: auto 1fr auto auto;
+    grid-template-areas:
+      "header  header"
+      "sidebar main"
+      "aside   aside"
+      "footer  footer";
+  }
+  .region-header {
+    margin-inline: -1rem;
+  }
+  .featured-span {
+    grid-column: span 2;
+    border-top: 4px solid var(--amber);
+  }
+  .bp-indicator::after { content: "md (>= 768px) — sidebar + main"; }
+}
+
+@media (min-width: 1024px) {
+  .app-grid-shell {
+    grid-template-columns: 220px 1fr 270px;
+    grid-template-rows: auto 1fr auto;
+    grid-template-areas:
+      "header  header header"
+      "sidebar main   aside"
+      "footer  footer footer";
+  }
+  .bp-indicator::after { content: "lg (>= 1024px) — 3-region grid"; }
+}
+
+@media (min-width: 1280px) {
+  .app-grid-shell {
+    grid-template-columns: 240px 1fr 310px;
+  }
+  .bp-indicator::after { content: "xl (>= 1280px) — wide desktop"; }
+}
