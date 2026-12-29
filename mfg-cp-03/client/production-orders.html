@@ -5,6 +5,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Production Orders | Production Traceability</title>
 
     <link rel="stylesheet" href="css/production-orders.css">
@@ -14,110 +15,219 @@
 
     <main class="page-container">
 
+        <!-- Page heading -->
         <section class="page-heading">
+
             <div>
                 <h1>Production Orders</h1>
-                <p>Manage production orders and material consumption.</p>
+                <p>Manage and track manufacturing production orders.</p>
             </div>
+
+            <button type="button" id="createPOButton" class="primary-button">
+                + New Order
+            </button>
+
         </section>
 
-        <section class="form-section">
-            <h2>Create Production Order</h2>
+
+        <!-- Search -->
+        <section class="search-section">
+
+            <input
+                type="text"
+                id="poSearch"
+                placeholder="Search by Production Order ID or Item ID..."
+                autocomplete="off"
+            >
+
+        </section>
+
+
+        <!-- Production Orders Table -->
+        <section class="table-section">
+
+            <div class="table-heading">
+                <h2>Production Orders List</h2>
+                <span id="poCount">Loading...</span>
+            </div>
+
+            <div class="table-container">
+
+                <table class="production-table">
+
+                    <thead>
+                        <tr>
+                            <th>Production Order ID</th>
+                            <th>Item ID</th>
+                            <th>Planned Quantity</th>
+                            <th>Good Quantity</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="productionOrdersTableBody">
+
+                        <tr>
+                            <td colspan="5">Loading production orders...</td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- Create Production Order Modal -->
+    <div id="createPOModal" class="modal">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h2>Create Production Order</h2>
+
+                <button type="button" class="close-button"
+                    data-close="createPOModal">&times;</button>
+            </div>
 
             <form id="createPOForm">
 
-                <div class="form-grid">
-
-                    <div class="form-group">
-                        <label for="poId">Production Order ID</label>
-                        <input type="text" id="poId" required
-                            placeholder="Example: PO-001">
-                    </div>
-
-                    <div class="form-group">
-                        <label for="itemId">Finished Product Item ID</label>
-                        <input type="text" id="itemId" required
-                            placeholder="Example: ITEM-FG-01">
-                    </div>
-
-                    <div class="form-group">
-                        <label for="qtyPlanned">Planned Quantity</label>
-                        <input type="number" id="qtyPlanned"
-                            min="0.001" step="0.001" required>
-                    </div>
-
+                <div class="form-group">
+                    <label for="poId">Production Order ID</label>
+                    <input type="text" id="poId" required
+                        placeholder="Example: PO-001">
                 </div>
 
-                <div class="form-actions">
-                    <button type="submit">Create Production Order</button>
+                <div class="form-group">
+                    <label for="itemId">Finished Product Item ID</label>
+                    <input type="text" id="itemId" required
+                        placeholder="Example: ITEM-FG-01">
+                </div>
+
+                <div class="form-group">
+                    <label for="qtyPlanned">Planned Quantity</label>
+                    <input type="number" id="qtyPlanned"
+                        min="0.001" step="0.001" required>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="secondary-button"
+                        data-close="createPOModal">
+                        Cancel
+                    </button>
+
+                    <button type="submit" class="primary-button">
+                        Create Production Order
+                    </button>
                 </div>
 
                 <p id="createPOMessage"></p>
 
             </form>
-        </section>
 
-        <section class="form-section">
-            <h2>Consume Material</h2>
+        </div>
+
+    </div>
+
+
+    <!-- Consume Material Modal -->
+    <div id="consumeModal" class="modal">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h2>Consume Material</h2>
+
+                <button type="button" class="close-button"
+                    data-close="consumeModal">&times;</button>
+            </div>
 
             <form id="consumeForm">
 
-                <div class="form-grid">
-
-                    <div class="form-group">
-                        <label for="consumePoSearch">Production Order ID</label>
-                        <input type="text" id="consumePoSearch"
-                            placeholder="Type to search PO..." autocomplete="off"
-                            required>
-
-                        <div id="poSuggestions" class="suggestions"></div>
-
-                        <input type="hidden" id="consumePoId">
-                    </div>
-
-                    <div class="form-group">
-                        <label for="lotSearch">Material Lot</label>
-                        <input type="text" id="lotSearch"
-                            placeholder="Type lot number or item ID..."
-                            autocomplete="off" required>
-
-                        <div id="lotSuggestions" class="suggestions"></div>
-
-                        <input type="hidden" id="lotId">
-                    </div>
-
-                    <div class="form-group">
-                        <label for="availableQty">Available Quantity</label>
-                        <input type="text" id="availableQty" readonly
-                            placeholder="Select a material lot">
-                    </div>
-
-                    <div class="form-group">
-                        <label for="operationSeq">Operation Sequence</label>
-                        <input type="number" id="operationSeq"
-                            min="1" step="1" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="consumeQty">Consumption Quantity</label>
-                        <input type="number" id="consumeQty"
-                            min="0.001" step="0.001" required>
-                    </div>
-
+                <div class="form-group">
+                    <label for="consumePoId">Production Order ID</label>
+                    <input type="text" id="consumePoId" readonly>
                 </div>
 
-                <div class="form-actions">
-                    <button type="submit">Consume Material</button>
+                <div class="form-group">
+                    <label for="lotSearch">Material Lot</label>
+
+                    <input type="text" id="lotSearch"
+                        placeholder="Search by lot number or item ID..."
+                        autocomplete="off" required>
+
+                    <div id="lotSuggestions" class="suggestions"></div>
+
+                    <input type="hidden" id="lotId">
+                </div>
+
+                <div class="form-group">
+                    <label for="availableQty">Available Quantity</label>
+                    <input type="text" id="availableQty" readonly
+                        placeholder="Select a material lot">
+                </div>
+
+                <div class="form-group">
+                    <label for="operationSeq">Operation Sequence</label>
+                    <input type="number" id="operationSeq"
+                        min="1" step="1" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="consumeQty">Consumption Quantity</label>
+                    <input type="number" id="consumeQty"
+                        min="0.001" step="0.001" required>
+                </div>
+
+                <div class="modal-actions">
+
+                    <button type="button" class="secondary-button"
+                        data-close="consumeModal">
+                        Cancel
+                    </button>
+
+                    <button type="submit" class="primary-button">
+                        Consume Material
+                    </button>
+
                 </div>
 
                 <p id="consumeMessage"></p>
 
             </form>
-        </section>
 
-    </main>
+        </div>
+
+    </div>
+
+
+    <!-- Production Order Details Modal -->
+    <div id="detailsModal" class="modal">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h2>Production Order Details</h2>
+
+                <button type="button" class="close-button"
+                    data-close="detailsModal">&times;</button>
+            </div>
+
+            <div id="poDetailsContent">
+                <!-- Details will be loaded using JavaScript -->
+            </div>
+
+        </div>
+
+    </div>
+
 
     <script src="js/production-orders.js"></script>
 
 </body>
+
 </html>
