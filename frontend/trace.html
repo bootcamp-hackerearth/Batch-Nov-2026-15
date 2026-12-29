@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trace · MFG-CP-03 Traceability</title>
+  <script>
+    (function () {
+      var saved = localStorage.getItem("mfg_cp03_theme") || "dark";
+      document.documentElement.setAttribute("data-theme", saved);
+      document.documentElement.setAttribute("data-bs-theme", saved);
+    })();
+  </script>
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  >
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    /* Status & link-type pills (WCAG 2.1 AA/AAA in Light & Dark) */
+    .status-planned, .status-produced {
+      background-color: #dbeafe; color: #1e3a8a; border-color: #93c5fd;
+    }
+    .status-in_progress {
+      background-color: #fef3c7; color: #92400e; border-color: #fcd34d;
+    }
+    .status-completed, .status-in_stock {
+      background-color: #dcfce7; color: #14532d; border-color: #86efac;
+    }
+    .status-shipped {
+      background-color: #e0f2fe; color: #0c4a6e; border-color: #7dd3fc;
+    }
+    .status-recalled {
+      background-color: #fee2e2; color: #7f1d1d; border-color: #fca5a5;
+    }
+    .status-scrapped {
+      background-color: #e2e8f0; color: #1e293b; border-color: #94a3b8;
+    }
+    [data-theme="dark"] .status-planned,
+    [data-theme="dark"] .status-produced {
+      background-color: #172554; color: #93c5fd; border-color: #2563eb;
+    }
+    [data-theme="dark"] .status-in_progress {
+      background-color: #451a03; color: #fde68a; border-color: #b45309;
+    }
+    [data-theme="dark"] .status-completed,
+    [data-theme="dark"] .status-in_stock {
+      background-color: #052e16; color: #86efac; border-color: #166534;
+    }
+    [data-theme="dark"] .status-shipped {
+      background-color: #0c4a6e; color: #bae6fd; border-color: #0284c7;
+    }
+    [data-theme="dark"] .status-recalled {
+      background-color: #450a0a; color: #fca5a5; border-color: #991b1b;
+    }
+    [data-theme="dark"] .status-scrapped {
+      background-color: #1e293b; color: #cbd5e1; border-color: #475569;
+    }
+
+    .link-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.18rem 0.54rem;
+      border-radius: 0.28rem;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      border: 1px solid transparent;
+    }
+    .link-consume { background-color: #fef3c7; color: #92400e; border-color: #fcd34d; }
+    .link-split   { background-color: #dbeafe; color: #1e3a8a; border-color: #93c5fd; }
+    .link-merge   { background-color: #ede9fe; color: #5b21b6; border-color: #c4b5fd; }
+    .link-pack    { background-color: #ccfbf1; color: #115e59; border-color: #5eead4; }
+    .link-ship    { background-color: #e0f2fe; color: #0c4a6e; border-color: #7dd3fc; }
+    .link-correction { background-color: #fee2e2; color: #7f1d1d; border-color: #fca5a5; }
+    [data-theme="dark"] .link-consume { background-color: #451a03; color: #fde68a; border-color: #b45309; }
+    [data-theme="dark"] .link-split   { background-color: #172554; color: #93c5fd; border-color: #2563eb; }
+    [data-theme="dark"] .link-merge   { background-color: #2e1065; color: #ddd6fe; border-color: #7c3aed; }
+    [data-theme="dark"] .link-pack    { background-color: #134e4a; color: #99f6e4; border-color: #0d9488; }
+    [data-theme="dark"] .link-ship    { background-color: #0c4a6e; color: #bae6fd; border-color: #0284c7; }
+    [data-theme="dark"] .link-correction { background-color: #450a0a; color: #fca5a5; border-color: #991b1b; }
+
+    .root-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.12rem 0.42rem;
+      border-radius: 0.24rem;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      background-color: #dcfce7;
+      color: #14532d;
+      border: 1px solid #86efac;
+    }
+    [data-theme="dark"] .root-tag {
+      background-color: #052e16;
+      color: #86efac;
+      border-color: #166534;
+    }
+
+    /* Mode Tabs */
+    .trace-tabs .nav-link {
+      color: var(--text-secondary);
+      font-weight: 700;
+      border: 1px solid var(--border-outer);
+      background-color: var(--surface-alt);
+      border-radius: 0.4rem;
+      padding: 0.5rem 1.1rem;
+    }
+    .trace-tabs .nav-link.active {
+      background-color: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent-lip);
+    }
+
+    /* Visual Backward Chain Flow */
+    .chain-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: stretch;
+      gap: 0.75rem;
+    }
+    .chain-node {
+      flex: 1 1 200px;
+      min-width: 0;
+      background-color: var(--surface-alt);
+      border: 1px solid var(--border-soft);
+      border-top: 3px solid var(--signal-amber);
+      border-radius: 0.42rem;
+      padding: 0.85rem 1rem;
+    }
+    .chain-node.is-root { border-top-color: #16a34a; }
+    .chain-node.is-target { border-top-color: #3b82f6; }
+    .chain-arrow {
+      display: none;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-weight: 800;
+      color: var(--text-muted);
+      font-size: 1.25rem;
+    }
+    @media (min-width: 992px) {
+      .chain-arrow { display: inline-flex; }
+    }
+
+    .raw-json-pre {
+      background-color: var(--surface-recessed);
+      color: var(--text-main);
+      border: 1px solid var(--border-soft);
+      border-radius: 0.4rem;
+      padding: 1rem;
+      max-height: 22rem;
+      overflow: auto;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      margin: 0;
+    }
+
+    .kpi-card.kpi-root { border-top-color: #16a34a; }
+    .kpi-card.kpi-up   { border-top-color: #0284c7; }
+    .kpi-card.kpi-po   { border-top-color: #f59e0b; }
+    .kpi-card.kpi-lk   { border-top-color: #8b5cf6; }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="app-header">
+    <nav class="navbar navbar-expand-lg navbar-dark app-shell" aria-label="Primary navigation">
+      <a class="navbar-brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true">M3</span>
+        <span>MFG-CP-03</span>
+        <span class="brand-sub">Lot Traceability Console</span>
+      </a>
+
+      <button
+        class="navbar-toggler"
+        type="button"
+        data-bs-toggle="collapse"
+        data-bs-target="#mainNav"
+        aria-controls="mainNav"
+        aria-expanded="false"
+        aria-label="Toggle navigation"
+      >
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="mainNav">
+        <ul class="navbar-nav ms-auto me-lg-3 gap-1 my-2 my-lg-0">
+          <li class="nav-item"><a class="nav-link" href="index.html">Overview</a></li>
+          <li class="nav-item"><a class="nav-link" href="lots.html">Lots</a></li>
+          <li class="nav-item"><a class="nav-link" href="production-orders.html">Orders</a></li>
+          <li class="nav-item"><a class="nav-link" href="serials.html">Serials</a></li>
+          <li class="nav-item"><a class="nav-link" href="shipments.html">Shipments</a></li>
+          <li class="nav-item"><a class="nav-link active" aria-current="page" href="trace.html">Trace</a></li>
+          <li class="nav-item"><a class="nav-link" href="recall.html">Recall Scope</a></li>
+        </ul>
+        <button type="button" id="themeToggleBtn" class="theme-toggle-btn" aria-pressed="true">
+          Light Mode
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main-content" class="app-shell py-4">
+    <div class="page-title-bar">
+      <div>
+        <div class="page-title-eyebrow">MOD-04 &middot; S3-T27 &middot; Upstream Genealogy Lookup (F-06)</div>
+        <h1 class="fw-bold mb-0">Genealogy Trace</h1>
+      </div>
+
+      <!-- Mode Switcher: Backward Live (W7D4) | Forward Next (W7D5) -->
+      <ul class="nav trace-tabs gap-2" id="traceModeTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+          <button
+            class="nav-link active"
+            id="backward-tab"
+            data-bs-toggle="tab"
+            data-bs-target="#backwardPane"
+            type="button"
+            role="tab"
+            aria-controls="backwardPane"
+            aria-selected="true"
+          >
+            Backward Trace (Live)
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button
+            class="nav-link"
+            id="forward-tab"
+            data-bs-toggle="tab"
+            data-bs-target="#forwardPane"
+            type="button"
+            role="tab"
+            aria-controls="forwardPane"
+            aria-selected="false"
+          >
+            Forward Trace (W7D5)
+          </button>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Shared feedback banner -->
+    <div id="statusAlert" class="alert d-none" role="status" aria-live="polite"></div>
+
+    <div class="tab-content">
+      <!-- ==================== BACKWARD TRACE (LIVE) ==================== -->
+      <div class="tab-pane fade show active" id="backwardPane" role="tabpanel" aria-labelledby="backward-tab">
+        <section class="panel-3d mb-4 overflow-hidden" aria-labelledby="backward-form-heading">
+          <div class="panel-header-bar d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <h2 id="backward-form-heading" class="fw-bold mb-0">Backward Trace Query</h2>
+            <span class="mono small text-muted-custom">GET /api/v1/trace/backward/&lt;target_id&gt;</span>
+          </div>
+
+          <form id="backwardForm" class="p-4">
+            <div class="row g-3 align-items-end">
+              <div class="col-12 col-lg-5">
+                <label for="targetIdInput" class="form-label">Target Lot ID or Serial Number <span class="text-danger">*</span></label>
+                <input
+                  type="text"
+                  class="form-control mono"
+                  id="targetIdInput"
+                  list="targetSuggestions"
+                  required
+                  placeholder="e.g. ENGINE-20261229-000001-3 or gold-1-a"
+                  aria-describedby="targetHelp"
+                >
+                <datalist id="targetSuggestions"></datalist>
+                <div id="targetHelp" class="form-text">
+                  Serial lookups are uppercased automatically; enter any unknown ID to verify 404 handling.
+                </div>
+              </div>
+
+              <div class="col-6 col-lg-2">
+                <label for="quickSerialSelect" class="form-label">Pick Serial</label>
+                <select id="quickSerialSelect" class="form-select">
+                  <option value="">— Serials —</option>
+                </select>
+              </div>
+
+              <div class="col-6 col-lg-2">
+                <label for="quickLotSelect" class="form-label">Pick Lot</label>
+                <select id="quickLotSelect" class="form-select">
+                  <option value="">— Lots —</option>
+                </select>
+              </div>
+
+              <div class="col-12 col-lg-3 d-flex gap-2">
+                <button type="submit" id="runBackwardBtn" class="btn btn-mes-primary flex-grow-1">
+                  Run Trace
+                </button>
+                <button type="button" id="clearTraceBtn" class="btn btn-mes-ghost">
+                  Clear
+                </button>
+              </div>
+            </div>
+          </form>
+        </section>
+
+        <!-- Results Container -->
+        <div id="traceResultsSection" class="d-none">
+          <!-- Target Summary Card -->
+          <section id="targetSummaryCard" class="console-banner p-4 mb-4" aria-label="Traced target summary"></section>
+
+          <!-- Live KPI Readouts -->
+          <section class="row g-3 mb-4" aria-label="Backward trace counts">
+            <div class="col-6 col-xl-3">
+              <div class="kpi-card kpi-root">
+                <div class="kpi-label">Root Raw Lots</div>
+                <div id="statRootLots" class="kpi-value">0</div>
+                <div class="kpi-sub">Origin lots with no parent edge</div>
+              </div>
+            </div>
+            <div class="col-6 col-xl-3">
+              <div class="kpi-card kpi-up">
+                <div class="kpi-label">Upstream Lots</div>
+                <div id="statUpstreamLots" class="kpi-value">0</div>
+                <div class="kpi-sub">All ancestor &amp; source lots</div>
+              </div>
+            </div>
+            <div class="col-6 col-xl-3">
+              <div class="kpi-card kpi-po">
+                <div class="kpi-label">Production Orders</div>
+                <div id="statPos" class="kpi-value">0</div>
+                <div class="kpi-sub">Linked manufacturing orders</div>
+              </div>
+            </div>
+            <div class="col-6 col-xl-3">
+              <div class="kpi-card kpi-lk">
+                <div class="kpi-label">Genealogy Links</div>
+                <div id="statLinks" class="kpi-value">0</div>
+                <div class="kpi-sub">Edges walked upstream</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Visual Origin Chain -->
+          <section class="panel-3d mb-4 overflow-hidden" aria-labelledby="chain-heading">
+            <div class="panel-header-bar d-flex justify-content-between align-items-center gap-2">
+              <h2 id="chain-heading" class="fw-bold mb-0">Upstream Origin Chain</h2>
+              <span class="mono small text-muted-custom">Root Stock &rarr; Orders &rarr; Target</span>
+            </div>
+            <div class="p-4">
+              <div id="traceFlowStrip" class="chain-strip"></div>
+            </div>
+          </section>
+
+          <!-- Root Raw Lots + All Upstream Lots -->
+          <div class="row g-4 mb-4">
+            <div class="col-12 col-xl-5">
+              <section class="panel-3d h-100 overflow-hidden" aria-labelledby="root-lots-heading">
+                <div class="panel-header-bar d-flex justify-content-between align-items-center gap-2">
+                  <h2 id="root-lots-heading" class="fw-bold mb-0">Root Raw Material Lots</h2>
+                  <span id="rootLotsCount" class="count-pill">0</span>
+                </div>
+                <div class="table-responsive">
+                  <table class="table table-lots align-middle">
+                    <thead>
+                      <tr>
+                        <th scope="col">Lot ID</th>
+                        <th scope="col">Item</th>
+                        <th scope="col">Supplier</th>
+                        <th scope="col" class="text-end">Qty</th>
+                        <th scope="col">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody id="rootLotsBody"></tbody>
+                  </table>
+                </div>
+              </section>
+            </div>
+
+            <div class="col-12 col-xl-7">
+              <section class="panel-3d h-100 overflow-hidden" aria-labelledby="upstream-lots-heading">
+                <div class="panel-header-bar d-flex justify-content-between align-items-center gap-2">
+                  <h2 id="upstream-lots-heading" class="fw-bold mb-0">All Upstream Lots</h2>
+                  <span id="upstreamLotsCount" class="count-pill">0</span>
+                </div>
+                <div class="table-responsive">
+                  <table class="table table-lots align-middle">
+                    <thead>
+                      <tr>
+                        <th scope="col">Lot ID</th>
+                        <th scope="col">Item</th>
+                        <th scope="col">Lot No</th>
+                        <th scope="col" class="text-end">Qty</th>
+                        <th scope="col">Received (IST)</th>
+                        <th scope="col">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody id="upstreamLotsBody"></tbody>
+                  </table>
+                </div>
+              </section>
+            </div>
+          </div>
+
+          <!-- Production Orders Involved -->
+          <section class="panel-3d mb-4 overflow-hidden" aria-labelledby="po-trace-heading">
+            <div class="panel-header-bar d-flex justify-content-between align-items-center gap-2">
+              <h2 id="po-trace-heading" class="fw-bold mb-0">Production Orders Involved</h2>
+              <span id="poTraceCount" class="count-pill">0</span>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-lots align-middle">
+                <thead>
+                  <tr>
+                    <th scope="col">PO ID</th>
+                    <th scope="col">Item ID</th>
+                    <th scope="col" class="text-end">Qty Planned</th>
+                    <th scope="col" class="text-end">Qty Good</th>
+                    <th scope="col">Started At (IST)</th>
+                    <th scope="col">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="poTraceBody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- Genealogy Links Traversed -->
+          <section class="panel-3d mb-4 overflow-hidden" aria-labelledby="links-trace-heading">
+            <div class="panel-header-bar d-flex flex-column flex-xl-row justify-content-between align-items-xl-center gap-3">
+              <div class="d-flex align-items-center gap-2">
+                <h2 id="links-trace-heading" class="fw-bold mb-0">Genealogy Links Traversed</h2>
+                <span id="linksTraceCount" class="count-pill">0</span>
+              </div>
+              <div class="toolbar-controls">
+                <label for="linksFilterInput" class="visually-hidden">Filter links</label>
+                <input
+                  type="search"
+                  id="linksFilterInput"
+                  class="form-control"
+                  placeholder="Filter lot, PO, serial, reason..."
+                  style="width: 16rem;"
+                >
+                <label for="linksTypeFilter" class="visually-hidden">Filter link type</label>
+                <select id="linksTypeFilter" class="form-select" style="width: 11.5rem;">
+                  <option value="all" selected>Type: All</option>
+                  <option value="consume">consume</option>
+                  <option value="split">split</option>
+                  <option value="merge">merge</option>
+                  <option value="pack">pack</option>
+                  <option value="ship">ship</option>
+                  <option value="correction">correction</option>
+                </select>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-lots align-middle">
+                <thead>
+                  <tr>
+                    <th scope="col">Type</th>
+                    <th scope="col">Parent Lot</th>
+                    <th scope="col">Child Lot</th>
+                    <th scope="col">PO ID</th>
+                    <th scope="col" class="text-center">Op</th>
+                    <th scope="col">Serial No</th>
+                    <th scope="col" class="text-end">Qty</th>
+                    <th scope="col">Reason</th>
+                    <th scope="col">Created (IST)</th>
+                  </tr>
+                </thead>
+                <tbody id="linksTraceBody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- Collapsible Raw JSON Inspector (Viva / Debugging) -->
+          <section class="panel-3d overflow-hidden" aria-labelledby="raw-json-heading">
+            <div class="panel-header-bar d-flex flex-wrap justify-content-between align-items-center gap-2">
+              <h2 id="raw-json-heading" class="fw-bold mb-0">Raw API Response (JSON)</h2>
+              <div class="d-flex gap-2">
+                <button type="button" id="copyJsonBtn" class="btn btn-mes-ghost btn-sm">Copy JSON</button>
+                <button
+                  type="button"
+                  class="btn btn-mes-ghost btn-sm"
+                  data-bs-toggle="collapse"
+                  data-bs-target="#rawJsonCollapse"
+                  aria-expanded="false"
+                  aria-controls="rawJsonCollapse"
+                >
+                  Show / Hide
+                </button>
+              </div>
+            </div>
+            <div id="rawJsonCollapse" class="collapse">
+              <div class="p-3">
+                <pre id="rawJsonPre" class="raw-json-pre"></pre>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- ==================== FORWARD TRACE (W7D5 NEXT) ==================== -->
+      <div class="tab-pane fade" id="forwardPane" role="tabpanel" aria-labelledby="forward-tab">
+        <section class="panel-3d p-4 p-lg-5 text-center">
+          <span class="module-state-plan mb-3 d-inline-block">Scheduled · W7D5 (S3-T30)</span>
+          <h2 class="h4 fw-bold mb-2">Forward Trace Coming in W7D5</h2>
+          <p class="text-muted-custom mx-auto mb-3" style="max-width: 60ch;">
+            Next step connects this tab to <code>GET /api/v1/trace/forward/&lt;lot_id&gt;</code>
+            to show unpruned downstream child lots, production orders, finished serials, and customer shipments
+            to close the Week 7 checkpoint.
+          </p>
+          <button
+            type="button"
+            class="btn btn-mes-primary"
+            onclick="bootstrap.Tab.getOrCreateInstance(document.getElementById('backward-tab')).show()"
+          >
+            Back to Backward Trace
+          </button>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- Animated Success Checkmark Toast -->
+  <div id="successToast" class="success-toast" aria-hidden="true">
+    <div class="success-toast-body">
+      <svg class="success-check-svg" viewBox="0 0 52 52" aria-hidden="true">
+        <circle class="success-check-circle" cx="26" cy="26" r="23"></circle>
+        <path class="success-check-mark" d="M15 27l7.5 7.5L38 18"></path>
+      </svg>
+      <div class="success-toast-text">
+        <div id="successToastTitle" class="success-toast-title">Done</div>
+        <div id="successToastSub" class="success-toast-sub"></div>
+      </div>
+      <button type="button" id="successToastClose" class="btn-close btn-sm" aria-label="Dismiss notification"></button>
+    </div>
+    <div class="success-toast-progress-track">
+      <div class="success-toast-progress"></div>
+    </div>
+  </div>
+
+  <footer class="app-footer py-3 mt-auto">
+    <div class="app-shell d-flex flex-column flex-sm-row justify-content-between gap-2">
+      <span>MFG-CP-03 &middot; Production Traceability &amp; Lot Genealogy</span>
+      <span>UST Pre-Onboarding 2026 &middot; Pod 15</span>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/trace.js"></script>
+</body>
+</html>
