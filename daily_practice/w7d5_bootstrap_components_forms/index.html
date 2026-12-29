@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>W7D5 · Bootstrap 5 Components &amp; Icons Lab (S3-T29)</title>
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  >
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    rel="stylesheet"
+  >
+  <style>
+    :root { --accent-amber: #f59e0b; }
+    .lab-bar { border-bottom: 3px solid var(--accent-amber); }
+  </style>
+</head>
+<body class="bg-body-tertiary d-flex flex-column min-vh-100">
+  <header class="bg-dark text-white lab-bar">
+    <nav class="navbar navbar-expand-lg navbar-dark container py-2" aria-label="W7D5 lab navigation">
+      <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="#">
+        <span class="badge text-bg-warning font-monospace">W7D5</span>
+        <span>Components &amp; Icons · MFG-CP-03</span>
+      </a>
+      <button
+        class="navbar-toggler"
+        type="button"
+        data-bs-toggle="collapse"
+        data-bs-target="#w7d5Nav"
+        aria-controls="w7d5Nav"
+        aria-expanded="false"
+        aria-label="Toggle navigation"
+      >
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="w7d5Nav">
+        <ul class="navbar-nav ms-auto me-lg-3 gap-1">
+          <li class="nav-item"><a class="nav-link" href="../../frontend/index.html"><i class="bi bi-speedometer2 me-1"></i>Overview</a></li>
+          <li class="nav-item"><a class="nav-link" href="../../frontend/lots.html"><i class="bi bi-boxes me-1"></i>Lots</a></li>
+          <li class="nav-item"><a class="nav-link" href="../../frontend/trace.html?mode=forward"><i class="bi bi-diagram-3 me-1"></i>Trace</a></li>
+        </ul>
+        <button type="button" id="themeBtn" class="btn btn-outline-light btn-sm fw-semibold">
+          <i class="bi bi-sun me-1"></i>Light Mode
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container py-4 flex-grow-1">
+    <div id="successAlert" class="alert alert-success alert-dismissible fade d-none align-items-center gap-2" role="alert">
+      <i class="bi bi-check-circle-fill"></i>
+      <span id="successAlertText">Student added successfully!</span>
+      <button type="button" class="btn-close" aria-label="Close" id="hideAlertBtn"></button>
+    </div>
+
+    <!-- Stat Cards -->
+    <section class="row g-3 mb-4" aria-label="Cohort statistics">
+      <div class="col-6 col-lg-3">
+        <div class="card shadow-sm h-100 border-top border-3 border-primary">
+          <div class="card-body">
+            <div class="small text-body-secondary text-uppercase font-monospace"><i class="bi bi-people me-1"></i>Total Students</div>
+            <div id="statTotal" class="fs-2 fw-bold font-monospace">3</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="card shadow-sm h-100 border-top border-3 border-success">
+          <div class="card-body">
+            <div class="small text-body-secondary text-uppercase font-monospace"><i class="bi bi-patch-check me-1"></i>Active</div>
+            <div id="statActive" class="fs-2 fw-bold font-monospace">2</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="card shadow-sm h-100 border-top border-3 border-warning">
+          <div class="card-body">
+            <div class="small text-body-secondary text-uppercase font-monospace"><i class="bi bi-hourglass-split me-1"></i>Review</div>
+            <div id="statReview" class="fs-2 fw-bold font-monospace">1</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="card shadow-sm h-100 border-top border-3 border-info">
+          <div class="card-body">
+            <div class="small text-body-secondary text-uppercase font-monospace"><i class="bi bi-flag me-1"></i>Week 7</div>
+            <div class="fs-2 fw-bold font-monospace">30/45</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Student Table with Modal Add Form -->
+    <section class="card shadow-sm">
+      <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <h1 class="h6 fw-bold mb-0"><i class="bi bi-table me-1"></i>Pod 15 Trainee Roster</h1>
+        <button type="button" class="btn btn-warning btn-sm fw-bold" data-bs-toggle="modal" data-bs-target="#addStudentModal">
+          <i class="bi bi-person-plus-fill me-1"></i>Add Student
+        </button>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th scope="col">ID</th>
+              <th scope="col">Name</th>
+              <th scope="col">Module</th>
+              <th scope="col">Status</th>
+              <th scope="col" class="text-end">Action</th>
+            </tr>
+          </thead>
+          <tbody id="studentTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Add Form -->
+  <div class="modal fade" id="addStudentModal" tabindex="-1" aria-labelledby="addStudentModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <form id="addStudentForm" class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title h6 fw-bold mb-0" id="addStudentModalLabel">
+            <i class="bi bi-person-plus me-1"></i>Add Student
+          </h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="stuName" class="form-label">Full Name</label>
+            <input type="text" id="stuName" class="form-control" required minlength="2" placeholder="e.g. Ananya Nair">
+          </div>
+          <div class="mb-3">
+            <label for="stuModule" class="form-label">Focus Module</label>
+            <input type="text" id="stuModule" class="form-control" required placeholder="e.g. Forward Trace">
+          </div>
+          <div class="mb-1">
+            <label for="stuStatus" class="form-label">Status</label>
+            <select id="stuStatus" class="form-select">
+              <option value="Active" selected>Active</option>
+              <option value="Review">Review</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">
+            <i class="bi bi-x-lg me-1"></i>Cancel
+          </button>
+          <button type="submit" class="btn btn-warning btn-sm fw-bold">
+            <i class="bi bi-check2-circle me-1"></i>Save Student
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer class="bg-body border-top text-center py-3 small font-monospace text-body-secondary">
+    W7D5 Bootstrap 5 Components &amp; Icons Lab (S3-T29) · Rajnish Kumar · Pod 15
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const html = document.documentElement;
+    const themeBtn = document.getElementById("themeBtn");
+    themeBtn.addEventListener("click", () => {
+      const next = html.getAttribute("data-bs-theme") === "dark" ? "light" : "dark";
+      html.setAttribute("data-bs-theme", next);
+      themeBtn.innerHTML = next === "dark"
+        ? '<i class="bi bi-sun me-1"></i>Light Mode'
+        : '<i class="bi bi-moon-stars me-1"></i>Dark Mode';
+    });
+
+    const students = [
+      { id: "ST-101", name: "Rajnish Kumar", module: "Trace & Recall UI", status: "Active" },
+      { id: "ST-102", name: "Vethavarshini Rajakumar", module: "API QA Review", status: "Active" },
+      { id: "ST-103", name: "Amith", module: "Shipments Branch", status: "Review" },
+    ];
+
+    function showBanner(msg) {
+      const el = document.getElementById("successAlert");
+      document.getElementById("successAlertText").textContent = msg;
+      el.classList.remove("d-none");
+      el.classList.add("d-flex", "show");
+    }
+
+    document.getElementById("hideAlertBtn").addEventListener("click", () => {
+      const el = document.getElementById("successAlert");
+      el.classList.remove("d-flex", "show");
+      el.classList.add("d-none");
+    });
+
+    function render() {
+      const tbody = document.getElementById("studentTableBody");
+      tbody.innerHTML = "";
+      students.forEach((s, idx) => {
+        const tr = document.createElement("tr");
+        const badgeCls = s.status === "Active" ? "text-bg-success" : "text-bg-warning";
+        tr.innerHTML = `
+          <td class="font-monospace">${s.id}</td>
+          <td class="fw-semibold">${s.name}</td>
+          <td>${s.module}</td>
+          <td><span class="badge ${badgeCls}">${s.status}</span></td>
+          <td class="text-end">
+            <button type="button" class="btn btn-outline-danger btn-sm" data-idx="${idx}" aria-label="Remove ${s.name}">
+              <i class="bi bi-trash3"></i>
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+      document.getElementById("statTotal").textContent = String(students.length);
+      document.getElementById("statActive").textContent = String(students.filter((s) => s.status === "Active").length);
+      document.getElementById("statReview").textContent = String(students.filter((s) => s.status === "Review").length);
+    }
+
+    document.getElementById("studentTableBody").addEventListener("click", (ev) => {
+      const btn = ev.target.closest("button[data-idx]");
+      if (!btn) return;
+      const [removed] = students.splice(Number(btn.dataset.idx), 1);
+      render();
+      if (removed) showBanner(`Removed ${removed.name} (${removed.id}).`);
+    });
+
+    document.getElementById("addStudentForm").addEventListener("submit", (ev) => {
+      ev.preventDefault();
+      const name = document.getElementById("stuName").value.trim();
+      const mod = document.getElementById("stuModule").value.trim();
+      const status = document.getElementById("stuStatus").value;
+      const id = `ST-${101 + students.length}`;
+      students.push({ id, name, module: mod, status });
+      render();
+      ev.target.reset();
+      bootstrap.Modal.getOrCreateInstance(document.getElementById("addStudentModal")).hide();
+      showBanner(`Added ${name} (${id}) to roster.`);
+    });
+
+    render();
+  </script>
+</body>
+</html>

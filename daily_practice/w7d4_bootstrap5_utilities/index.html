@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>W7D4 · Bootstrap 5 Grid &amp; Utilities Lab (S3-T26)</title>
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  >
+  <style>
+    :root { --accent-amber: #f59e0b; }
+    .lab-bar { border-bottom: 3px solid var(--accent-amber); }
+    .grid-demo-box {
+      border: 1px dashed var(--bs-border-color);
+      border-top: 3px solid var(--accent-amber);
+      border-radius: 0.4rem;
+    }
+  </style>
+</head>
+<body class="bg-body-tertiary d-flex flex-column min-vh-100">
+  <header class="bg-dark text-white lab-bar">
+    <nav class="navbar navbar-expand-lg navbar-dark container py-2" aria-label="Bootstrap lab nav">
+      <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="#">
+        <span class="badge text-bg-warning font-monospace">W7D4</span>
+        <span>Bootstrap 5.3 Lab · MFG-CP-03</span>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#labNav" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="labNav">
+        <ul class="navbar-nav ms-auto me-lg-3 gap-1">
+          <li class="nav-item"><a class="nav-link" href="../../frontend/trace.html">Trace UI (S3-T27)</a></li>
+          <li class="nav-item"><a class="nav-link" href="../../frontend/lots.html">Lots</a></li>
+          <li class="nav-item"><a class="nav-link" href="../../frontend/shipments.html">Shipments</a></li>
+        </ul>
+        <button type="button" id="bsThemeBtn" class="btn btn-outline-light btn-sm fw-semibold">Light Mode</button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container py-4 flex-grow-1">
+    <div class="alert alert-warning d-flex flex-wrap justify-content-between align-items-center gap-2" role="alert">
+      <span><strong>S3-T26:</strong> Bootstrap 12-column grid (<code>row</code>/<code>col-*</code>), spacing utilities, and responsive <code>d-*</code> visibility.</span>
+      <span class="badge text-bg-dark font-monospace">data-bs-theme</span>
+    </div>
+
+    <section class="card shadow-sm mb-4">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h1 class="h6 fw-bold mb-0">12-Column Responsive Grid (g-3)</h1>
+        <span class="small font-monospace text-body-secondary d-none d-md-inline">Desktop/Tablet view visible (d-none d-md-inline)</span>
+        <span class="small font-monospace text-body-secondary d-inline d-md-none">Mobile view (d-md-none)</span>
+      </div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-6 col-md-4 col-xl-3">
+            <div class="p-3 bg-body grid-demo-box h-100">
+              <div class="small text-body-secondary text-uppercase font-monospace">Root Lots</div>
+              <div class="fs-3 fw-bold font-monospace">2</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-4 col-xl-3">
+            <div class="p-3 bg-body grid-demo-box h-100">
+              <div class="small text-body-secondary text-uppercase font-monospace">Upstream</div>
+              <div class="fs-3 fw-bold font-monospace">4</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-4 col-xl-3">
+            <div class="p-3 bg-body grid-demo-box h-100">
+              <div class="small text-body-secondary text-uppercase font-monospace">Orders</div>
+              <div class="fs-3 fw-bold font-monospace">2</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-12 col-xl-3">
+            <div class="p-3 bg-body grid-demo-box h-100">
+              <div class="small text-body-secondary text-uppercase font-monospace">Links</div>
+              <div class="fs-3 fw-bold font-monospace">6</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card shadow-sm">
+      <div class="card-header">
+        <h2 class="h6 fw-bold mb-0">Utility Class Quick Reference</h2>
+      </div>
+      <div class="card-body d-flex flex-wrap gap-2">
+        <span class="badge text-bg-primary p-2">row g-3</span>
+        <span class="badge text-bg-secondary p-2">col-6 col-xl-3</span>
+        <span class="badge text-bg-success p-2">d-flex justify-content-between</span>
+        <span class="badge text-bg-danger p-2">d-none d-md-inline</span>
+        <span class="badge text-bg-warning p-2">p-3 mb-4</span>
+        <span class="badge text-bg-info p-2">data-bs-theme</span>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bg-body border-top text-center py-3 small font-monospace text-body-secondary">
+    W7D4 Bootstrap 5 Grid &amp; Utilities Lab (S3-T26) · Rajnish Kumar · Pod 15
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const html = document.documentElement;
+    const btn = document.getElementById("bsThemeBtn");
+    btn.addEventListener("click", () => {
+      const next = html.getAttribute("data-bs-theme") === "dark" ? "light" : "dark";
+      html.setAttribute("data-bs-theme", next);
+      btn.textContent = next === "dark" ? "Light Mode" : "Dark Mode";
+    });
+  </script>
+</body>
+</html>
