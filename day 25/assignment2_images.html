@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trainee Portal - Images</title>
+</head>
+<body>
+  <header>
+    <h1>Project Gallery</h1>
+    <nav>
+      <a href="assignment1_links.html">Home</a>
+      <a href="trainees.html">Trainees</a>
+      <a href="about.html">About</a>
+      <a href="assignment2_images.html">Images</a>
+      <a href="assignment3_media.html">Media</a>
+      <a href="assignment4_table.html">Gradebook</a>
+    </nav>
+  </header>
+
+  <main>
+    <section>
+      <h2>Sprint Demo Snapshot</h2>
+      <!--
+        Screen reader takeaway: Alice is standing at a laptop presenting her Sprint 1 CLI
+        project during a review session. It describes the subject and action, not just a filename.
+        Stretch (srcset + sizes):
+        - At viewport widths up to 600px, the browser reserves a 400px slot and picks
+          trainee-photo-400w.jpg on 1x displays (or 800w on 2x high-DPI phone screens).
+        - Above 600px, the slot is 800px, so the browser picks trainee-photo-800w.jpg on
+          1x desktops (or 1200w on 2x high-DPI screens for sharper rendering).
+      -->
+      <img
+        src="images/trainee-photo-800w.jpg"
+        srcset="images/trainee-photo-400w.jpg 400w,
+                images/trainee-photo-800w.jpg 800w,
+                images/trainee-photo-1200w.jpg 1200w"
+        sizes="(max-width: 600px) 400px, 800px"
+        alt="Alice standing beside her laptop presenting her Sprint 1 CLI project demo"
+        width="800"
+        height="600"
+        loading="lazy">
+    </section>
+
+    <section>
+      <h2>Database Design</h2>
+      <figure>
+        <!--
+          Screen reader takeaway: The diagram maps out three related database tables
+          (batches, trainees, and submissions) and their entity relationships.
+        -->
+        <img
+          src="images/schema-diagram.png"
+          alt="ER diagram showing relationships between the batches, trainees, and submissions tables"
+          width="640"
+          height="360"
+          loading="lazy">
+        <figcaption>Figure 1: Sprint 2 relational schema used by the REST API before building the HTML forms.</figcaption>
+      </figure>
+    </section>
+
+    <!--
+      Purely decorative divider: alt="" tells screen readers to skip the graphic completely
+      because it carries no information. Omitting alt entirely is wrong because some screen
+      readers fall back to announcing the raw filename (decorative-divider.svg).
+    -->
+    <img src="images/decorative-divider.svg" alt="" width="600" height="16">
+
+    <section>
+      <p>End of gallery.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 UST ELEVATE</p>
+  </footer>
+
+  <!--
+    Reflection:
+    Reading only "Alice standing beside her laptop presenting her Sprint 1 CLI project demo"
+    with eyes closed gives the person, the object, and the activity in context. In contrast,
+    something like alt="image" or alt="demo_photo_01.jpg" only reveals that an image exists
+    without conveying what it shows.
+  -->
+</body>
+</html>
