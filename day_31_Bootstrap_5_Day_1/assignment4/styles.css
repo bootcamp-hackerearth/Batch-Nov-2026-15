@@ -1,0 +1,346 @@
+
+/* =========================================
+   1. GENERAL STYLES
+========================================= */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background-color: #f4f6f9;
+    color: #333;
+}
+
+
+/* =========================================
+   2. SKIP LINK
+========================================= */
+
+.skip-link {
+    position: absolute;
+    top: -50px;
+    left: 10px;
+    z-index: 1000;
+    background-color: #172554;
+    color: white;
+    padding: 10px 15px;
+}
+
+.skip-link:focus {
+    top: 10px;
+}
+
+
+/* =========================================
+   3. HEADER
+========================================= */
+
+/*
+   Navbar flex properties are handled by Bootstrap:
+
+   d-flex
+   justify-content-between
+   align-items-center
+
+   Do not add custom display:flex or
+   justify-content rules here.
+*/
+
+.site-header {
+    background-color: #172554;
+    color: white;
+    padding: 20px 0;
+}
+
+.navbar-layout {
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.brand-link {
+    color: white;
+    text-decoration: none;
+    font-size: 23px;
+    font-weight: bold;
+}
+
+.brand-link:hover {
+    color: #dbeafe;
+}
+
+.site-header nav a {
+    color: white;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.site-header nav a:hover {
+    text-decoration: underline;
+}
+
+.search-input {
+    width: 200px;
+}
+
+
+/* =========================================
+   4. HERO SECTION
+========================================= */
+
+/*
+   Bootstrap utilities:
+
+   min-vh-100 = minimum height of viewport
+   d-flex = display flex
+   align-items-center = vertical alignment
+   text-center = centered text
+   py-5 = vertical padding
+
+   These are handled in HTML.
+*/
+
+.hero {
+    background-color: #dbeafe;
+}
+
+.hero-heading {
+    color: #172554;
+    font-weight: 700;
+}
+
+.hero-description {
+    color: #475569;
+    max-width: 750px;
+    margin: 15px auto 25px;
+}
+
+.hero-button {
+    display: inline-block;
+    background-color: #2563eb;
+    color: white;
+    padding: 12px 22px;
+    text-decoration: none;
+    border-radius: 6px;
+}
+
+.hero-button:hover {
+    background-color: #1d4ed8;
+    color: white;
+}
+
+
+/* =========================================
+   5. HERO IMAGE
+========================================= */
+
+.hero-image-wrapper {
+    max-width: 850px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.hero-image {
+    display: block;
+    max-height: 320px;
+    object-fit: cover;
+    border-radius: 12px;
+}
+
+
+/* =========================================
+   6. SIDEBAR
+========================================= */
+
+/*
+   Bootstrap handles:
+   bg-white
+   p-4
+   rounded-3
+   shadow-sm
+*/
+
+.sidebar {
+    height: 100%;
+}
+
+.sidebar-heading {
+    color: #172554;
+}
+
+.sidebar ul li {
+    margin-bottom: 18px;
+}
+
+.sidebar a {
+    color: #2563eb;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.sidebar a:hover {
+    text-decoration: underline;
+}
+
+
+/* =========================================
+   7. MAIN CONTENT
+========================================= */
+
+/*
+   Bootstrap handles:
+   bg-white
+   p-4
+   rounded-3
+   shadow-sm
+*/
+
+.main-content {
+    height: 100%;
+}
+
+.main-description {
+    color: #64748b;
+}
+
+
+/* =========================================
+   8. DASHBOARD CARDS
+========================================= */
+
+.dashboard-card {
+    background-color: #eff6ff;
+    padding: 22px;
+    border-left: 4px solid #2563eb;
+    border-radius: 8px;
+    min-height: 120px;
+    height: 100%;
+}
+
+.dashboard-card h3 {
+    font-size: 18px;
+    color: #475569;
+}
+
+.dashboard-card p {
+    font-size: 30px;
+    font-weight: bold;
+    color: #2563eb;
+    margin-bottom: 0;
+}
+
+
+/* =========================================
+   9. CENTERED SECTION
+========================================= */
+
+.centered-section {
+    background-color: white;
+    padding: 30px;
+    border: 2px solid #dbeafe;
+    border-radius: 10px;
+    text-align: center;
+}
+
+.centered-section h2 {
+    color: #172554;
+    margin-bottom: 12px;
+}
+
+.centered-section p {
+    color: #64748b;
+    margin-bottom: 0;
+}
+
+
+/* =========================================
+   10. TRAINING RESOURCES
+========================================= */
+
+.section-heading {
+    color: #172554;
+}
+
+.resource-card {
+    background-color: white;
+    padding: 25px;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+    height: 100%;
+}
+
+.resource-card h3 {
+    font-size: 20px;
+    color: #1d4ed8;
+}
+
+.resource-card p {
+    color: #64748b;
+    margin-bottom: 0;
+}
+
+
+/* =========================================
+   11. BLOCKQUOTE
+========================================= */
+
+.blockquote {
+    background-color: #eff6ff;
+    border-left: 4px solid #2563eb;
+    padding: 25px;
+    border-radius: 8px;
+}
+
+.blockquote p {
+    color: #172554;
+}
+
+.blockquote-footer {
+    margin-top: 12px;
+}
+
+
+/* =========================================
+   12. RESPONSIVE ADJUSTMENTS
+========================================= */
+
+@media (max-width: 767.98px) {
+
+    .navbar-layout {
+        justify-content: center;
+    }
+
+    .brand-link {
+        width: 100%;
+        text-align: center;
+    }
+
+    .site-header nav {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .hero {
+        padding-top: 40px;
+        padding-bottom: 40px;
+    }
+
+    .hero-heading {
+        font-size: 2rem;
+    }
+
+    .hero-image {
+        max-height: 220px;
+    }
+
+    .main-content {
+        padding: 18px;
+    }
+
+    .sidebar {
+        padding: 0;
+    }
+
+}

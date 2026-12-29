@@ -1,0 +1,266 @@
+
+/* =========================================
+   1. GENERAL STYLES
+========================================= */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background-color: #f4f6f9;
+    color: #333;
+}
+
+
+/* =========================================
+   2. SKIP LINK
+========================================= */
+
+.skip-link {
+    position: absolute;
+    top: -50px;
+    left: 10px;
+    z-index: 1000;
+    background-color: #172554;
+    color: white;
+    padding: 10px 15px;
+}
+
+.skip-link:focus {
+    top: 10px;
+}
+
+
+/* =========================================
+   3. HEADER
+========================================= */
+
+.site-header {
+    background-color: #172554;
+    color: white;
+    padding: 20px 0;
+}
+
+.site-header h1 {
+    font-size: 26px;
+    margin-bottom: 15px;
+}
+
+.site-header nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.site-header nav a {
+    color: white;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.site-header nav a:hover {
+    text-decoration: underline;
+}
+
+
+/* =========================================
+   4. HERO SECTION
+========================================= */
+
+/* Custom typography only.
+   Background, padding and alignment are Bootstrap utilities. */
+
+.hero-heading {
+    color: #172554;
+    font-weight: 700;
+}
+
+.hero-description {
+    color: #475569;
+    max-width: 750px;
+    margin: 15px auto 25px;
+}
+
+.hero-button {
+    display: inline-block;
+    background-color: #2563eb;
+    color: white;
+    padding: 12px 22px;
+    text-decoration: none;
+    border-radius: 6px;
+}
+
+.hero-button:hover {
+    background-color: #1d4ed8;
+    color: white;
+}
+
+
+/* =========================================
+   5. SIDEBAR
+========================================= */
+
+/* Background, padding, radius and shadow
+   are handled by Bootstrap utility classes. */
+
+.sidebar {
+    height: 100%;
+}
+
+.sidebar-heading {
+    color: #172554;
+}
+
+.sidebar ul li {
+    margin-bottom: 18px;
+}
+
+.sidebar a {
+    color: #2563eb;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.sidebar a:hover {
+    text-decoration: underline;
+}
+
+
+/* =========================================
+   6. MAIN CONTENT
+========================================= */
+
+/* Background, padding, radius and shadow
+   are handled by Bootstrap utility classes. */
+
+.main-content {
+    height: 100%;
+}
+
+.main-description {
+    color: #64748b;
+}
+
+
+/* =========================================
+   7. DASHBOARD CARDS
+========================================= */
+
+.dashboard-card {
+    background-color: #eff6ff;
+    padding: 22px;
+    border-left: 4px solid #2563eb;
+    border-radius: 8px;
+    min-height: 120px;
+    height: 100%;
+}
+
+.dashboard-card h3 {
+    font-size: 18px;
+    color: #475569;
+}
+
+.dashboard-card p {
+    font-size: 30px;
+    font-weight: bold;
+    color: #2563eb;
+    margin-bottom: 0;
+}
+
+
+/* =========================================
+   8. CENTERED SECTION
+========================================= */
+
+.centered-section {
+    background-color: white;
+    padding: 30px;
+    border: 2px solid #dbeafe;
+    border-radius: 10px;
+    text-align: center;
+}
+
+.centered-section h2 {
+    color: #172554;
+    margin-bottom: 12px;
+}
+
+.centered-section p {
+    color: #64748b;
+    margin-bottom: 0;
+}
+
+
+/* =========================================
+   9. TRAINING RESOURCES
+========================================= */
+
+.section-heading {
+    color: #172554;
+}
+
+.resource-card {
+    background-color: white;
+    padding: 25px;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+    height: 100%;
+}
+
+.resource-card h3 {
+    font-size: 20px;
+    color: #1d4ed8;
+}
+
+.resource-card p {
+    color: #64748b;
+    margin-bottom: 0;
+}
+
+
+/* =========================================
+   10. BLOCKQUOTE
+========================================= */
+
+.blockquote {
+    background-color: #eff6ff;
+    border-left: 4px solid #2563eb;
+    padding: 25px;
+    border-radius: 8px;
+}
+
+.blockquote p {
+    color: #172554;
+}
+
+.blockquote-footer {
+    margin-top: 12px;
+}
+
+
+/* =========================================
+   11. RESPONSIVE ADJUSTMENTS
+========================================= */
+
+@media (max-width: 575.98px) {
+
+    .site-header h1 {
+        font-size: 22px;
+    }
+
+    .hero-heading {
+        font-size: 2rem;
+    }
+
+    .main-content {
+        padding: 18px;
+    }
+
+    .sidebar {
+        padding: 0;
+    }
+
+}

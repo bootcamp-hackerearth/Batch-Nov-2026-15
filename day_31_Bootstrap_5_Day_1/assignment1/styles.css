@@ -1,0 +1,271 @@
+
+/* =========================================
+   1. GENERAL STYLES
+========================================= */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background-color: #f4f6f9;
+    color: #333;
+}
+
+
+/* =========================================
+   2. SKIP LINK
+========================================= */
+
+.skip-link {
+    position: absolute;
+    top: -50px;
+    left: 10px;
+    background-color: #172554;
+    color: white;
+    padding: 10px;
+    z-index: 1000;
+}
+
+.skip-link:focus {
+    top: 10px;
+}
+
+
+/* =========================================
+   3. HEADER
+========================================= */
+
+.site-header {
+    background-color: #172554;
+    color: white;
+    padding: 20px 0;
+}
+
+.site-header h1 {
+    font-size: 26px;
+    margin-bottom: 15px;
+}
+
+.site-header nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.site-header nav a {
+    color: white;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.site-header nav a:hover {
+    text-decoration: underline;
+}
+
+
+/* =========================================
+   4. HERO SECTION
+========================================= */
+
+.hero {
+    background-color: #dbeafe;
+    padding: 55px 0;
+    text-align: center;
+}
+
+.hero h2 {
+    color: #172554;
+    font-size: 32px;
+    margin-bottom: 15px;
+}
+
+.hero p {
+    font-size: 17px;
+    color: #475569;
+    margin-bottom: 25px;
+}
+
+.hero-button {
+    display: inline-block;
+    background-color: #2563eb;
+    color: white;
+    padding: 12px 22px;
+    text-decoration: none;
+    border-radius: 6px;
+}
+
+.hero-button:hover {
+    background-color: #1d4ed8;
+    color: white;
+}
+
+
+/* =========================================
+   5. SIDEBAR
+========================================= */
+
+.sidebar {
+    background-color: white;
+    padding: 25px;
+    border-radius: 10px;
+    height: 100%;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.sidebar h2 {
+    font-size: 22px;
+    margin-bottom: 25px;
+}
+
+.sidebar ul li {
+    margin-bottom: 18px;
+}
+
+.sidebar a {
+    color: #2563eb;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.sidebar a:hover {
+    text-decoration: underline;
+}
+
+
+/* =========================================
+   6. MAIN CONTENT
+========================================= */
+
+.main-content {
+    background-color: white;
+    padding: 25px;
+    border-radius: 10px;
+    height: 100%;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.main-content h2 {
+    font-size: 25px;
+    margin-bottom: 12px;
+}
+
+.main-content > p {
+    color: #64748b;
+    margin-bottom: 25px;
+}
+
+
+/* =========================================
+   7. BOOTSTRAP CARD CUSTOMIZATION
+========================================= */
+
+.card {
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    transition: transform 0.2s ease;
+}
+
+.card:hover {
+    transform: translateY(-4px);
+}
+
+.card-title {
+    font-size: 19px;
+    color: #172554;
+}
+
+.card-text {
+    color: #64748b;
+}
+
+
+/* =========================================
+   8. CENTERED SECTION
+========================================= */
+
+.centered-section {
+    background-color: white;
+    padding: 30px;
+    border: 2px solid #dbeafe;
+    border-radius: 10px;
+    text-align: center;
+}
+
+.centered-section h2 {
+    color: #172554;
+    margin-bottom: 12px;
+}
+
+.centered-section p {
+    color: #64748b;
+    margin-bottom: 0;
+}
+
+
+/* =========================================
+   9. TRAINING RESOURCES
+========================================= */
+
+.section-heading {
+    color: #172554;
+    margin-bottom: 20px;
+}
+
+.resource-card {
+    background-color: white;
+    padding: 25px;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+    height: 100%;
+}
+
+.resource-card h3 {
+    font-size: 20px;
+    color: #1d4ed8;
+}
+
+.resource-card p {
+    color: #64748b;
+    margin-bottom: 0;
+}
+
+
+/* =========================================
+   10. FOOTER
+========================================= */
+
+.site-footer {
+    background-color: #172554;
+    color: white;
+    padding: 20px 0;
+    text-align: center;
+    margin-top: 40px;
+}
+
+.site-footer p {
+    margin: 0;
+}
+
+
+/* =========================================
+   11. SMALL SCREEN ADJUSTMENTS
+========================================= */
+
+@media (max-width: 575.98px) {
+
+    .site-header h1 {
+        font-size: 22px;
+    }
+
+    .hero h2 {
+        font-size: 25px;
+    }
+
+    .main-content {
+        padding: 18px;
+    }
+
+}
