@@ -245,3 +245,19 @@ def trace_forward(lot_id: str):
             "shipments": list(shipments_map.values()),
             "genealogy_links": links_collected,
         }), 200
+
+@trace_bp.get("/links")
+def list_genealogy_links():
+    with SessionLocal() as session:
+        links = session.scalars(
+            select(GenealogyLink).order_by(GenealogyLink.created_at.desc())
+        ).all()
+        by_type: dict[str, int] = {}
+        for lk in links:
+            lt = lk.link_type or "unknown"
+            by_type[lt] = by_type.get(lt, 0) + 1
+        return jsonify({
+            "count": len(links),
+            "by_type": by_type,
+            "genealogy_links": [lk.to_dict() for lk in links],
+        }), 200

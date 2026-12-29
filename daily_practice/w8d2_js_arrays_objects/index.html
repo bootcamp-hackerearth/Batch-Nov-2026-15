@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>W8D2 · Arrays, Objects &amp; ES6 Methods Lab (S3-T35)</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div style="font-weight: 800;">W8D2 · Arrays, Objects &amp; ES6 Methods (S3-T35)</div>
+    <nav style="display: flex; gap: 1rem;">
+      <a href="../../frontend/index.html">4-Table Dashboard (S3-T36)</a>
+      <a href="../../frontend/recall.html">Recall Scope</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="panel">
+      <h1 style="margin: 0 0 0.5rem; font-size: 1.35rem;">1. Destructuring &amp; Object Merge (Spread)</h1>
+      <pre id="mergedOut"></pre>
+    </section>
+
+    <section class="kpi-row" aria-label="Calculated class statistics">
+      <div class="kpi"><div class="kpi-label">Pass Rate (&gt;= 60)</div><div id="kpiPassRate" class="kpi-val">--</div></div>
+      <div class="kpi"><div class="kpi-label">Class Average</div><div id="kpiClassAvg" class="kpi-val">--</div></div>
+      <div class="kpi"><div class="kpi-label">Top Student (sort)</div><div id="kpiTop" class="kpi-val">--</div></div>
+      <div class="kpi"><div class="kpi-label">First Missing (find)</div><div id="kpiMissing" class="kpi-val">--</div></div>
+    </section>
+
+    <section class="panel">
+      <h2 style="margin: 0 0 0.4rem; font-size: 1.1rem; color: var(--amber);">2. Ranked Results (<code>map</code>, <code>filter</code>, <code>reduce</code>, <code>sort</code>, <code>?.</code>, <code>??</code>)</h2>
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Name</th><th>HTML</th><th>CSS</th><th>JS</th><th>Avg</th><th>Status</th></tr>
+        </thead>
+        <tbody id="studentsBody"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

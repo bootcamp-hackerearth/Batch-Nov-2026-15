@@ -1,0 +1,90 @@
+:root {
+  --bg: #0b1120;
+  --surface: #131c2e;
+  --surface-alt: #0e1626;
+  --border: #334663;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --amber: #f59e0b;
+  --ok-bg: #052e16;
+  --ok-fg: #86efac;
+  --err-bg: #450a0a;
+  --err-fg: #fca5a5;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+}
+header {
+  background: #070b14;
+  border-bottom: 3px solid var(--amber);
+  padding: 0.9rem 1.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+header a { color: #cbd5e1; text-decoration: none; font-weight: 600; font-size: 0.9rem; }
+header a:hover { color: var(--amber); }
+main {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 3rem;
+  display: grid;
+  gap: 1.25rem;
+}
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-bottom: 3px solid var(--border);
+  border-radius: 0.5rem;
+  padding: 1.25rem;
+}
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 0.9rem;
+}
+.kpi {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--amber);
+  border-radius: 0.45rem;
+  padding: 0.9rem 1rem;
+}
+.kpi-label { font-family: ui-monospace, Consolas, monospace; font-size: 0.75rem; color: var(--muted); text-transform: uppercase; }
+.kpi-val { font-family: ui-monospace, Consolas, monospace; font-size: 1.65rem; font-weight: 800; margin-top: 0.15rem; }
+table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; }
+th, td {
+  text-align: left;
+  padding: 0.58rem 0.65rem;
+  border-bottom: 1px solid #24344e;
+  font-size: 0.9rem;
+}
+th { font-family: ui-monospace, Consolas, monospace; color: var(--muted); text-transform: uppercase; font-size: 0.75rem; }
+.mono { font-family: ui-monospace, Consolas, monospace; }
+.pill {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  border-radius: 0.25rem;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+.pill-pass { background: var(--ok-bg); color: var(--ok-fg); }
+.pill-fail { background: var(--err-bg); color: var(--err-fg); }
+pre {
+  background: var(--surface-alt);
+  border: 1px solid #24344e;
+  border-radius: 0.4rem;
+  padding: 0.9rem;
+  overflow-x: auto;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.84rem;
+  margin: 0.5rem 0 0;
+}
