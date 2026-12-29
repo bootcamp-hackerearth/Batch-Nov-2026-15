@@ -1,0 +1,249 @@
+:root {
+  --mfg-primary: #1b365d;
+  --mfg-primary-dark: #102442;
+  --mfg-accent: #0f766e;
+  --mfg-accent-bright: #5eead4;
+  --mfg-highlight-bg: #ecfeff;
+  --mfg-highlight-tag: #0b5e6b;
+  --mfg-bg: #f4f6f9;
+  --mfg-surface: #ffffff;
+  --mfg-border: #d0d7de;
+  --mfg-text: #1f2937;
+  --mfg-muted: #526071;
+  --mfg-pill-bg: #e2e8f0;
+  --mfg-focus-dark: #f59e0b;
+  --mfg-radius: 0.5rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--mfg-bg);
+  color: var(--mfg-text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  line-height: 1.5;
+}
+
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  color: #9d174d;
+  background-color: #f8fafc;
+  padding: 0.08rem 0.28rem;
+  border-radius: 0.2rem;
+  font-size: 0.9em;
+}
+
+.container {
+  width: min(100%, 72rem);
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
+/* Part 1: Navbar with justify-content: space-between */
+.lab-navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  padding: 0.9rem 1.5rem;
+  background-color: var(--mfg-primary-dark);
+  border-bottom: 3px solid var(--mfg-accent);
+}
+
+.nav-brand {
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 1.05rem;
+  text-decoration: none;
+}
+
+.nav-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.nav-links a {
+  color: #e2e8f0;
+  text-decoration: none;
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.nav-links a:hover {
+  color: #ffffff;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.nav-brand:focus-visible,
+.nav-links a:focus-visible {
+  outline: 3px solid var(--mfg-focus-dark);
+  outline-offset: 3px;
+  border-radius: 0.25rem;
+}
+
+.nav-pill {
+  display: inline-block;
+  padding: 0.2rem 0.6rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #0b1220;
+  background-color: var(--mfg-accent-bright);
+  border-radius: 999px;
+}
+
+main {
+  flex: 1;
+  padding-top: 2rem;
+  padding-bottom: 2.5rem;
+}
+
+.intro {
+  margin-bottom: 2rem;
+}
+
+h1 {
+  margin: 0 0 0.4rem;
+  font-size: 1.65rem;
+  color: var(--mfg-primary-dark);
+}
+
+h2 {
+  margin: 0 0 0.35rem;
+  font-size: 1.2rem;
+  color: var(--mfg-primary-dark);
+}
+
+h3 {
+  margin: 0 0 0.45rem;
+  font-size: 1.05rem;
+  color: var(--mfg-primary-dark);
+}
+
+.muted {
+  color: var(--mfg-muted);
+  margin: 0;
+}
+
+.section-note {
+  margin-bottom: 1rem;
+  font-size: 0.95rem;
+}
+
+section + section {
+  margin-top: 2.5rem;
+}
+
+.card-tag {
+  margin: 0 0 0.35rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--mfg-accent);
+}
+
+/* Part 2: Wrapping row of product cards using flex-wrap and gap */
+.card-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.product-card {
+  flex: 1 1 16rem;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  background-color: var(--mfg-surface);
+  border: 1px solid var(--mfg-border);
+  border-radius: var(--mfg-radius);
+  padding: 1.15rem;
+}
+
+.qty-pill {
+  align-self: flex-start;
+  margin-top: auto;
+  padding: 0.2rem 0.55rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  color: var(--mfg-primary);
+  background-color: var(--mfg-pill-bg);
+  border-radius: 0.25rem;
+}
+
+/* Part 3: Three-column layout with double-width middle card via flex-grow */
+.three-col {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.col-card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  background-color: var(--mfg-surface);
+  border: 1px solid var(--mfg-border);
+  border-radius: var(--mfg-radius);
+  padding: 1.25rem;
+}
+
+.col-side {
+  flex-grow: 1;
+  flex-shrink: 1;
+  flex-basis: 0;
+  min-width: 12rem;
+}
+
+.col-middle {
+  flex-grow: 2;
+  flex-shrink: 1;
+  flex-basis: 0;
+  min-width: 16rem;
+  background-color: var(--mfg-highlight-bg);
+  border: 2px solid var(--mfg-highlight-tag);
+}
+
+.col-middle .card-tag {
+  color: var(--mfg-highlight-tag);
+}
+
+.ratio-meta {
+  margin-top: auto;
+  padding-top: 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--mfg-primary);
+}
+
+.lab-footer {
+  background-color: var(--mfg-surface);
+  border-top: 1px solid var(--mfg-border);
+  color: var(--mfg-muted);
+  font-size: 0.875rem;
+  padding: 1rem 0;
+}
+
+.footer-row {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}

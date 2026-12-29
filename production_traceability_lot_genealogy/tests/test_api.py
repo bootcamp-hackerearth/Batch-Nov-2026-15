@@ -103,6 +103,71 @@ def test_production_orders_crud(client):
     assert client.get("/api/v1/production-orders/PO-DOES-NOT-EXIST").status_code == 404
 
 
+def test_consume_edge_cases(client):
+    assert client.post(
+        "/api/v1/production-orders/PO-MISSING/consume",
+        json={"lot_id": "11111111-0000-4000-8000-000000000001", "qty": 1},
+    ).status_code == 404
+
+    po_res = client.post(
+        "/api/v1/production-orders",
+        json={"po_id": "PO-EDGE-001", "item_id": "ITEM-201", "qty_planned": 20},
+    )
+    assert po_res.status_code == 201
+    po_id = po_res.get_json()["po_id"]
+
+    lot_res = client.post("/api/v1/lots", json={
+        "item_id": "ITEM-101",
+        "lot_number": "LOT-EDGE-001",
+        "quantity": 10,
+        "unit": "kg",
+        "supplier_id": "SUP-10",
+    })
+    assert lot_res.status_code == 201
+    lot_id = lot_res.get_json()["lot_id"]
+
+    assert client.post(
+        f"/api/v1/production-orders/{po_id}/consume",
+        json={"lot_id": "123", "qty": 1},
+    ).status_code == 400
+    assert client.post(
+        f"/api/v1/production-orders/{po_id}/consume",
+        json={"lot_id": lot_id, "operation_seq": 10.5, "qty": 1},
+    ).status_code == 422
+    assert client.post(
+        f"/api/v1/production-orders/{po_id}/consume",
+        json={"lot_id": lot_id, "operation_seq": True, "qty": 1},
+    ).status_code == 422
+    assert client.post(
+        f"/api/v1/production-orders/{po_id}/consume",
+        json={"lot_id": lot_id, "qty": 15},
+    ).status_code == 422
+
+    partial_res = client.post(
+        f"/api/v1/production-orders/{po_id}/consume",
+        json={"lot_id": lot_id, "operation_seq": None, "qty": 4},
+    )
+    assert partial_res.status_code == 201
+    assert is_valid_uuid(partial_res.get_json()["link_id"])
+    lot_after_partial = client.get(f"/api/v1/lots/{lot_id}").get_json()
+    assert lot_after_partial["quantity"] == 6.0
+    assert lot_after_partial["status"] == "available"
+
+    final_res = client.post(
+        f"/api/v1/production-orders/{po_id}/consume",
+        json={"lot_id": lot_id, "operation_seq": 20, "qty": 6},
+    )
+    assert final_res.status_code == 201
+    lot_after_final = client.get(f"/api/v1/lots/{lot_id}").get_json()
+    assert lot_after_final["quantity"] == 0.0
+    assert lot_after_final["status"] == "consumed"
+
+    assert client.post(
+        f"/api/v1/production-orders/{po_id}/consume",
+        json={"lot_id": lot_id, "qty": 1},
+    ).status_code == 409
+
+
 def test_holds_place_and_release(client):
     lot_res = client.post("/api/v1/lots", json={
         "item_id": "ITEM-101",

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="W7D1 (S3-T17) CSS Flexbox guided lab using MFG-CP-03 palette and components.">
+  <title>W7D1 Flexbox Lab — MFG-CP-03</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <nav class="lab-navbar" aria-label="Lab navigation">
+      <a class="nav-brand" href="#main-content">MFG-CP-03 · Flexbox Lab</a>
+      <ul class="nav-links">
+        <li><a href="#product-cards">Product Cards</a></li>
+        <li><a href="#three-col">3-Column Grow</a></li>
+        <li><span class="nav-pill">W7D1 · S3-T17</span></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main-content" class="container">
+    <section class="intro" aria-labelledby="intro-heading">
+      <h1 id="intro-heading">CSS3 Flexbox Layouts</h1>
+      <p class="muted">
+        Standalone guided exercise covering a <code>space-between</code> navbar, a wrapping row of product cards with <code>flex-wrap</code> and <code>gap</code>, and a three-column layout where the middle card uses <code>flex-grow: 2</code>.
+      </p>
+    </section>
+
+    <section id="product-cards" aria-labelledby="cards-heading">
+      <h2 id="cards-heading">1. Wrapping Row of Product Cards (<code>flex-wrap: wrap</code> + <code>gap</code>)</h2>
+      <p class="muted section-note">Resize the browser window narrower or wider to watch cards wrap onto new lines with consistent spacing and no outer edge gap.</p>
+
+      <div class="card-row">
+        <article class="product-card">
+          <p class="card-tag">ITEM-101</p>
+          <h3>Aluminum Alloy Sheet</h3>
+          <p class="muted">Raw component lot tracked by supplier certificate and weight in <code>kg</code>.</p>
+          <span class="qty-pill">100.000 kg</span>
+        </article>
+
+        <article class="product-card">
+          <p class="card-tag">ITEM-102</p>
+          <h3>Sealed Bearing Assembly</h3>
+          <p class="muted">Sub-assembly consumed across primary machining work orders.</p>
+          <span class="qty-pill">50.000 pcs</span>
+        </article>
+
+        <article class="product-card">
+          <p class="card-tag">ITEM-103</p>
+          <h3>Torque Sensor Module</h3>
+          <p class="muted">Serialized electronic part linked directly to finished product checks.</p>
+          <span class="qty-pill">24.000 pcs</span>
+        </article>
+
+        <article class="product-card">
+          <p class="card-tag">ITEM-104</p>
+          <h3>Thermal Gasket Roll</h3>
+          <p class="muted">Batch-issued consumable tracked under rule <code>R-01</code> split balance.</p>
+          <span class="qty-pill">12.500 m</span>
+        </article>
+
+        <article class="product-card">
+          <p class="card-tag">ITEM-105</p>
+          <h3>Anodized Housing Cap</h3>
+          <p class="muted">Finished enclosure inspected prior to pack and shipment dispatch.</p>
+          <span class="qty-pill">80.000 pcs</span>
+        </article>
+
+        <article class="product-card">
+          <p class="card-tag">ITEM-106</p>
+          <h3>Industrial Adhesive Kit</h3>
+          <p class="muted">Shelf-life sensitive input subject to quality hold rule <code>R-02</code>.</p>
+          <span class="qty-pill">6.000 L</span>
+        </article>
+      </div>
+    </section>
+
+    <section id="three-col" aria-labelledby="three-col-heading">
+      <h2 id="three-col-heading">2. Three-Column Layout with Double-Width Middle Card (<code>flex-grow</code>)</h2>
+      <p class="muted section-note">All three items use <code>flex-basis: 0</code> so leftover and base space distribute cleanly in a <code>1 : 2 : 1</code> proportion (<code>flex-grow: 1</code>, <code>2</code>, <code>1</code>).</p>
+
+      <div class="three-col">
+        <article class="col-card col-side">
+          <p class="card-tag">FLEX-GROW: 1</p>
+          <h3>Upstream Input</h3>
+          <p class="muted">Supplier receipt lot (<code>LOT-RAW-001</code>) awaiting consumption into a production order.</p>
+          <span class="ratio-meta">25% share</span>
+        </article>
+
+        <article class="col-card col-middle">
+          <p class="card-tag">FLEX-GROW: 2 (DOUBLE WIDTH)</p>
+          <h3>Active Production Order</h3>
+          <p>Primary shop-floor work area (<code>PO-2026-001</code>) where operators consume available material lots, monitor balances, and record immutable <code>CONSUME</code> genealogy links for finished serial builds.</p>
+          <span class="ratio-meta">50% share</span>
+        </article>
+
+        <article class="col-card col-side">
+          <p class="card-tag">FLEX-GROW: 1</p>
+          <h3>Downstream Output</h3>
+          <p class="muted">Serialized finished goods ready for quality release and shipment linkage.</p>
+          <span class="ratio-meta">25% share</span>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="lab-footer">
+    <div class="container footer-row">
+      <span>MFG-CP-03 · W7D1 (S3-T17) Flexbox Guided Lab</span>
+      <span>Batch-Nov-2026-15 · Pod 15</span>
+    </div>
+  </footer>
+</body>
+</html>

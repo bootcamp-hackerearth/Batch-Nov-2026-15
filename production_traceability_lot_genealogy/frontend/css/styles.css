@@ -1,4 +1,4 @@
-/* Typography, palette, and theme tokens (S3-T14) */
+/* Typography, palette, and theme tokens (S3-T14 + S3-T18) */
 :root,
 [data-bs-theme="light"] {
   --mfg-font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -22,12 +22,16 @@
   --mfg-release: #0b5e6b;
   --mfg-release-dark: #08444e;
   --mfg-release-ink: #ffffff;
+  --mfg-consume: #6b21a8;
+  --mfg-consume-dark: #581c87;
+  --mfg-consume-ink: #ffffff;
 
   --mfg-focus-light: #1b365d;
   --mfg-focus-dark: #f59e0b;
 
   --mfg-bg: #f4f6f9;
   --mfg-surface: #ffffff;
+  --mfg-stat-bg: #f8fafc;
   --mfg-header-bg: #1b365d;
   --mfg-header-text: #ffffff;
   --mfg-subtitle: #dbe4f0;
@@ -67,6 +71,10 @@
   --mfg-badge-rel-text: #0b3c49;
   --mfg-badge-cons-bg: #495057;
   --mfg-badge-cons-text: #ffffff;
+  --mfg-badge-open-bg: #cff4fc;
+  --mfg-badge-open-text: #0b3c49;
+  --mfg-badge-fin-bg: #e2e8f0;
+  --mfg-badge-fin-text: #1e293b;
 
   --mfg-confirm-bg: #fff3cd;
   --mfg-confirm-text: #664d03;
@@ -90,12 +98,16 @@
   --mfg-release: #67e8f9;
   --mfg-release-dark: #a5f3fc;
   --mfg-release-ink: #0b1220;
+  --mfg-consume: #d8b4fe;
+  --mfg-consume-dark: #e9d5ff;
+  --mfg-consume-ink: #0b1220;
 
   --mfg-focus-light: #fbbf24;
   --mfg-focus-dark: #fbbf24;
 
   --mfg-bg: #0b1220;
   --mfg-surface: #131c2e;
+  --mfg-stat-bg: #1e293b;
   --mfg-header-bg: #0f1e36;
   --mfg-header-text: #f8fafc;
   --mfg-subtitle: #cbd5e1;
@@ -135,6 +147,10 @@
   --mfg-badge-rel-text: #0b3c49;
   --mfg-badge-cons-bg: #475569;
   --mfg-badge-cons-text: #f1f5f9;
+  --mfg-badge-open-bg: #a5f3fc;
+  --mfg-badge-open-text: #0b3c49;
+  --mfg-badge-fin-bg: #475569;
+  --mfg-badge-fin-text: #f1f5f9;
 
   --mfg-confirm-bg: #3b2f0b;
   --mfg-confirm-text: #fde68a;
@@ -308,7 +324,7 @@ code {
   outline-offset: -3px;
 }
 
-/* Form label & input selectors */
+/* Form label, input & select selectors */
 .mfg-form .form-label,
 .modal-body .form-label {
   font-size: 0.9375rem;
@@ -333,8 +349,18 @@ textarea.form-control {
   transition: border-color var(--mfg-transition), box-shadow var(--mfg-transition);
 }
 
+select.form-select {
+  font-size: 0.95rem;
+  color: var(--mfg-text);
+  background-color: var(--mfg-surface);
+  border: 1px solid var(--mfg-input-border);
+  border-radius: 0.375rem;
+  transition: border-color var(--mfg-transition), box-shadow var(--mfg-transition);
+}
+
 input.form-control:required,
-textarea.form-control:required {
+textarea.form-control:required,
+select.form-select:required {
   border-left: 3px solid var(--mfg-primary);
 }
 
@@ -380,6 +406,7 @@ textarea.form-control::placeholder {
 
 .btn:focus-visible,
 .form-control:focus-visible,
+.form-select:focus-visible,
 .btn-close:focus-visible {
   outline: 3px solid var(--mfg-focus-light);
   outline-offset: 2px;
@@ -389,7 +416,8 @@ textarea.form-control::placeholder {
 .mfg-alert:focus-visible,
 #split-confirm-heading:focus-visible,
 #hold-confirm-heading:focus-visible,
-#release-confirm-heading:focus-visible {
+#release-confirm-heading:focus-visible,
+#consume-confirm-heading:focus-visible {
   outline: 3px solid var(--mfg-focus-light);
   outline-offset: 2px;
 }
@@ -446,6 +474,38 @@ textarea.form-control::placeholder {
   letter-spacing: 0.05em;
 }
 
+/* Flexbox summary strip (W7D1 / S3-T18) */
+.mfg-flex-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.mfg-stat-tile {
+  flex: 1 1 9.5rem;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.75rem 1rem;
+  background-color: var(--mfg-stat-bg);
+  border: 1px solid var(--mfg-border);
+  border-radius: 0.375rem;
+}
+
+.mfg-stat-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--mfg-muted);
+}
+
+.mfg-stat-value {
+  font-size: 1.35rem;
+  line-height: 1.2;
+  color: var(--mfg-heading);
+  font-family: var(--mfg-font-mono);
+}
+
 .mfg-muted,
 .form-text {
   color: var(--mfg-muted);
@@ -469,6 +529,10 @@ textarea.form-control::placeholder {
 
 .mfg-actions-col {
   min-width: 11.5rem;
+}
+
+.mfg-actions-col-sm {
+  min-width: 6.5rem;
 }
 
 .modal-content {
@@ -497,6 +561,16 @@ textarea.form-control::placeholder {
   color: var(--mfg-badge-cons-text);
 }
 
+.mfg-badge-open {
+  background-color: var(--mfg-badge-open-bg);
+  color: var(--mfg-badge-open-text);
+}
+
+.mfg-badge-finished {
+  background-color: var(--mfg-badge-fin-bg);
+  color: var(--mfg-badge-fin-text);
+}
+
 .mfg-copy-btn {
   padding: 0.125rem 0.45rem;
   font-size: 0.75rem;
@@ -518,7 +592,7 @@ textarea.form-control::placeholder {
   outline-offset: 2px;
 }
 
-/* Row action buttons: Split (S3-T09), Hold (S3-T12), Release (S3-T15) */
+/* Row action buttons: Split (S3-T09), Hold (S3-T12), Release (S3-T15), Consume (S3-T18) */
 .mfg-btn-split {
   color: var(--mfg-primary);
   background-color: var(--mfg-surface);
@@ -594,9 +668,36 @@ textarea.form-control::placeholder {
   border-color: var(--mfg-release-dark);
 }
 
+.mfg-btn-consume {
+  color: var(--mfg-consume);
+  background-color: var(--mfg-surface);
+  border: 1px solid var(--mfg-consume);
+}
+
+.mfg-btn-consume:hover:not(:disabled) {
+  color: var(--mfg-consume-ink);
+  background-color: var(--mfg-consume);
+  border-color: var(--mfg-consume);
+}
+
+.mfg-btn-consume-solid {
+  color: var(--mfg-consume-ink);
+  background-color: var(--mfg-consume);
+  border: 1px solid var(--mfg-consume);
+}
+
+.mfg-btn-consume-solid:hover:not(:disabled),
+.mfg-btn-consume-solid:focus-visible {
+  color: var(--mfg-consume-ink);
+  background-color: var(--mfg-consume-dark);
+  border-color: var(--mfg-consume-dark);
+}
+
 .mfg-btn-split:disabled,
 .mfg-btn-hold:disabled,
-.mfg-btn-release:disabled {
+.mfg-btn-release:disabled,
+.mfg-btn-consume:disabled,
+.mfg-btn-consume-solid:disabled {
   color: var(--mfg-btn-disabled-text);
   background-color: var(--mfg-btn-disabled-bg);
   border-color: var(--mfg-border);
@@ -628,7 +729,8 @@ textarea.form-control::placeholder {
   .mfg-nav .navbar-brand,
   main a,
   input.form-control,
-  textarea.form-control {
+  textarea.form-control,
+  select.form-select {
     transition: none;
   }
 

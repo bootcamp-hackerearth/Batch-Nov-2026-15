@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="MFG-CP-03 production orders list and material lot consumption workflow.">
+  <title>Production Orders — MFG-CP-03 Production Traceability</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="css/styles.css" rel="stylesheet">
+</head>
+<body class="d-flex flex-column min-vh-100">
+  <a class="visually-hidden-focusable mfg-skip-link p-2 bg-light text-dark" href="#main-content">Skip to main content</a>
+
+  <header class="mfg-header py-3">
+    <div class="container d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2">
+      <div>
+        <h1 class="h4 mb-0">Production Traceability &amp; Lot Genealogy</h1>
+        <p class="mfg-subtitle small mb-0">MFG-CP-03 · Shop Floor Execution (MES)</p>
+      </div>
+      <div class="d-flex flex-wrap align-items-center gap-2 small">
+        <span class="badge mfg-api-badge">API: http://127.0.0.1:5000</span>
+        <button type="button" id="theme-toggle" class="btn btn-sm mfg-theme-btn" aria-pressed="false" aria-label="Switch to dark theme">Dark mode</button>
+        <div id="theme-status" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="navbar navbar-expand-lg navbar-dark mfg-nav py-1" aria-label="Primary navigation">
+    <div class="container">
+      <a class="navbar-brand small fw-semibold" href="index.html">MFG-CP-03</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#primaryNav" aria-controls="primaryNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="primaryNav">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+          <li class="nav-item">
+            <a class="nav-link" href="index.html">Overview</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="lots.html">Lots</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link active" aria-current="page" href="production_orders.html">Production Orders</a>
+          </li>
+          <li class="nav-item">
+            <span class="nav-link disabled">Serials <span class="visually-hidden">(planned for Sprint 3)</span></span>
+          </li>
+          <li class="nav-item">
+            <span class="nav-link disabled">Shipments <span class="visually-hidden">(planned for Sprint 3)</span></span>
+          </li>
+          <li class="nav-item">
+            <span class="nav-link disabled">Trace <span class="visually-hidden">(planned for Sprint 3)</span></span>
+          </li>
+          <li class="nav-item">
+            <span class="nav-link disabled">Recall Scope <span class="visually-hidden">(planned for Sprint 3)</span></span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main-content" class="flex-grow-1 py-4" tabindex="-1">
+    <div class="container">
+      <section class="mfg-card mfg-card-positioned p-4 mb-4" aria-labelledby="po-summary-heading">
+        <span class="mfg-corner-badge">W7D1 · S3-T18</span>
+        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3">
+          <div>
+            <h2 id="po-summary-heading" class="h5 mb-1">Material Consumption Overview</h2>
+            <p class="small mfg-muted mb-0">
+              Record lot issues against production orders via <code>POST /api/v1/production-orders/{po_id}/consume</code> (appends immutable <code>CONSUMPTION</code> links).
+            </p>
+          </div>
+        </div>
+
+        <div class="mfg-flex-summary" aria-label="Production order summary counts">
+          <div class="mfg-stat-tile">
+            <span class="mfg-stat-label">Total Orders</span>
+            <strong id="po-stat-total" class="mfg-stat-value">-</strong>
+          </div>
+          <div class="mfg-stat-tile">
+            <span class="mfg-stat-label">Open Orders</span>
+            <strong id="po-stat-open" class="mfg-stat-value">-</strong>
+          </div>
+          <div class="mfg-stat-tile">
+            <span class="mfg-stat-label">Finished Orders</span>
+            <strong id="po-stat-finished" class="mfg-stat-value">-</strong>
+          </div>
+          <div class="mfg-stat-tile">
+            <span class="mfg-stat-label">Eligible Lots</span>
+            <strong id="po-stat-lots" class="mfg-stat-value">-</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="mfg-card p-4" aria-labelledby="po-list-heading">
+        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3">
+          <div>
+            <h2 id="po-list-heading" class="h5 mb-1">Production Orders</h2>
+            <p class="small mfg-muted mb-0">
+              Loaded from <code>GET /api/v1/production-orders</code>. Select <strong>Consume</strong> to issue quantity from an eligible lot (held and consumed lots are blocked under R-02).
+            </p>
+          </div>
+          <button type="button" id="refresh-btn" class="btn btn-sm btn-outline-secondary">Refresh</button>
+        </div>
+
+        <div id="table-alert" class="alert mfg-alert is-hidden" role="status" aria-live="polite" aria-atomic="true" tabindex="-1"></div>
+
+        <div class="table-responsive">
+          <table class="table table-sm table-striped table-hover align-middle mb-0">
+            <caption class="visually-hidden">List of production orders stored in mfg_traceability with consume material actions</caption>
+            <thead class="mfg-table-head">
+              <tr>
+                <th scope="col">PO ID</th>
+                <th scope="col">Item ID</th>
+                <th scope="col" class="text-end">Planned Qty</th>
+                <th scope="col" class="text-end">Good Qty</th>
+                <th scope="col">Started At</th>
+                <th scope="col">Finished At</th>
+                <th scope="col">Status</th>
+                <th scope="col" class="mfg-actions-col-sm">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="po-tbody">
+              <tr>
+                <td colspan="8" class="text-center mfg-muted py-3">Loading production orders from API...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div class="modal fade" id="consume-modal" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="consume-modal-title" aria-describedby="consume-modal-desc" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title h5 mb-0" id="consume-modal-title">Consume Material Lot</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close consume material dialog"></button>
+        </div>
+
+        <div class="modal-body">
+          <p id="consume-modal-desc" class="small mfg-muted mb-3">
+            Production Order: <strong id="consume-po-id">-</strong> · Output Item: <code id="consume-po-item">-</code> · Status: <span id="consume-po-status" class="badge text-bg-light">-</span>
+          </p>
+
+          <div id="consume-alert" class="alert mfg-alert is-hidden" role="status" aria-live="polite" aria-atomic="true" tabindex="-1"></div>
+
+          <div id="consume-step-input">
+            <div class="mb-3">
+              <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
+                <label for="consume-lot-select" class="form-label mb-0">Material Lot <span class="mfg-required" aria-hidden="true">*</span></label>
+                <button type="button" id="consume-reload-lots-btn" class="mfg-copy-btn">Reload lots</button>
+              </div>
+              <select class="form-select" id="consume-lot-select" required aria-describedby="consume-lot-help consume-lot-info">
+                <option value="">Loading lots...</option>
+              </select>
+              <div id="consume-lot-help" class="form-text">Only <code>available</code> or <code>released</code> lots with quantity &gt; 0 can be consumed (R-02).</div>
+              <div id="consume-lot-info" class="small mfg-muted mt-1" role="status" aria-live="polite"></div>
+            </div>
+
+            <div class="mb-3">
+              <label for="consume-qty" class="form-label">Consume Quantity <span class="mfg-required" aria-hidden="true">*</span></label>
+              <input type="number" class="form-control" id="consume-qty" min="0.001" step="0.001" required
+                placeholder="0.000" aria-describedby="consume-qty-help consume-qty-status">
+              <div id="consume-qty-help" class="form-text">Positive number with up to 3 decimal places (cannot exceed available lot quantity).</div>
+              <div id="consume-qty-status" class="small fw-semibold mfg-muted mt-1" role="status" aria-live="polite"></div>
+            </div>
+
+            <div class="mb-3">
+              <label for="consume-op-seq" class="form-label">Operation Sequence (optional)</label>
+              <input type="number" class="form-control" id="consume-op-seq" min="1" step="1"
+                placeholder="e.g., 10" aria-describedby="consume-op-seq-help">
+              <div id="consume-op-seq-help" class="form-text">Optional positive integer (e.g., <code>10</code>, <code>20</code>). Leave blank to store <code>null</code>.</div>
+            </div>
+
+            <div class="d-flex justify-content-end gap-2">
+              <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+              <button type="button" id="consume-review-btn" class="btn mfg-btn-consume-solid">Review &amp; Confirm</button>
+            </div>
+          </div>
+
+          <div id="consume-step-confirm" class="d-none">
+            <h3 id="consume-confirm-heading" class="h6 mb-2" tabindex="-1">Confirm Material Consumption</h3>
+            <div class="mfg-confirm-box small">
+              <p class="fw-semibold mb-1">Please verify before submitting:</p>
+              <p class="mb-0" id="consume-confirm-warning"></p>
+            </div>
+
+            <ul id="consume-confirm-list" class="list-group list-group-flush border rounded mb-3 small"></ul>
+
+            <div class="d-flex justify-content-end gap-2">
+              <button type="button" id="consume-back-btn" class="btn btn-outline-secondary">Back to Edit</button>
+              <button type="button" id="consume-confirm-btn" class="btn mfg-btn-consume-solid">Confirm Consume</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="mfg-footer py-3 mt-auto">
+    <div class="container d-flex flex-column flex-sm-row justify-content-between gap-2">
+      <span>MFG-CP-03 · Production Traceability &amp; Lot Genealogy (TDD v1.0 Draft)</span>
+      <span>Batch-Nov-2026-15 · Pod 15</span>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/theme.js" defer></script>
+  <script src="js/production_orders.js" defer></script>
+</body>
+</html>
