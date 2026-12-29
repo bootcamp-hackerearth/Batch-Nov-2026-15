@@ -1,0 +1,270 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Home - Trainee Management System</title>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <!-- Skip Link -->
+    <a href="#main-content" class="skip-link">
+        Skip to main content
+    </a>
+
+    <!-- Sticky Navigation -->
+    <header class="site-header">
+
+        <h1>Trainee Management System</h1>
+
+        <nav aria-label="Main navigation">
+            <a href="index.html" aria-current="page">Home</a>
+            <a href="trainees.html">Trainees</a>
+            <a href="trainee_create.html">Create Trainee</a>
+        </nav>
+
+    </header>
+
+    <main id="main-content" tabindex="-1">
+
+        <!-- Hero Section -->
+        <section class="hero" aria-labelledby="hero-heading">
+
+            <div class="hero-content">
+
+                <span class="hero-label">WELCOME TO YOUR DASHBOARD</span>
+
+                <h2 id="hero-heading">
+                    Welcome to Trainee Management
+                </h2>
+
+                <p>
+                    Manage trainee records, create new trainees,
+                    and track performance in one place.
+                </p>
+
+                <a href="trainees.html" class="hero-button">
+                    Explore Trainees
+                </a>
+
+            </div>
+
+        </section>
+
+        <!-- Dashboard Layout -->
+        <div class="page-layout">
+
+            <!-- Sidebar -->
+            <aside class="sidebar">
+
+                <div class="sidebar-heading">
+                    <span class="sidebar-icon">▦</span>
+                    <h2>Dashboard</h2>
+                </div>
+
+                <nav aria-label="Dashboard navigation">
+
+                    <a href="index.html" class="active" aria-current="page">
+                        <span>⌂</span> Home
+                    </a>
+
+                    <a href="trainees.html">
+                        <span>♙</span> View Trainees
+                    </a>
+
+                    <a href="trainee_create.html">
+                        <span>＋</span> Add Trainee
+                    </a>
+
+                </nav>
+
+                <div class="sidebar-note">
+                    <h3>Manage Better</h3>
+                    <p>Keep your trainee information organized in one place.</p>
+                </div>
+
+            </aside>
+
+            <!-- Main Content -->
+            <section class="main-content"
+                     aria-labelledby="quick-actions-heading">
+
+                <div class="section-heading">
+
+                    <div>
+                        <span class="section-label">OVERVIEW</span>
+
+                        <h2 id="quick-actions-heading">
+                            Quick Actions
+                        </h2>
+
+                        <p>
+                            Choose an option to manage your trainees.
+                        </p>
+                    </div>
+
+                </div>
+
+                <!-- Horizontal Card Row -->
+                <div class="card-row">
+
+                    <article class="card">
+
+                        <div class="card-icon purple">♙</div>
+
+                        <h3>Trainee Management</h3>
+
+                        <p>
+                            Manage trainee records and information.
+                        </p>
+
+                        <a href="trainees.html">
+                            View Trainees <span>→</span>
+                        </a>
+
+                    </article>
+
+                    <article class="card">
+
+                        <div class="card-icon blue">＋</div>
+
+                        <h3>Add Trainee</h3>
+
+                        <p>
+                            Register new trainees into the system.
+                        </p>
+
+                        <a href="trainee_create.html">
+                            Create Trainee <span>→</span>
+                        </a>
+
+                    </article>
+
+                    <article class="card">
+
+                        <div class="card-icon green">↗</div>
+
+                        <h3>Performance Tracking</h3>
+
+                        <p>
+                            View trainee performance and track progress.
+                        </p>
+
+                        <a href="trainees.html">
+                            View Performance <span>→</span>
+                        </a>
+
+                    </article>
+
+                    <article class="card">
+
+                        <div class="card-icon orange">▤</div>
+
+                        <h3>Gradebook</h3>
+
+                        <p>
+                            Review trainee scores and performance.
+                        </p>
+
+                        <a href="trainees.html">
+                            View Details <span>→</span>
+                        </a>
+
+                    </article>
+
+                </div>
+
+            </section>
+
+        </div>
+
+        <!-- Extra Content for Scroll Testing -->
+        <section class="extra-content">
+
+            <span class="section-label">ABOUT US</span>
+
+            <h2>About the System</h2>
+
+            <p>
+                The Trainee Management System helps manage trainee
+                information, monitor performance and maintain records.
+            </p>
+
+            <p>
+                Our dashboard provides quick access to trainee
+                registration, trainee records and performance details.
+            </p>
+
+        </section>
+
+    </main>
+
+    <!-- Fixed Floating Button -->
+    <a href="trainee_create.html"
+       class="floating-button"
+       aria-label="Add a new trainee">
+
+        + Add Trainee
+
+    </a>
+
+    <!-- Welcome Modal -->
+    <div class="modal-overlay"
+         id="welcome-modal"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="modal-heading">
+
+        <div class="modal-content">
+
+            <div class="modal-icon">✦</div>
+
+            <h2 id="modal-heading">Welcome!</h2>
+
+            <p>
+                Welcome to the Trainee Management System.
+                Manage your trainee records easily.
+            </p>
+
+            <button type="button"
+                    class="modal-close"
+                    id="close-modal">
+                Get Started
+            </button>
+
+        </div>
+
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>
+            &copy; 2026 Trainee Management System.
+            All rights reserved.
+        </p>
+    </footer>
+
+    <!-- Modal JavaScript -->
+    <script>
+        const modal = document.getElementById("welcome-modal");
+        const closeButton = document.getElementById("close-modal");
+
+        closeButton.addEventListener("click", function () {
+            modal.style.display = "none";
+        });
+
+        document.addEventListener("keydown", function (event) {
+            if (event.key === "Escape") {
+                modal.style.display = "none";
+            }
+        });
+    </script>
+
+</body>
+</html>

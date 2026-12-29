@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trainees - Trainee Management System</title>
+    <link rel="stylesheet" href="css/style.css">
+    
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <header>
+        <h1>Trainee Management System</h1>
+        <nav aria-label="Main navigation">
+            <a href="index.html">Home</a>
+            <a href="trainees.html" aria-current="page">Trainees</a>
+            <a href="trainee_create.html">Create Trainee</a>
+        </nav>
+    </header>
+
+    <main id="main-content" tabindex="-1">
+        <h2>Trainee Gradebook</h2>
+        <p>View the trainee list, scores, and available actions.</p>
+        <p><a class="button-link" href="trainee_create.html">Add New Trainee</a></p>
+
+        <table>
+            <caption>Registered trainees and their scores</caption>
+            <thead>
+                <tr>
+                    <th scope="col">ID</th>
+                    <th scope="col">Name</th>
+                    <th scope="col">Email</th>
+                    <th scope="col">Score</th>
+                    <th scope="col">Batch</th>
+                    <th scope="col">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <th scope="row">1</th>
+                    <td>Vetha</td>
+                    <td>vetha@gmail.com</td>
+                    <td>85</td>
+                    <td>POD 15</td>
+                    <td>
+                        <a href="trainee-detail.html?id=1">View details</a> |
+                        <a href="trainee_edit.html?id=1">Edit</a>
+                    </td>
+                </tr>
+                <tr>
+                    <th scope="row">2</th>
+                    <td>Yoga</td>
+                    <td>yoga@gmail.com</td>
+                    <td>90</td>
+                    <td>POD 16</td>
+                    <td>
+                        <a href="trainee-detail.html?id=2">View details</a> |
+                        <a href="trainee_edit.html?id=2">Edit</a>
+                    </td>
+                </tr>
+                <tr>
+                    <th scope="row">3</th>
+                    <td>Rahul</td>
+                    <td>rahul@gmail.com</td>
+                    <td>78</td>
+                    <td>POD 17</td>
+                    <td>
+                        <a href="trainee-detail.html?id=3">View details</a> |
+                        <a href="trainee_edit.html?id=3">Edit</a>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </main>
+</body>
+</html>
