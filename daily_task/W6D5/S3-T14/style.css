@@ -33,6 +33,24 @@ body {
     position: sticky;
     top: 0;
     z-index: 100;
+}/* Heading and badge positioning */
+.heading-container {
+    position: relative;
+    display: inline-block;
+}
+
+.badge {
+    position: absolute;
+    top: -10px;
+    right: -45px;
+
+    background-color: #dc2626;
+    color: white;
+
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: bold;
 }
 
 
@@ -47,4 +65,30 @@ body {
     border: none;
     border-radius: 5px;
     cursor: pointer;
+
+    transition: background-color 0.3s ease, transform 0.3s ease;
+}
+
+.primary-button:focus-visible {
+    outline: 3px solid #f59e0b;
+    outline-offset: 3px;
+}
+.primary-button:hover {
+    background-color: var(--primary-color);
+    transform: translateY(-2px);
+} 
+.demo-link {
+    color: var(--secondary-color);
+    text-decoration: none;
+    transition: color 0.3s ease;
+}
+ 
+.demo-link:hover {
+    color: var(--primary-color);
+    text-decoration: underline;
+}
+ 
+.demo-link:focus-visible {
+    outline: 2px solid #f59e0b;
+    outline-offset: 3px;
 }
