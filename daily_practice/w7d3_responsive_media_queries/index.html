@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>W7D3 · Responsive Media Queries Lab (S3-T23)</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="badge">W7D3</span>
+      <span>Responsive Web Design · MFG-CP-03</span>
+    </div>
+    <button type="button" id="themeToggle" class="theme-btn" aria-pressed="true">Light Mode</button>
+  </header>
+
+  <main class="wrapper">
+    <section class="panel hero-split">
+      <div>
+        <h1 class="fluid-title">Fluid Typography &amp; Scalable Media</h1>
+        <p class="mono" style="margin: 0;">
+          Resize Chrome from phone width (&lt; 640px) up to desktop (&gt;= 1280px).
+          Headings scale via <code>clamp()</code> and the table below converts into stacked cards on phones.
+        </p>
+        <span class="bp-pill" aria-live="polite"></span>
+      </div>
+      <div class="media-box">
+        <svg viewBox="0 0 360 180" role="img" aria-label="Lot to shipment dispatch flow diagram">
+          <rect x="12" y="66" width="90" height="48" rx="8" fill="#1e40af"></rect>
+          <text x="57" y="95" text-anchor="middle" fill="#ffffff" font-family="monospace" font-size="13" font-weight="700">LOT</text>
+          <line x1="102" y1="90" x2="132" y2="90" stroke="#f59e0b" stroke-width="3"></line>
+          <polygon points="132,84 144,90 132,96" fill="#f59e0b"></polygon>
+          <rect x="144" y="66" width="84" height="48" rx="8" fill="#0f766e"></rect>
+          <text x="186" y="95" text-anchor="middle" fill="#ffffff" font-family="monospace" font-size="13" font-weight="700">SERIAL</text>
+          <line x1="228" y1="90" x2="258" y2="90" stroke="#f59e0b" stroke-width="3"></line>
+          <polygon points="258,84 270,90 258,96" fill="#f59e0b"></polygon>
+          <rect x="270" y="66" width="78" height="48" rx="8" fill="#d97706"></rect>
+          <text x="309" y="95" text-anchor="middle" fill="#0b1120" font-family="monospace" font-size="13" font-weight="700">SHIP</text>
+        </svg>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="Responsive KPI row">
+      <div class="kpi-grid">
+        <div class="kpi-tile"><span class="mono">Mobile</span><strong>1 col</strong></div>
+        <div class="kpi-tile"><span class="mono">&gt;= 640px</span><strong>2 col</strong></div>
+        <div class="kpi-tile"><span class="mono">&gt;= 1024px</span><strong>4 col</strong></div>
+        <div class="kpi-tile"><span class="mono">Ship UI</span><strong><a href="../../frontend/shipments.html" style="color: var(--amber);">Open &rarr;</a></strong></div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="tbl-heading">
+      <h2 id="tbl-heading" style="margin: 0 0 0.75rem; font-size: 1.15rem;">
+        Responsive Shipment Table (Card Stack below 640px)
+      </h2>
+      <table class="resp-table">
+        <thead>
+          <tr>
+            <th>Ship ID</th>
+            <th>Customer</th>
+            <th>Line Type</th>
+            <th>Target</th>
+            <th>Qty</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td data-label="Ship ID">SHIP-2026-01</td>
+            <td data-label="Customer">CUST-ACME</td>
+            <td data-label="Line Type">Serial</td>
+            <td data-label="Target">ENGINE-20261205-000002-0</td>
+            <td data-label="Qty">1 unit</td>
+          </tr>
+          <tr>
+            <td data-label="Ship ID">SHIP-2026-02</td>
+            <td data-label="Customer">CUST-NOVA</td>
+            <td data-label="Line Type">Lot</td>
+            <td data-label="Target">copper-1</td>
+            <td data-label="Qty">10 KG</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer class="footer">
+    W7D3 Responsive Media Queries Lab (S3-T23) · Rajnish Kumar · Pod 15
+  </footer>
+
+  <script>
+    const root = document.documentElement;
+    const btn = document.getElementById("themeToggle");
+    btn.addEventListener("click", () => {
+      const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      btn.textContent = next === "dark" ? "Light Mode" : "Dark Mode";
+      btn.setAttribute("aria-pressed", String(next === "dark"));
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shipments · MFG-CP-03 Traceability</title>
+  <script>
+    (function () {
+      var saved = localStorage.getItem("mfg_cp03_theme") || "dark";
+      document.documentElement.setAttribute("data-theme", saved);
+      document.documentElement.setAttribute("data-bs-theme", saved);
+    })();
+  </script>
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  >
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    .line-kind-serial,
+    .line-kind-lot {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.2rem 0.56rem;
+      border-radius: 0.28rem;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      border: 1px solid transparent;
+    }
+    .line-kind-serial {
+      background-color: #dbeafe;
+      color: #1e3a8a;
+      border-color: #93c5fd;
+    }
+    .line-kind-lot {
+      background-color: #e0f2fe;
+      color: #0c4a6e;
+      border-color: #7dd3fc;
+    }
+    [data-theme="dark"] .line-kind-serial {
+      background-color: #172554;
+      color: #93c5fd;
+      border-color: #2563eb;
+    }
+    [data-theme="dark"] .line-kind-lot {
+      background-color: #0c4a6e;
+      color: #bae6fd;
+      border-color: #0284c7;
+    }
+
+    .status-shipped {
+      background-color: #e0f2fe;
+      color: #0c4a6e;
+      border-color: #7dd3fc;
+    }
+    [data-theme="dark"] .status-shipped {
+      background-color: #0c4a6e;
+      color: #bae6fd;
+      border-color: #0284c7;
+    }
+
+    .btn-act-view {
+      background-color: #eff6ff;
+      color: #0f4c81;
+      border-color: #93c5fd;
+      border-bottom-color: #2563eb;
+    }
+    [data-theme="dark"] .btn-act-view {
+      background-color: #0c4a6e;
+      color: #7dd3fc;
+      border-color: #0284c7;
+      border-bottom-color: #075985;
+    }
+
+    .ship-line-card {
+      background-color: var(--surface-alt);
+      border: 1px solid var(--border-soft);
+      border-left: 4px solid var(--signal-amber);
+      border-radius: 0.45rem;
+      padding: 0.95rem;
+    }
+
+    .ship-summary-box {
+      background-color: var(--surface-alt);
+      border: 1px solid var(--border-outer);
+      border-radius: 0.45rem;
+      padding: 0.85rem 1rem;
+      font-size: 0.92rem;
+    }
+    .ship-summary-box.has-warning {
+      border-left: 4px solid #dc2626;
+      background-color: var(--act-del-bg);
+      color: var(--act-del-fg);
+    }
+
+    .kpi-card.kpi-customers { border-top-color: #0284c7; }
+    .kpi-card.kpi-today { border-top-color: #16a34a; }
+    .kpi-card.kpi-links { border-top-color: #f59e0b; }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="app-header">
+    <nav class="navbar navbar-expand-lg navbar-dark app-shell" aria-label="Primary navigation">
+      <a class="navbar-brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true">M3</span>
+        <span>MFG-CP-03</span>
+        <span class="brand-sub">Lot Traceability Console</span>
+      </a>
+
+      <button
+        class="navbar-toggler"
+        type="button"
+        data-bs-toggle="collapse"
+        data-bs-target="#mainNav"
+        aria-controls="mainNav"
+        aria-expanded="false"
+        aria-label="Toggle navigation"
+      >
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="mainNav">
+        <ul class="navbar-nav ms-auto me-lg-3 gap-1 my-2 my-lg-0">
+          <li class="nav-item"><a class="nav-link" href="index.html">Overview</a></li>
+          <li class="nav-item"><a class="nav-link" href="lots.html">Lots</a></li>
+          <li class="nav-item"><a class="nav-link" href="production-orders.html">Orders</a></li>
+          <li class="nav-item"><a class="nav-link" href="serials.html">Serials</a></li>
+          <li class="nav-item"><a class="nav-link active" aria-current="page" href="shipments.html">Shipments</a></li>
+          <li class="nav-item"><a class="nav-link" href="trace.html">Trace</a></li>
+          <li class="nav-item"><a class="nav-link" href="recall.html">Recall Scope</a></li>
+        </ul>
+        <button type="button" id="themeToggleBtn" class="theme-toggle-btn" aria-pressed="true">
+          Light Mode
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main-content" class="app-shell py-4">
+    <div class="page-title-bar">
+      <div>
+        <div class="page-title-eyebrow">MOD-03 &middot; S3-T24 &middot; Outbound Dispatch &amp; Hold Gate (R-02)</div>
+        <h1 class="fw-bold mb-0">Customer Shipments</h1>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <button
+          type="button"
+          class="btn btn-mes-ghost"
+          data-bs-toggle="collapse"
+          data-bs-target="#createShipCollapse"
+          aria-expanded="true"
+          aria-controls="createShipCollapse"
+          id="toggleShipFormBtn"
+        >
+          Toggle Dispatch Form
+        </button>
+        <button type="button" id="refreshShipBtn" class="btn btn-mes-primary">
+          Refresh Shipments
+        </button>
+      </div>
+    </div>
+
+    <!-- Shared feedback banner -->
+    <div id="statusAlert" class="alert d-none" role="status" aria-live="polite"></div>
+
+    <!-- Live KPI Cards -->
+    <section class="row g-3 mb-4" aria-label="Shipment summary counts">
+      <div class="col-6 col-xl-3">
+        <div class="kpi-card kpi-total">
+          <div class="kpi-label">Total Shipments</div>
+          <div id="statShipTotal" class="kpi-value">0</div>
+          <div class="kpi-sub">Recorded customer dispatches</div>
+        </div>
+      </div>
+      <div class="col-6 col-xl-3">
+        <div class="kpi-card kpi-customers">
+          <div class="kpi-label">Unique Customers</div>
+          <div id="statShipCustomers" class="kpi-value">0</div>
+          <div class="kpi-sub">Distinct customer IDs</div>
+        </div>
+      </div>
+      <div class="col-6 col-xl-3">
+        <div class="kpi-card kpi-today">
+          <div class="kpi-label">Shipped Today</div>
+          <div id="statShipToday" class="kpi-value">0</div>
+          <div class="kpi-sub">IST calendar day</div>
+        </div>
+      </div>
+      <div class="col-6 col-xl-3">
+        <div class="kpi-card kpi-links">
+          <div class="kpi-label">Session Links</div>
+          <div id="statShipLinks" class="kpi-value">0</div>
+          <div class="kpi-sub">Ship links created this visit</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Collapsible Create Shipment Panel -->
+    <section class="panel-3d mb-4 overflow-hidden" aria-labelledby="create-ship-heading">
+      <div class="panel-header-bar d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <h2 id="create-ship-heading" class="fw-bold mb-0">Dispatch New Shipment</h2>
+        <span class="mono small text-muted-custom">POST /api/v1/shipments &middot; R-02 hold check</span>
+      </div>
+
+      <div id="createShipCollapse" class="collapse show">
+        <form id="createShipForm" class="p-4">
+          <div class="form-section-label">01 &middot; Shipment Header</div>
+          <div class="row g-3 mb-4">
+            <div class="col-12 col-md-5">
+              <label for="shipId" class="form-label">Shipment ID <span class="text-muted-custom fw-normal">(optional)</span></label>
+              <input
+                type="text"
+                class="form-control mono"
+                id="shipId"
+                name="ship_id"
+                maxlength="36"
+                pattern="[A-Za-z0-9][A-Za-z0-9_-]*"
+                placeholder="e.g. SHIP-2026-01 (auto UUID if blank)"
+                title="Use letters, numbers, hyphens, or underscores; max 36 chars."
+              >
+            </div>
+
+            <div class="col-12 col-md-7">
+              <label for="customerId" class="form-label">Customer ID <span class="text-danger">*</span></label>
+              <input
+                type="text"
+                class="form-control"
+                id="customerId"
+                name="customer_id"
+                required
+                minlength="2"
+                maxlength="50"
+                placeholder="e.g. CUST-ACME-01"
+                title="Required customer identifier (2 to 50 characters)."
+              >
+              <div class="form-text">Every dispatched line is linked to this customer for recall scoping.</div>
+            </div>
+          </div>
+
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+            <span class="form-section-label mb-0">02 &middot; Dispatch Lines (Serials and/or Lots)</span>
+            <button type="button" id="addShipLineBtn" class="btn btn-mes-ghost btn-sm">+ Add Dispatch Line</button>
+          </div>
+
+          <div id="shipLinesContainer" class="d-flex flex-column gap-3 mb-3"></div>
+
+          <div id="shipSummaryBox" class="ship-summary-box mb-3" aria-live="polite">
+            Add a finished serial or raw lot line to dispatch.
+          </div>
+
+          <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 pt-3 border-top" style="border-color: var(--border-soft) !important;">
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" id="confirmShipCheck">
+              <label class="form-check-label" for="confirmShipCheck">
+                Confirm dispatch — marks serials <code>shipped</code>, deducts lot stock, and writes <code>ship</code> genealogy links.
+              </label>
+            </div>
+
+            <div class="d-flex gap-2 justify-content-end">
+              <button type="reset" class="btn btn-mes-ghost">Clear Form</button>
+              <button type="submit" id="createShipBtn" class="btn btn-mes-primary px-4" disabled>
+                Dispatch Shipment
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Recorded Shipments Table -->
+    <section class="panel-3d mb-4 overflow-hidden" aria-labelledby="ship-list-heading">
+      <div class="panel-header-bar d-flex flex-column flex-xl-row justify-content-between align-items-xl-center gap-3">
+        <div class="d-flex align-items-center gap-2">
+          <h2 id="ship-list-heading" class="fw-bold mb-0">Recorded Shipments</h2>
+          <span id="shipCount" class="count-pill">0</span>
+        </div>
+
+        <div class="toolbar-controls">
+          <label for="shipSearchInput" class="visually-hidden">Search shipments</label>
+          <input
+            type="search"
+            id="shipSearchInput"
+            class="form-control"
+            placeholder="Search ship ID or customer..."
+            style="width: 17.5rem;"
+          >
+
+          <label for="shipSortOrder" class="visually-hidden">Sort shipments</label>
+          <select id="shipSortOrder" class="form-select" style="width: 13.75rem;">
+            <option value="newest" selected>Sort: Newest first</option>
+            <option value="oldest">Sort: Oldest first</option>
+            <option value="ship_asc">Sort: Ship ID (A–Z)</option>
+            <option value="ship_desc">Sort: Ship ID (Z–A)</option>
+            <option value="customer_asc">Sort: Customer (A–Z)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-lots align-middle">
+          <thead>
+            <tr>
+              <th scope="col">Shipment ID</th>
+              <th scope="col">Customer ID</th>
+              <th scope="col">Ship Date (IST)</th>
+              <th scope="col">Status</th>
+              <th scope="col" class="actions-col">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="shipTableBody">
+            <tr>
+              <td colspan="5" class="text-center text-muted-custom py-5">
+                Loading shipments from API...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Ship Genealogy Links Created in This Session -->
+    <section id="recentShipLinksSection" class="panel-3d overflow-hidden d-none" aria-labelledby="recent-ship-links-heading">
+      <div class="panel-header-bar d-flex justify-content-between align-items-center gap-2">
+        <h2 id="recent-ship-links-heading" class="fw-bold mb-0">Ship Genealogy Links Created (This Session)</h2>
+        <span id="recentShipLinksCount" class="count-pill">0</span>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-lots align-middle">
+          <thead>
+            <tr>
+              <th scope="col">Serial No</th>
+              <th scope="col">Parent Lot</th>
+              <th scope="col" class="text-end">Qty</th>
+              <th scope="col">Reason</th>
+              <th scope="col">Link ID</th>
+            </tr>
+          </thead>
+          <tbody id="recentShipLinksBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- View Shipment Lines Modal -->
+  <div class="modal fade" id="shipLinesModal" tabindex="-1" aria-labelledby="shipLinesModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header modal-header-slate">
+          <h2 class="modal-title h5 fw-bold mb-0" id="shipLinesModalLabel">Shipment Lines</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-4">
+          <p id="shipLinesMeta" class="mono fw-bold mb-3"></p>
+          <div id="shipLinesModalAlert" class="alert alert-danger d-none py-2 small" role="alert"></div>
+          <div class="table-responsive">
+            <table class="table table-lots align-middle">
+              <thead>
+                <tr>
+                  <th scope="col">Line ID</th>
+                  <th scope="col">Type</th>
+                  <th scope="col">Serial No</th>
+                  <th scope="col">Lot ID</th>
+                  <th scope="col" class="text-end">Qty</th>
+                </tr>
+              </thead>
+              <tbody id="shipLinesModalBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-mes-ghost" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Animated Success Checkmark Toast -->
+  <div id="successToast" class="success-toast" aria-hidden="true">
+    <div class="success-toast-body">
+      <svg class="success-check-svg" viewBox="0 0 52 52" aria-hidden="true">
+        <circle class="success-check-circle" cx="26" cy="26" r="23"></circle>
+        <path class="success-check-mark" d="M15 27l7.5 7.5L38 18"></path>
+      </svg>
+      <div class="success-toast-text">
+        <div id="successToastTitle" class="success-toast-title">Done</div>
+        <div id="successToastSub" class="success-toast-sub"></div>
+      </div>
+      <button type="button" id="successToastClose" class="btn-close btn-sm" aria-label="Dismiss notification"></button>
+    </div>
+    <div class="success-toast-progress-track">
+      <div class="success-toast-progress"></div>
+    </div>
+  </div>
+
+  <footer class="app-footer py-3 mt-auto">
+    <div class="app-shell d-flex flex-column flex-sm-row justify-content-between gap-2">
+      <span>MFG-CP-03 &middot; Production Traceability &amp; Lot Genealogy</span>
+      <span>UST Pre-Onboarding 2026 &middot; Pod 15</span>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/shipments.js"></script>
+</body>
+</html>

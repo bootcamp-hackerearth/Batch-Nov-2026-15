@@ -127,6 +127,14 @@ function todayYYYYMMDD() {
   return `${y}${m}${day}`;
 }
 
+function calculateCheckDigitR08(prefixText) {
+  let total = 0;
+  for (const ch of String(prefixText || "")) {
+    if (ch >= "0" && ch <= "9") total += Number(ch);
+  }
+  return String(total % 10);
+}
+
 function isValidCalendarYYYYMMDD(dateStr) {
   if (!/^\d{8}$/.test(dateStr)) return false;
   const y = Number(dateStr.slice(0, 4));
@@ -181,7 +189,8 @@ function fillSerialFromBuilder() {
     seqRaw = suggestNextSequence(product, dateStr);
   }
   const seqPadded = seqRaw.padStart(6, "0").slice(-6);
-  const checkDigit = /^[0-9]$/.test(checkRaw) ? checkRaw : "0";
+  const basePrefix = `${product}-${dateStr}-${seqPadded}`;
+  const checkDigit = calculateCheckDigitR08(basePrefix);
 
   prodEl.value = product;
   dateEl.value = dateStr;
