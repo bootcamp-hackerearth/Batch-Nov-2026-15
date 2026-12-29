@@ -8,6 +8,15 @@
     --card-color: #ffffff;
     --button-text-color: #ffffff;
 }
+/* Dark theme */
+.dark-theme {
+    --primary-color: #111827;
+    --secondary-color: #374151;
+    --background-color: #1f2937;
+    --text-color: #f9fafb;
+    --card-color: #374151;
+    --button-text-color: #ffffff;
+}
 body {
     margin: 0;
     font-family: Arial, Helvetica, sans-serif;
@@ -26,10 +35,9 @@ body {
     padding: 30px;
 }
 
-
 .primary-button {
-    background-color: #2563a6;
-    color: white;
+    background-color: var(--secondary-color);
+    color: var(--button-text-color);
     padding: 10px 20px;
     border: none;
     border-radius: 5px;
