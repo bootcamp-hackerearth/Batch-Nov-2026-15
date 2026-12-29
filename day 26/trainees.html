@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trainee Portal - All Trainees</title>
+  <style>
+    body { font-family: Arial, sans-serif; color: #1B3A6B; background: #FFFFFF; line-height: 1.5; }
+    header { background: #1B3A6B; color: #FFFFFF; padding: 12px 16px; }
+    header a { color: #FFFFFF; margin-right: 12px; }
+    a { color: #1B3A6B; }
+    table { border-collapse: collapse; width: 100%; margin-top: 12px; }
+    th, td { border: 1px solid #D1D5DB; padding: 8px 12px; text-align: left; }
+    .skip-link { position: absolute; left: -9999px; }
+    .skip-link:focus { position: static; display: inline-block; padding: 8px 12px; background: #FFFFFF; color: #1B3A6B; }
+    *:focus-visible { outline: 2px solid #0F6E56; outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <header>
+    <h1>Trainee Portal</h1>
+    <nav aria-label="Main navigation">
+      <a href="index.html">Home</a>
+      <a href="trainees.html" aria-current="page">Trainees</a>
+      <a href="batches.html">Batches</a>
+      <a href="trainee-create.html">Add Trainee</a>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <h2>All Trainees</h2>
+    <p><a href="trainee-create.html">Add a Trainee</a></p>
+
+    <!-- Icon-only delete buttons use aria-label so screen readers announce which trainee they affect. -->
+    <table>
+      <caption>Sprint 1 and Sprint 2 Trainees</caption>
+      <thead>
+        <tr>
+          <th scope="col">Name</th>
+          <th scope="col">Batch</th>
+          <th scope="col">Score</th>
+          <th scope="col">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Alice</th>
+          <td>Sprint 1</td>
+          <td>92</td>
+          <td>
+            <a href="trainee-detail.html?id=1">View</a>
+            <a href="trainee-edit.html?id=1">Edit</a>
+            <button type="button" aria-label="Delete Alice">&times;</button>
+          </td>
+        </tr>
+        <tr>
+          <th scope="row">Bob</th>
+          <td>Sprint 1</td>
+          <td>58</td>
+          <td>
+            <a href="trainee-detail.html?id=2">View</a>
+            <a href="trainee-edit.html?id=2">Edit</a>
+            <button type="button" aria-label="Delete Bob">&times;</button>
+          </td>
+        </tr>
+        <tr>
+          <th scope="row">Charlie</th>
+          <td>Sprint 2</td>
+          <td>78</td>
+          <td>
+            <a href="trainee-detail.html?id=3">View</a>
+            <a href="trainee-edit.html?id=3">Edit</a>
+            <button type="button" aria-label="Delete Charlie">&times;</button>
+          </td>
+        </tr>
+        <tr>
+          <th scope="row">Diana</th>
+          <td>Sprint 2</td>
+          <td>84</td>
+          <td>
+            <a href="trainee-detail.html?id=4">View</a>
+            <a href="trainee-edit.html?id=4">Edit</a>
+            <button type="button" aria-label="Delete Diana">&times;</button>
+          </td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="2">Average</td>
+          <td>78</td>
+          <td></td>
+        </tr>
+      </tfoot>
+    </table>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 UST ELEVATE</p>
+  </footer>
+</body>
+</html>

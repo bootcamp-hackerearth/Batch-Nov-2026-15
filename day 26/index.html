@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trainee Portal - Home</title>
+  <style>
+    body { font-family: Arial, sans-serif; color: #1B3A6B; background: #FFFFFF; line-height: 1.5; }
+    header { background: #1B3A6B; color: #FFFFFF; padding: 12px 16px; }
+    header a { color: #FFFFFF; margin-right: 12px; }
+    a { color: #1B3A6B; }
+    .skip-link { position: absolute; left: -9999px; }
+    .skip-link:focus { position: static; display: inline-block; padding: 8px 12px; background: #FFFFFF; color: #1B3A6B; }
+    *:focus-visible { outline: 2px solid #0F6E56; outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <header>
+    <h1>Trainee Portal</h1>
+    <nav aria-label="Main navigation">
+      <a href="index.html" aria-current="page">Home</a>
+      <a href="trainees.html">Trainees</a>
+      <a href="batches.html">Batches</a>
+      <a href="trainee-create.html">Add Trainee</a>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <section>
+      <h2>Overview</h2>
+      <p>Use the navigation links above to view trainees, browse batches, or add a new trainee record.</p>
+      <ul>
+        <li><a href="trainees.html">View Trainee Gradebook</a></li>
+        <li><a href="batches.html">View Batches</a></li>
+        <li><a href="trainee-create.html">Create a New Trainee</a></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 UST ELEVATE</p>
+  </footer>
+
+  <!--
+    Assignment 3 - Accessibility Audit Notes:
+    1. Skip link: First focusable element on every page; pressing Tab once reveals it and jumps to #main-content.
+    2. Keyboard-only Tab test: Confirm focus moves in order across Skip link -> nav links -> main links/controls.
+       Fix applied: Added :focus-visible outline (2px solid #0F6E56, offset 2px) instead of removing focus rings.
+       Also note: Verify in your own browser after opening each page and record any unreachable controls you find.
+    3. Contrast check (WCAG AA 4.5:1 normal text):
+       Main text #1B3A6B on #FFFFFF passes comfortably (well above 4.5:1).
+       Avoid pairings like #AAAAAA on #FFFFFF (roughly 2.5:1, fails AA).
+       Check in DevTools / WebAIM Contrast Checker and record the exact measured ratio here.
+    4. Stretch (axe DevTools / Lighthouse): Run an audit against each page, paste the summary of issues here,
+       and document at least two fixes you applied.
+
+    Assignment 3 Reflection:
+    Tabbing through with the mouse untouched checks focus order, missing focus indicators, and whether
+    repeated navigation forces excessive tabbing before reaching content. Skipping past the header nav
+    with a skip link and making icon-only buttons announce clear labels are issues easy to miss when
+    only looking at the page visually.
+
+    Assignment 4 Reflection:
+    Using semantic landmarks (<header>, <nav>, <main>, <footer>) and logical heading order from the
+    initial HTML skeleton gave every page a consistent frame for the skip link target (#main-content),
+    navigation landmarks, and form sections without extra wrapper divs.
+  -->
+</body>
+</html>

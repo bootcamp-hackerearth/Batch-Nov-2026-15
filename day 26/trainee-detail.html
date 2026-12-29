@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trainee Portal - Trainee Detail</title>
+  <style>
+    body { font-family: Arial, sans-serif; color: #1B3A6B; background: #FFFFFF; line-height: 1.5; }
+    header { background: #1B3A6B; color: #FFFFFF; padding: 12px 16px; }
+    header a { color: #FFFFFF; margin-right: 12px; }
+    a { color: #1B3A6B; }
+    dt { font-weight: 700; margin-top: 8px; }
+    dd { margin-left: 0; }
+    .skip-link { position: absolute; left: -9999px; }
+    .skip-link:focus { position: static; display: inline-block; padding: 8px 12px; background: #FFFFFF; color: #1B3A6B; }
+    *:focus-visible { outline: 2px solid #0F6E56; outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <header>
+    <h1>Trainee Portal</h1>
+    <nav aria-label="Main navigation">
+      <a href="index.html">Home</a>
+      <a href="trainees.html">Trainees</a>
+      <a href="batches.html">Batches</a>
+      <a href="trainee-create.html">Add Trainee</a>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <article>
+      <h2>Alice</h2>
+      <dl>
+        <dt>Email</dt>
+        <dd>alice@example.com</dd>
+        <dt>Batch</dt>
+        <dd>Sprint 1</dd>
+        <dt>Score</dt>
+        <dd>92</dd>
+        <dt>Joined</dt>
+        <dd>2026-01-06</dd>
+        <dt>Status</dt>
+        <dd>Active</dd>
+        <dt>Tags</dt>
+        <dd>Remote</dd>
+      </dl>
+      <p>
+        <a href="trainee-edit.html?id=1">Edit this trainee</a> |
+        <a href="trainees.html">Back to list</a>
+      </p>
+    </article>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 UST ELEVATE</p>
+  </footer>
+</body>
+</html>
