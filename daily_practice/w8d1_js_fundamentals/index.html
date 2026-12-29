@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>W8D1 · JavaScript ES6+ Fundamentals Lab (S3-T32)</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div style="font-weight: 800;">W8D1 · JavaScript ES6+ Fundamentals (S3-T32)</div>
+    <nav style="display: flex; gap: 1rem;">
+      <a href="../../frontend/recall.html">Recall Scope (S3-T33)</a>
+      <a href="../../frontend/index.html">Overview Console</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="panel">
+      <h1>1. Value Type Inspector (<code>typeof</code>)</h1>
+      <p class="mono" style="color: var(--muted); margin: 0;">Also logged in browser DevTools Console.</p>
+      <table>
+        <thead>
+          <tr><th>Expression</th><th>typeof</th><th>Note</th></tr>
+        </thead>
+        <tbody id="typesBody"></tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <h2>2. Registration Validation + Arrow Function Grade Output</h2>
+      <p class="mono" style="color: var(--muted); margin: 0 0 0.9rem;">
+        Open DevTools (F12) -> Sources -> <code>script.js</code> -> set a breakpoint on <code>validateRegistrationForm(payload)</code> to step through.
+      </p>
+      <form id="regForm" novalidate>
+        <div class="grid-2">
+          <div>
+            <label for="fullName">Full Name</label>
+            <input type="text" id="fullName" placeholder="e.g. Rajnish Kumar">
+            <div id="errName" class="field-error"></div>
+          </div>
+          <div>
+            <label for="email">Email Address</label>
+            <input type="email" id="email" placeholder="e.g. rajnish@example.com">
+            <div id="errEmail" class="field-error"></div>
+          </div>
+          <div>
+            <label for="score">Assessment Score (0–100)</label>
+            <input type="number" id="score" placeholder="e.g. 88">
+            <div id="errScore" class="field-error"></div>
+          </div>
+        </div>
+        <div style="margin-top: 0.75rem;">
+          <button type="submit">Validate &amp; Calculate Grade</button>
+        </div>
+      </form>
+      <div id="resultBanner" class="banner" role="status" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

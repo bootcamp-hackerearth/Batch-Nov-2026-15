@@ -1,0 +1,91 @@
+:root {
+  --bg: #0b1120;
+  --surface: #131c2e;
+  --surface-alt: #0e1626;
+  --border: #334663;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --amber: #f59e0b;
+  --ok-bg: #052e16;
+  --ok-fg: #86efac;
+  --err-bg: #450a0a;
+  --err-fg: #fca5a5;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+}
+header {
+  background: #070b14;
+  border-bottom: 3px solid var(--amber);
+  padding: 0.9rem 1.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+header a { color: #cbd5e1; text-decoration: none; font-weight: 600; font-size: 0.9rem; }
+header a:hover { color: var(--amber); }
+main {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 3rem;
+  display: grid;
+  gap: 1.25rem;
+}
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-bottom: 3px solid var(--border);
+  border-radius: 0.5rem;
+  padding: 1.25rem;
+}
+h1, h2 { margin: 0 0 0.65rem; }
+h1 { font-size: 1.35rem; }
+h2 { font-size: 1.05rem; color: var(--amber); }
+.mono { font-family: ui-monospace, Consolas, monospace; font-size: 0.86rem; }
+table { width: 100%; border-collapse: collapse; margin-top: 0.6rem; }
+th, td {
+  text-align: left;
+  padding: 0.55rem 0.65rem;
+  border-bottom: 1px solid #24344e;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.86rem;
+}
+th { color: var(--muted); text-transform: uppercase; font-size: 0.76rem; }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.85rem; }
+label { display: block; font-size: 0.86rem; font-weight: 600; margin-bottom: 0.25rem; color: #cbd5e1; }
+input, select {
+  width: 100%;
+  padding: 0.5rem 0.7rem;
+  border-radius: 0.35rem;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text);
+  font-size: 0.94rem;
+}
+button {
+  background: var(--amber);
+  color: #0b1120;
+  border: none;
+  border-radius: 0.35rem;
+  padding: 0.55rem 1.1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+button:hover { background: #fbbf24; }
+.field-error { color: var(--err-fg); font-size: 0.8rem; min-height: 1.1rem; margin-top: 0.2rem; }
+.banner {
+  margin-top: 0.85rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: 0.4rem;
+  font-size: 0.9rem;
+  display: none;
+}
+.banner.ok { display: block; background: var(--ok-bg); color: var(--ok-fg); border: 1px solid #166534; }
+.banner.err { display: block; background: var(--err-bg); color: var(--err-fg); border: 1px solid #991b1b; }
