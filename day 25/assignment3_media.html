@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trainee Portal - Media</title>
+</head>
+<body>
+  <header>
+    <h1>Demo Recordings</h1>
+    <nav>
+      <a href="assignment1_links.html">Home</a>
+      <a href="trainees.html">Trainees</a>
+      <a href="about.html">About</a>
+      <a href="assignment2_images.html">Images</a>
+      <a href="assignment3_media.html">Media</a>
+      <a href="assignment4_table.html">Gradebook</a>
+    </nav>
+  </header>
+
+  <main>
+    <figure>
+      <video controls width="640" height="360" poster="images/preview-frame.jpg">
+        <!--
+          Stretch (multiple source formats):
+          Offering both MP4 and WebM improves cross-browser playback. The browser walks
+          through each source element in order and plays the first format/codec it supports.
+        -->
+        <source src="media/sprint2-demo.mp4" type="video/mp4">
+        <source src="media/sprint2-demo.webm" type="video/webm">
+
+        <!--
+          track kind="captions" attaches synchronized text captions (spoken dialogue and
+          relevant audio cues) from a WebVTT file so deaf or hard-of-hearing users, as well
+          as viewers in noisy or muted environments, can follow the video.
+        -->
+        <track kind="captions" src="media/captions-en.vtt" srclang="en" label="English">
+
+        Your browser does not support HTML5 video.
+      </video>
+      <figcaption>Sprint 2 external review demo recording.</figcaption>
+    </figure>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 UST ELEVATE</p>
+  </footer>
+
+  <!--
+    Reflection:
+    Fallback text between the <video> tags is displayed only by browsers or environments that
+    do not support the HTML5 video element at all (such as very old browsers, restricted
+    enterprise browsers, or certain text-based clients/tools). It ensures those users see a
+    clear message instead of an unexplained blank space.
+  -->
+</body>
+</html>
