@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Recall Scope · MFG-CP-03 Traceability</title>
+  <script>
+    (function () {
+      var saved = localStorage.getItem("mfg_cp03_theme") || "dark";
+      document.documentElement.setAttribute("data-theme", saved);
+      document.documentElement.setAttribute("data-bs-theme", saved);
+    })();
+  </script>
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  >
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    /* Status, customer, & quarantine badges (WCAG 2.1 AA/AAA in Light & Dark) */
+    .status-planned, .status-produced {
+      background-color: #dbeafe; color: #1e3a8a; border-color: #93c5fd;
+    }
+    .status-in_progress {
+      background-color: #fef3c7; color: #92400e; border-color: #fcd34d;
+    }
+    .status-completed, .status-in_stock {
+      background-color: #dcfce7; color: #14532d; border-color: #86efac;
+    }
+    .status-shipped {
+      background-color: #e0f2fe; color: #0c4a6e; border-color: #7dd3fc;
+    }
+    .status-recalled {
+      background-color: #fee2e2; color: #7f1d1d; border-color: #fca5a5;
+    }
+    .status-scrapped {
+      background-color: #e2e8f0; color: #1e293b; border-color: #94a3b8;
+    }
+    [data-theme="dark"] .status-planned,
+    [data-theme="dark"] .status-produced {
+      background-color: #172554; color: #93c5fd; border-color: #2563eb;
+    }
+    [data-theme="dark"] .status-in_progress {
+      background-color: #451a03; color: #fde68a; border-color: #b45309;
+    }
+    [data-theme="dark"] .status-completed,
+    [data-theme="dark"] .status-in_stock {
+      background-color: #052e16; color: #86efac; border-color: #166534;
+    }
+    [data-theme="dark"] .status-shipped {
+      background-color: #0c4a6e; color: #bae6fd; border-color: #0284c7;
+    }
+    [data-theme="dark"] .status-recalled {
+      background-color: #450a0a; color: #fca5a5; border-color: #991b1b;
+    }
+    [data-theme="dark"] .status-scrapped {
+      background-color: #1e293b; color: #cbd5e1; border-color: #475569;
+    }
+
+    .customer-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.28rem 0.72rem;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      background-color: #ede9fe;
+      color: #5b21b6;
+      border: 1px solid #c4b5fd;
+    }
+    [data-theme="dark"] .customer-pill {
+      background-color: #2e1065;
+      color: #ddd6fe;
+      border-color: #7c3aed;
+    }
+
+    .risk-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.16rem 0.5rem;
+      border-radius: 0.26rem;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      border: 1px solid transparent;
+    }
+    .risk-action {
+      background-color: #fee2e2; color: #991b1b; border-color: #fca5a5;
+    }
+    .risk-contained {
+      background-color: #dcfce7; color: #14532d; border-color: #86efac;
+    }
+    .risk-closed {
+      background-color: #e2e8f0; color: #1e293b; border-color: #94a3b8;
+    }
+    [data-theme="dark"] .risk-action {
+      background-color: #450a0a; color: #fca5a5; border-color: #b91c1c;
+    }
+    [data-theme="dark"] .risk-contained {
+      background-color: #052e16; color: #86efac; border-color: #166534;
+    }
+    [data-theme="dark"] .risk-closed {
+      background-color: #1e293b; color: #cbd5e1; border-color: #475569;
+    }
+
+    .line-kind-serial,
+    .line-kind-lot {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.14rem 0.45rem;
+      border-radius: 0.25rem;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+    .line-kind-serial {
+      background-color: #dbeafe; color: #1e3a8a; border-color: #93c5fd;
+    }
+    .line-kind-lot {
+      background-color: #e0f2fe; color: #0c4a6e; border-color: #7dd3fc;
+    }
+    [data-theme="dark"] .line-kind-serial {
+      background-color: #172554; color: #93c5fd; border-color: #2563eb;
+    }
+    [data-theme="dark"] .line-kind-lot {
+      background-color: #0c4a6e; color: #bae6fd; border-color: #0284c7;
+    }
+
+    .exposure-banner {
+      border-radius: 0.5rem;
+      padding: 1rem 1.25rem;
+      border: 1px solid transparent;
+      border-left-width: 5px;
+      font-size: 0.94rem;
+    }
+    .exposure-banner.is-exposed {
+      background-color: #fef2f2;
+      color: #7f1d1d;
+      border-color: #fca5a5;
+      border-left-color: #dc2626;
+    }
+    .exposure-banner.is-safe {
+      background-color: #f0fdf4;
+      color: #14532d;
+      border-color: #86efac;
+      border-left-color: #16a34a;
+    }
+    [data-theme="dark"] .exposure-banner.is-exposed {
+      background-color: #450a0a;
+      color: #fecaca;
+      border-color: #991b1b;
+      border-left-color: #ef4444;
+    }
+    [data-theme="dark"] .exposure-banner.is-safe {
+      background-color: #052e16;
+      color: #bbf7d0;
+      border-color: #166534;
+      border-left-color: #22c55e;
+    }
+
+    .raw-json-pre {
+      background-color: var(--surface-recessed);
+      color: var(--text-main);
+      border: 1px solid var(--border-soft);
+      border-radius: 0.4rem;
+      padding: 1rem;
+      max-height: 24rem;
+      overflow: auto;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      margin: 0;
+    }
+
+    .kpi-card.kpi-lots   { border-top-color: #3b82f6; }
+    .kpi-card.kpi-stock  { border-top-color: #f59e0b; }
+    .kpi-card.kpi-build  { border-top-color: #8b5cf6; }
+    .kpi-card.kpi-expose { border-top-color: #dc2626; }
+
+    @media print {
+      .app-header,
+      .app-footer,
+      .no-print,
+      #recallQuerySection,
+      #successToast,
+      #statusAlert {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+      .panel-3d,
+      .console-banner,
+      .kpi-card {
+        box-shadow: none !important;
+        border: 1px solid #999999 !important;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="app-header">
+    <nav class="navbar navbar-expand-lg navbar-dark app-shell" aria-label="Primary navigation">
+      <a class="navbar-brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true">M3</span>
+        <span>MFG-CP-03</span>
+        <span class="brand-sub">Lot Traceability Console</span>
+      </a>
+
+      <button
+        class="navbar-toggler"
+        type="button"
+        data-bs-toggle="collapse"
+        data-bs-target="#mainNav"
+        aria-controls="mainNav"
+        aria-expanded="false"
+        aria-label="Toggle navigation"
+      >
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="mainNav">
+        <ul class="navbar-nav ms-auto me-lg-3 gap-1 my-2 my-lg-0">
+          <li class="nav-item"><a class="nav-link" href="index.html">Overview</a></li>
+          <li class="nav-item"><a class="nav-link" href="lots.html">Lots</a></li>
+          <li class="nav-item"><a class="nav-link" href="production-orders.html">Orders</a></li>
+          <li class="nav-item"><a class="nav-link" href="serials.html">Serials</a></li>
+          <li class="nav-item"><a class="nav-link" href="shipments.html">Shipments</a></li>
+          <li class="nav-item"><a class="nav-link" href="trace.html">Trace</a></li>
+          <li class="nav-item"><a class="nav-link active" aria-current="page" href="recall.html">Recall Scope</a></li>
+        </ul>
+        <button type="button" id="themeToggleBtn" class="theme-toggle-btn" aria-pressed="true">
+          Light Mode
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main-content" class="app-shell py-4">
+    <div class="page-title-bar">
+      <div>
+        <div class="page-title-eyebrow">MOD-05 &middot; W8D1 &middot; Regulatory Recall &amp; Quarantine Evidence (R-05, R-06)</div>
+        <h1 class="fw-bold mb-0">Recall Scope Evidence</h1>
+      </div>
+      <div class="d-flex flex-wrap gap-2 no-print">
+        <a class="btn btn-mes-ghost" href="trace.html?mode=forward">Forward Trace</a>
+        <a class="btn btn-mes-ghost" href="lots.html">Quarantine on Lots</a>
+      </div>
+    </div>
+
+    <!-- Shared feedback banner -->
+    <div id="statusAlert" class="alert d-none" role="status" aria-live="polite"></div>
+
+    <!-- Recall Query Panel -->
+    <section id="recallQuerySection" class="panel-3d mb-4 overflow-hidden" aria-labelledby="recall-form-heading">
+      <div class="panel-header-bar d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <h2 id="recall-form-heading" class="fw-bold mb-0">Scope a Suspect Lot</h2>
+        <span class="mono small text-muted-custom">GET /api/v1/recall-scope/&lt;lot_id&gt;</span>
+      </div>
+
+      <form id="recallForm" class="p-4">
+        <div class="row g-3 align-items-end">
+          <div class="col-12 col-lg-6">
+            <label for="recallLotInput" class="form-label">Suspect Source Lot ID <span class="text-danger">*</span></label>
+            <input
+              type="text"
+              class="form-control mono"
+              id="recallLotInput"
+              list="recallLotSuggestions"
+              required
+              placeholder="e.g. copper-1 or gold-1"
+              aria-describedby="recallHelp"
+            >
+            <datalist id="recallLotSuggestions"></datalist>
+            <div id="recallHelp" class="form-text">
+              Computes unpruned downstream exposure across lots, production orders, finished serials, shipments, and customers.
+            </div>
+          </div>
+
+          <div class="col-12 col-lg-3">
+            <label for="recallLotSelect" class="form-label">Pick Suspect Lot</label>
+            <select id="recallLotSelect" class="form-select">
+              <option value="">— Lots —</option>
+            </select>
+          </div>
+
+          <div class="col-12 col-lg-3 d-flex gap-2">
+            <button type="submit" id="runRecallBtn" class="btn btn-mes-primary flex-grow-1">
+              Run Recall Scope
+            </button>
+            <button type="button" id="clearRecallBtn" class="btn btn-mes-ghost">
+              Clear
+            </button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- Results Container -->
+    <div id="recallResultsSection" class="d-none">
+      <!-- Exposure / Containment Banner -->
+      <div id="exposureBanner" class="exposure-banner mb-4" role="status" aria-live="polite"></div>
+
+      <!-- Source Lot Summary & Export Toolbar -->
+      <section id="recallSourceCard" class="console-banner p-4 mb-4" aria-label="Suspect source lot details"></section>
+
+      <!-- Live KPI Readouts -->
+      <section class="row g-3 mb-4" aria-label="Recall scope counts">
+        <div class="col-6 col-xl-3">
+          <div class="kpi-card kpi-lots">
+            <div class="kpi-label">Impacted Lots</div>
+            <div id="rcStatLots" class="kpi-value">0</div>
+            <div id="rcStatLotsSub" class="kpi-sub">0 at risk · 0 on hold</div>
+          </div>
+        </div>
+        <div class="col-6 col-xl-3">
+          <div class="kpi-card kpi-stock">
+            <div class="kpi-label">Remaining Stock</div>
+            <div id="rcStatRemaining" class="kpi-value">0</div>
+            <div id="rcStatRemainingSub" class="kpi-sub">Excludes consumed / depleted</div>
+          </div>
+        </div>
+        <div class="col-6 col-xl-3">
+          <div class="kpi-card kpi-build">
+            <div class="kpi-label">POs &amp; Serials</div>
+            <div id="rcStatOrders" class="kpi-value">0</div>
+            <div id="rcStatSerialsSub" class="kpi-sub">0 POs · 0 serials</div>
+          </div>
+        </div>
+        <div class="col-6 col-xl-3">
+          <div class="kpi-card kpi-expose">
+            <div class="kpi-label">Impacted Shipments</div>
+            <div id="rcStatShips" class="kpi-value">0</div>
+            <div id="rcStatCustomersSub" class="kpi-sub">0 customers affected</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Impacted Customers Strip -->
+      <section id="customersStripSection" class="panel-3d mb-4 overflow-hidden" aria-labelledby="customers-heading">
+        <div class="panel-header-bar d-flex justify-content-between align-items-center gap-2">
+          <h2 id="customers-heading" class="fw-bold mb-0">Affected Customers (Notification List)</h2>
+          <span id="customersCount" class="count-pill">0</span>
+        </div>
+        <div id="customersList" class="p-3 d-flex flex-wrap gap-2"></div>
+      </section>
+
+      <!-- Impacted Lots Table -->
+      <section class="panel-3d mb-4 overflow-hidden" aria-labelledby="rc-lots-heading">
+        <div class="panel-header-bar d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
+          <div class="d-flex align-items-center gap-2">
+            <h2 id="rc-lots-heading" class="fw-bold mb-0">Impacted Lots &amp; Quarantine Status</h2>
+            <span id="rcLotsCount" class="count-pill">0</span>
+          </div>
+          <div class="toolbar-controls no-print">
+            <label for="rcLotsFilterSelect" class="visually-hidden">Filter impacted lots</label>
+            <select id="rcLotsFilterSelect" class="form-select" style="width: 13.5rem;">
+              <option value="all" selected>Show: All impacted</option>
+              <option value="at_risk">At risk (unheld stock)</option>
+              <option value="hold">Already on hold</option>
+              <option value="closed">Consumed / Depleted</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-lots align-middle">
+            <thead>
+              <tr>
+                <th scope="col">Lot ID</th>
+                <th scope="col">Item</th>
+                <th scope="col">Supplier</th>
+                <th scope="col" class="text-end">Qty</th>
+                <th scope="col">Status</th>
+                <th scope="col">Action Flag</th>
+              </tr>
+            </thead>
+            <tbody id="rcLotsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Production Orders & Finished Serials -->
+      <div class="row g-4 mb-4">
+        <div class="col-12 col-xl-6">
+          <section class="panel-3d h-100 overflow-hidden" aria-labelledby="rc-pos-heading">
+            <div class="panel-header-bar d-flex justify-content-between align-items-center gap-2">
+              <h2 id="rc-pos-heading" class="fw-bold mb-0">Impacted Production Orders</h2>
+              <span id="rcPosCount" class="count-pill">0</span>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-lots align-middle">
+                <thead>
+                  <tr>
+                    <th scope="col">PO ID</th>
+                    <th scope="col">Item</th>
+                    <th scope="col" class="text-end">Planned</th>
+                    <th scope="col">Started (IST)</th>
+                    <th scope="col">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="rcPosBody"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <div class="col-12 col-xl-6">
+          <section class="panel-3d h-100 overflow-hidden" aria-labelledby="rc-serials-heading">
+            <div class="panel-header-bar d-flex justify-content-between align-items-center gap-2">
+              <h2 id="rc-serials-heading" class="fw-bold mb-0">Impacted Finished Serials</h2>
+              <span id="rcSerialsCount" class="count-pill">0</span>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-lots align-middle">
+                <thead>
+                  <tr>
+                    <th scope="col">Serial No</th>
+                    <th scope="col">Item</th>
+                    <th scope="col">PO ID</th>
+                    <th scope="col">Lot ID</th>
+                    <th scope="col">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="rcSerialsBody"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- Impacted Shipments (R-06 isolated) -->
+      <section class="panel-3d mb-4 overflow-hidden" aria-labelledby="rc-ships-heading">
+        <div class="panel-header-bar d-flex justify-content-between align-items-center gap-2">
+          <h2 id="rc-ships-heading" class="fw-bold mb-0">Impacted Shipments &amp; Lines (R-06)</h2>
+          <span id="rcShipsCount" class="count-pill">0</span>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-lots align-middle">
+            <thead>
+              <tr>
+                <th scope="col">Ship ID</th>
+                <th scope="col">Customer</th>
+                <th scope="col">Ship Date (IST)</th>
+                <th scope="col">Impacted Lines</th>
+              </tr>
+            </thead>
+            <tbody id="rcShipsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Collapsible Raw JSON Evidence -->
+      <section class="panel-3d overflow-hidden no-print" aria-labelledby="rc-json-heading">
+        <div class="panel-header-bar d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <h2 id="rc-json-heading" class="fw-bold mb-0">Recall Evidence Response (JSON)</h2>
+          <div class="d-flex flex-wrap gap-2">
+            <button type="button" id="copyRecallJsonBtn" class="btn btn-mes-ghost btn-sm">Copy JSON</button>
+            <button type="button" id="downloadJsonBtn" class="btn btn-mes-ghost btn-sm">Download JSON</button>
+            <button type="button" id="downloadTxtBtn" class="btn btn-mes-ghost btn-sm">Download Audit TXT</button>
+            <button type="button" id="printReportBtn" class="btn btn-mes-ghost btn-sm">Print Report</button>
+            <button
+              type="button"
+              class="btn btn-mes-ghost btn-sm"
+              data-bs-toggle="collapse"
+              data-bs-target="#rcRawJsonCollapse"
+              aria-expanded="false"
+              aria-controls="rcRawJsonCollapse"
+            >
+              Show / Hide
+            </button>
+          </div>
+        </div>
+        <div id="rcRawJsonCollapse" class="collapse">
+          <div class="p-3">
+            <pre id="rcRawJsonPre" class="raw-json-pre"></pre>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Animated Success Checkmark Toast -->
+  <div id="successToast" class="success-toast" aria-hidden="true">
+    <div class="success-toast-body">
+      <svg class="success-check-svg" viewBox="0 0 52 52" aria-hidden="true">
+        <circle class="success-check-circle" cx="26" cy="26" r="23"></circle>
+        <path class="success-check-mark" d="M15 27l7.5 7.5L38 18"></path>
+      </svg>
+      <div class="success-toast-text">
+        <div id="successToastTitle" class="success-toast-title">Done</div>
+        <div id="successToastSub" class="success-toast-sub"></div>
+      </div>
+      <button type="button" id="successToastClose" class="btn-close btn-sm" aria-label="Dismiss notification"></button>
+    </div>
+    <div class="success-toast-progress-track">
+      <div class="success-toast-progress"></div>
+    </div>
+  </div>
+
+  <footer class="app-footer py-3 mt-auto">
+    <div class="app-shell d-flex flex-column flex-sm-row justify-content-between gap-2">
+      <span>MFG-CP-03 &middot; Production Traceability &amp; Lot Genealogy</span>
+      <span>UST Pre-Onboarding 2026 &middot; Pod 15</span>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/recall.js"></script>
+</body>
+</html>
