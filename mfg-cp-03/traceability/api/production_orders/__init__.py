@@ -28,7 +28,22 @@ production_orders_bp = Blueprint(
     __name__,
     url_prefix="/api/v1/production-orders"
 )
+@production_orders_bp.route("/", methods=["GET"])
+def get_production_orders_api():
+    with SessionLocal() as session:
+        production_orders = session.query(DBProductionOrder).all()
 
+        result = []
+
+        for po in production_orders:
+            result.append({
+                "po_id": po.po_id,
+                "item_id": po.item_id,
+                "qty_planned": float(po.qty_planned),
+                "qty_good": float(po.qty_good)
+            })
+
+        return jsonify(result), 200
 
 @production_orders_bp.route(
     "/<string:po_id>/consume",
