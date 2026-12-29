@@ -1,0 +1,90 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Day 30 - CSS Grid</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <!-- Assignment 1: Header and Navbar -->
+    <header class="header">
+        <h2>Trainee Portal</h2>
+
+        <nav>
+            <a href="#">Home</a>
+            <a href="#">Trainees</a>
+            <a href="#">About</a>
+        </nav>
+    </header>
+
+    <!-- Assignment 1: Sidebar -->
+    <aside class="sidebar">
+        <h3>Sidebar</h3>
+        <a href="#">Dashboard</a>
+        <a href="#">Courses</a>
+        <a href="#">Contact</a>
+    </aside>
+
+    <!-- Assignment 1: Main Content and Card Grid -->
+    <main class="content">
+
+        <h1>Welcome to Trainee Portal</h1>
+
+        <h2>Trainees</h2>
+
+        <div class="card-grid">
+            <div class="card">Trainee 1</div>
+            <div class="card">Trainee 2</div>
+            <div class="card">Trainee 3</div>
+            <div class="card">Trainee 4</div>
+        </div>
+
+        <!-- Assignment 4: Form -->
+        <h2>Registration Form</h2>
+
+        <form>
+            <label for="name">Name</label>
+            <input type="text" id="name" placeholder="Enter name">
+
+            <label for="email">Email</label>
+            <input type="email" id="email" placeholder="Enter email">
+
+            <label for="course">Course</label>
+            <select id="course">
+                <option>Python</option>
+                <option>Java</option>
+                <option>.NET</option>
+            </select>
+
+            <label for="message">Message</label>
+            <textarea id="message" placeholder="Enter message"></textarea>
+
+            <button type="submit">Submit</button>
+        </form>
+
+    </main>
+
+    <!-- Assignment 1: Footer -->
+    <footer class="footer">
+        <p>About</p>
+        <p>Services</p>
+        <p>Contact</p>
+    </footer>
+
+    <!-- Assignment 2: Fixed Floating Button -->
+    <a href="#help-modal" class="floating-button">Help</a>
+
+    <!-- Assignment 2: Modal Overlay -->
+    <div class="modal-overlay" id="help-modal">
+        <div class="modal-box">
+            <h2>Help</h2>
+            <p>This is a simple modal window.</p>
+            <a href="#">Close</a>
+        </div>
+    </div>
+
+</body>
+</html>

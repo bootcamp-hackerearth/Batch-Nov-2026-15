@@ -1,0 +1,234 @@
+
+/* Day 30 - CSS Grid and Responsive Design */
+
+:root {
+    --color-navy: #1B3A6B;
+    --color-teal: #0F6E56;
+    --color-text: #374151;
+    --color-bg: #FFFFFF;
+    --color-alt: #F3F4F6;
+    --color-border: #D1D5DB;
+
+    --space-sm: 0.5rem;
+    --space-md: 1rem;
+    --space-lg: 2rem;
+
+    --sidebar-width: 250px;
+
+    font-family: Arial, sans-serif;
+    color: var(--color-text);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+}
+
+/* Assignment 1: Mobile-first Grid Layout */
+
+body {
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-template-areas:
+        "header"
+        "content"
+        "sidebar"
+        "footer";
+    gap: var(--space-md);
+}
+
+.header {
+    grid-area: header;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-md);
+
+    padding: var(--space-md);
+    background: var(--color-navy);
+    color: var(--color-bg);
+}
+
+.header nav {
+    display: flex;
+    gap: var(--space-md);
+}
+
+.header a {
+    color: var(--color-bg);
+}
+
+.sidebar {
+    grid-area: sidebar;
+    padding: var(--space-md);
+    background: var(--color-alt);
+}
+
+.sidebar a {
+    display: block;
+    margin-bottom: var(--space-md);
+    color: var(--color-teal);
+}
+
+.content {
+    grid-area: content;
+    min-width: 0;
+    padding: var(--space-md);
+}
+
+.footer {
+    grid-area: footer;
+    display: flex;
+    justify-content: space-evenly;
+    flex-wrap: wrap;
+    gap: var(--space-md);
+    padding: var(--space-md);
+    background: var(--color-navy);
+    color: var(--color-bg);
+}
+
+/* Assignment 1: Automatic Card Grid */
+
+.card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: var(--space-md);
+}
+
+.card {
+    padding: var(--space-lg);
+    border: 1px solid var(--color-border);
+    background: var(--color-alt);
+}
+
+/* Assignment 2: Sticky Header is above */
+
+/* Fixed floating button */
+
+.floating-button {
+    position: fixed;
+    right: var(--space-md);
+    bottom: var(--space-md);
+    z-index: 20;
+
+    padding: var(--space-md);
+    background: var(--color-teal);
+    color: var(--color-bg);
+    text-decoration: none;
+}
+
+/* Modal Overlay */
+
+.modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+
+    justify-content: center;
+    align-items: center;
+
+    background: rgba(0, 0, 0, 0.5);
+}
+
+.modal-overlay:target {
+    display: flex;
+}
+
+.modal-box {
+    position: relative;
+    z-index: 101;
+
+    padding: var(--space-lg);
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+}
+
+/* The modal box has its own z-index so it appears
+   above the overlay background. */
+
+/* Assignment 3: Responsive Grid */
+
+@media (min-width: 768px) {
+    body {
+        grid-template-columns: var(--sidebar-width) 1fr;
+        grid-template-areas:
+            "header header"
+            "sidebar content"
+            "footer footer";
+    }
+}
+
+@media (min-width: 1024px) {
+    body {
+        grid-template-columns: var(--sidebar-width) 1fr;
+    }
+}
+
+/* Assignment 4: Form Styling */
+
+form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    max-width: 400px;
+}
+
+input,
+select,
+textarea {
+    padding: var(--space-sm);
+    border: 1px solid var(--color-border);
+    font: inherit;
+}
+
+button {
+    padding: var(--space-sm);
+    border: 1px solid var(--color-teal);
+    background: var(--color-teal);
+    color: var(--color-bg);
+    cursor: pointer;
+}
+
+/* Keyboard focus visibility */
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 2px solid var(--color-teal);
+    outline-offset: 3px;
+}
+
+/* Smooth transitions */
+
+a,
+button {
+    transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+button:hover {
+    background: var(--color-navy);
+}
+
+/* Assignment 3: Testing notes
+   375px: single-column layout.
+   768px: sidebar and content appear side by side.
+   1024px: sidebar stays fixed and content gets more space.
+   1280px: wide desktop layout.
+*/
+
+/* Assignment 4 Reflection:
+   CSS Grid makes it easier to arrange the full page.
+   Media queries adjust the layout for different screens.
+   Transitions make buttons and links respond smoothly.
+*/
