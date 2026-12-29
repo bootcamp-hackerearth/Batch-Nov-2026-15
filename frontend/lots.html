@@ -1,9 +1,16 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark" data-bs-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Lots · MFG-CP-03 Traceability</title>
+  <script>
+    (function () {
+      var saved = localStorage.getItem("mfg_cp03_theme") || "dark";
+      document.documentElement.setAttribute("data-theme", saved);
+      document.documentElement.setAttribute("data-bs-theme", saved);
+    })();
+  </script>
   <link
     href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
     rel="stylesheet"
@@ -14,10 +21,11 @@
   <a class="skip-link" href="#main-content">Skip to main content</a>
 
   <header class="app-header">
-    <nav class="navbar navbar-expand-lg navbar-dark container" aria-label="Primary navigation">
+    <nav class="navbar navbar-expand-lg navbar-dark app-shell" aria-label="Primary navigation">
       <a class="navbar-brand" href="index.html">
         <span class="brand-mark" aria-hidden="true">M3</span>
-        <span>MFG-CP-03 Traceability</span>
+        <span>MFG-CP-03</span>
+        <span class="brand-sub">Lot Traceability Console</span>
       </a>
 
       <button
@@ -33,227 +41,260 @@
       </button>
 
       <div class="collapse navbar-collapse" id="mainNav">
-        <ul class="navbar-nav ms-auto gap-1">
-          <li class="nav-item">
-            <a class="nav-link" href="index.html">Overview</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link active" aria-current="page" href="lots.html">Lots</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href="serials.html">Serials</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href="shipments.html">Shipments</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href="trace.html">Trace</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href="recall.html">Recall Scope</a>
-          </li>
+        <ul class="navbar-nav ms-auto me-lg-3 gap-1 my-2 my-lg-0">
+          <li class="nav-item"><a class="nav-link" href="index.html">Overview</a></li>
+          <li class="nav-item"><a class="nav-link active" aria-current="page" href="lots.html">Lots</a></li>
+          <li class="nav-item"><a class="nav-link" href="production-orders.html">Orders</a></li>
+          <li class="nav-item"><a class="nav-link" href="serials.html">Serials</a></li>
+          <li class="nav-item"><a class="nav-link" href="shipments.html">Shipments</a></li>
+          <li class="nav-item"><a class="nav-link" href="trace.html">Trace</a></li>
+          <li class="nav-item"><a class="nav-link" href="recall.html">Recall Scope</a></li>
         </ul>
+        <button type="button" id="themeToggleBtn" class="theme-toggle-btn" aria-pressed="true">
+          Light Mode
+        </button>
       </div>
     </nav>
   </header>
 
-  <main id="main-content" class="container py-4">
-    <!-- Page Heading -->
-    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3">
+  <main id="main-content" class="app-shell py-4">
+    <div class="page-title-bar">
       <div>
-        <h1 class="h3 fw-bold mb-1">Lot Management</h1>
-        <p class="text-muted-custom small mb-0">
-          Receive raw material lots, inspect live inventory status, and manage splits or quality holds.
-        </p>
+        <div class="page-title-eyebrow">MOD-01 &middot; Inventory &amp; QA Control</div>
+        <h1 class="fw-bold mb-0">Lot Management</h1>
       </div>
-      <button type="button" id="refreshLotsBtn" class="btn btn-sm btn-outline-primary align-self-start align-self-sm-center">
-        Refresh Lots
-      </button>
+      <div class="d-flex flex-wrap gap-2">
+        <button
+          type="button"
+          class="btn btn-mes-ghost"
+          data-bs-toggle="collapse"
+          data-bs-target="#receiveLotCollapse"
+          aria-expanded="true"
+          aria-controls="receiveLotCollapse"
+          id="toggleReceiveFormBtn"
+        >
+          Toggle Receive Form
+        </button>
+        <button type="button" id="refreshLotsBtn" class="btn btn-mes-primary">
+          Refresh Lots
+        </button>
+      </div>
     </div>
 
     <!-- Shared feedback banner -->
     <div id="statusAlert" class="alert d-none" role="status" aria-live="polite"></div>
 
-    <!-- Live KPI Summary Cards -->
+    <!-- Live KPI Readouts -->
     <section class="row g-3 mb-4" aria-label="Lot summary counts">
-      <div class="col-6 col-lg-3">
-        <div class="stat-card stat-total">
-          <div class="stat-label">Total Lots</div>
-          <div id="statTotal" class="stat-value">0</div>
-          <div class="stat-sub">All recorded lots</div>
+      <div class="col-6 col-xl-3">
+        <div class="kpi-card kpi-total">
+          <div class="kpi-label">Total Lots</div>
+          <div id="statTotal" class="kpi-value">0</div>
+          <div class="kpi-sub">All recorded lots</div>
         </div>
       </div>
-      <div class="col-6 col-lg-3">
-        <div class="stat-card stat-ready">
-          <div class="stat-label">Ready to Use</div>
-          <div id="statReady" class="stat-value">0</div>
-          <div id="statReadySub" class="stat-sub">0 available · 0 released</div>
+      <div class="col-6 col-xl-3">
+        <div class="kpi-card kpi-ready">
+          <div class="kpi-label">Available</div>
+          <div id="statReady" class="kpi-value">0</div>
+          <div id="statReadySub" class="kpi-sub">0 direct · 0 released</div>
         </div>
       </div>
-      <div class="col-6 col-lg-3">
-        <div class="stat-card stat-hold">
-          <div class="stat-label">On Hold</div>
-          <div id="statHold" class="stat-value">0</div>
-          <div class="stat-sub">Blocked from use (R-02)</div>
+      <div class="col-6 col-xl-3">
+        <div class="kpi-card kpi-hold">
+          <div class="kpi-label">On Hold</div>
+          <div id="statHold" class="kpi-value">0</div>
+          <div class="kpi-sub">Blocked from use (R-02)</div>
         </div>
       </div>
-      <div class="col-6 col-lg-3">
-        <div class="stat-card stat-closed">
-          <div class="stat-label">Depleted / Consumed</div>
-          <div id="statClosed" class="stat-value">0</div>
-          <div id="statClosedSub" class="stat-sub">0 depleted · 0 consumed</div>
+      <div class="col-6 col-xl-3">
+        <div class="kpi-card kpi-closed">
+          <div class="kpi-label">Depleted / Consumed</div>
+          <div id="statClosed" class="kpi-value">0</div>
+          <div id="statClosedSub" class="kpi-sub">0 depleted · 0 consumed</div>
         </div>
       </div>
     </section>
 
-    <!-- Receive / Create Lot Form -->
-    <section class="app-card mb-4 overflow-hidden" aria-labelledby="create-lot-heading">
-      <div class="card-header-bar d-flex flex-wrap justify-content-between align-items-center gap-2">
-        <h2 id="create-lot-heading" class="h6 fw-bold mb-0">Receive New Lot</h2>
-        <span class="small text-muted-custom">Fields marked <span class="text-danger">*</span> are required</span>
+    <!-- Collapsible Receive / Create Lot Panel -->
+    <section class="panel-3d mb-4 overflow-hidden" aria-labelledby="create-lot-heading">
+      <div class="panel-header-bar d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <h2 id="create-lot-heading" class="fw-bold mb-0">Receive New Lot</h2>
+        <span class="mono small text-muted-custom">Fields marked <span class="text-danger">*</span> required &middot; R-03 unique key</span>
       </div>
 
-      <form id="createLotForm" class="p-4">
-        <div class="form-section-label">1. Lot Identity</div>
-        <div class="row g-3 mb-4">
-          <div class="col-12 col-md-4">
-            <label for="lotId" class="form-label fw-medium small">Lot ID <span class="text-muted-custom">(optional)</span></label>
-            <input
-              type="text"
-              class="form-control"
-              id="lotId"
-              name="lot_id"
-              maxlength="64"
-              pattern="[A-Za-z0-9][A-Za-z0-9_-]*"
-              placeholder="e.g. iron-2 (auto UUID if blank)"
-              title="Use letters, numbers, hyphens, or underscores; start with a letter or number."
-            >
-          </div>
-
-          <div class="col-12 col-md-4">
-            <label for="itemId" class="form-label fw-medium small">Item ID <span class="text-danger">*</span></label>
-            <input
-              type="text"
-              class="form-control"
-              id="itemId"
-              name="item_id"
-              required
-              minlength="2"
-              maxlength="64"
-              pattern="[A-Za-z0-9][A-Za-z0-9_-]*"
-              placeholder="e.g. iron"
-              title="Required. Start with a letter or number; use letters, numbers, - or _."
-            >
-          </div>
-
-          <div class="col-12 col-md-4">
-            <label for="lotNumber" class="form-label fw-medium small">Lot Number <span class="text-danger">*</span></label>
-            <input
-              type="text"
-              class="form-control"
-              id="lotNumber"
-              name="lot_number"
-              required
-              minlength="2"
-              maxlength="64"
-              pattern="[A-Za-z0-9][A-Za-z0-9_-]*"
-              placeholder="e.g. iron-b2"
-              title="Must be unique per item and supplier (R-03)."
-            >
-          </div>
-        </div>
-
-        <div class="form-section-label">2. Quantity &amp; Supplier</div>
-        <div class="row g-3 mb-3">
-          <div class="col-12 col-md-4">
-            <label for="quantity" class="form-label fw-medium small">Quantity &amp; Unit <span class="text-danger">*</span></label>
-            <div class="input-group">
+      <div id="receiveLotCollapse" class="collapse show">
+        <form id="createLotForm" class="p-4">
+          <div class="form-section-label">01 &middot; Lot Identity</div>
+          <div class="row g-3 mb-4">
+            <div class="col-12 col-md-4">
+              <label for="lotId" class="form-label">Lot ID <span class="text-muted-custom fw-normal">(optional)</span></label>
               <input
-                type="number"
+                type="text"
                 class="form-control"
-                id="quantity"
-                name="quantity"
-                required
-                min="1"
-                max="999999999"
-                step="1"
-                inputmode="numeric"
-                placeholder="e.g. 50"
-                aria-describedby="quantityHelp"
+                id="lotId"
+                name="lot_id"
+                maxlength="64"
+                pattern="[A-Za-z0-9][A-Za-z0-9_-]*"
+                placeholder="e.g. iron-2 (auto UUID if blank)"
+                title="Use letters, numbers, hyphens, or underscores; start with a letter or number."
               >
-              <label for="unit" class="visually-hidden">Unit</label>
-              <select class="form-select" id="unit" name="unit" required style="max-width: 6.25rem;">
-                <option value="KG" selected>KG</option>
-                <option value="G">G</option>
-                <option value="L">L</option>
-                <option value="PCS">PCS</option>
+            </div>
+
+            <div class="col-12 col-md-4">
+              <label for="itemId" class="form-label">Item ID <span class="text-danger">*</span></label>
+              <input
+                type="text"
+                class="form-control"
+                id="itemId"
+                name="item_id"
+                required
+                minlength="2"
+                maxlength="64"
+                pattern="[A-Za-z0-9][A-Za-z0-9_-]*"
+                placeholder="e.g. iron"
+                title="Required. Start with a letter or number; use letters, numbers, - or _."
+              >
+            </div>
+
+            <div class="col-12 col-md-4">
+              <label for="lotNumber" class="form-label">Lot Number <span class="text-danger">*</span></label>
+              <input
+                type="text"
+                class="form-control"
+                id="lotNumber"
+                name="lot_number"
+                required
+                minlength="2"
+                maxlength="64"
+                pattern="[A-Za-z0-9][A-Za-z0-9_-]*"
+                placeholder="e.g. iron-b2"
+                title="Must be unique per item and supplier (R-03)."
+              >
+            </div>
+          </div>
+
+          <div class="form-section-label">02 &middot; Quantity &amp; Supplier</div>
+          <div class="row g-3 mb-3">
+            <div class="col-12 col-md-4">
+              <label for="quantity" class="form-label">Quantity &amp; Unit <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <input
+                  type="number"
+                  class="form-control mono"
+                  id="quantity"
+                  name="quantity"
+                  required
+                  min="1"
+                  max="999999999"
+                  step="1"
+                  inputmode="numeric"
+                  placeholder="e.g. 50"
+                  aria-describedby="quantityHelp"
+                >
+                <label for="unit" class="visually-hidden">Unit</label>
+                <select class="form-select mono" id="unit" name="unit" required style="max-width: 6.5rem;">
+                  <option value="KG" selected>KG</option>
+                  <option value="G">G</option>
+                  <option value="L">L</option>
+                  <option value="PCS">PCS</option>
+                </select>
+              </div>
+              <div id="quantityHelp" class="form-text">Whole numbers only, starting from 1.</div>
+            </div>
+
+            <div class="col-12 col-md-3">
+              <label for="supplierId" class="form-label">Supplier ID <span class="text-danger">*</span></label>
+              <input
+                type="text"
+                class="form-control"
+                id="supplierId"
+                name="supplier_id"
+                required
+                minlength="2"
+                maxlength="64"
+                pattern="[A-Za-z0-9][A-Za-z0-9_-]*"
+                placeholder="e.g. sup-1"
+                title="Required. Start with a letter or number; use letters, numbers, - or _."
+              >
+            </div>
+
+            <div class="col-12 col-md-3">
+              <label for="supplierLotNo" class="form-label">Supplier Lot No</label>
+              <input
+                type="text"
+                class="form-control"
+                id="supplierLotNo"
+                name="supplier_lot_no"
+                maxlength="64"
+                pattern="[A-Za-z0-9][A-Za-z0-9_-]*"
+                placeholder="e.g. s-4"
+                title="Use letters, numbers, hyphens, or underscores."
+              >
+            </div>
+
+            <div class="col-12 col-md-2">
+              <label for="status" class="form-label">Initial Status <span class="text-danger">*</span></label>
+              <select class="form-select" id="status" name="status" required>
+                <option value="available" selected>available</option>
+                <option value="hold">hold</option>
+                <option value="released">released</option>
               </select>
             </div>
-            <div id="quantityHelp" class="form-text">Whole numbers only, starting from 1.</div>
           </div>
 
-          <div class="col-12 col-md-3">
-            <label for="supplierId" class="form-label fw-medium small">Supplier ID <span class="text-danger">*</span></label>
-            <input
-              type="text"
-              class="form-control"
-              id="supplierId"
-              name="supplier_id"
-              required
-              minlength="2"
-              maxlength="64"
-              pattern="[A-Za-z0-9][A-Za-z0-9_-]*"
-              placeholder="e.g. sup-1"
-              title="Required. Start with a letter or number; use letters, numbers, - or _."
-            >
+          <div class="d-flex flex-wrap justify-content-end align-items-center gap-2 pt-3 border-top" style="border-color: var(--border-soft) !important;">
+            <button type="reset" class="btn btn-mes-ghost">Clear Form</button>
+            <button type="submit" id="createLotBtn" class="btn btn-mes-primary px-4">Create Lot</button>
           </div>
-
-          <div class="col-12 col-md-3">
-            <label for="supplierLotNo" class="form-label fw-medium small">Supplier Lot No</label>
-            <input
-              type="text"
-              class="form-control"
-              id="supplierLotNo"
-              name="supplier_lot_no"
-              maxlength="64"
-              pattern="[A-Za-z0-9][A-Za-z0-9_-]*"
-              placeholder="e.g. s-4"
-              title="Use letters, numbers, hyphens, or underscores."
-            >
-          </div>
-
-          <div class="col-12 col-md-2">
-            <label for="status" class="form-label fw-medium small">Initial Status <span class="text-danger">*</span></label>
-            <select class="form-select" id="status" name="status" required>
-              <option value="available" selected>available</option>
-              <option value="hold">hold</option>
-              <option value="released">released</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-3 border-top">
-          <span class="small text-muted-custom">Unique per item + supplier + lot number (R-03).</span>
-          <div class="d-flex gap-2">
-            <button type="reset" class="btn btn-outline-secondary">Clear Form</button>
-            <button type="submit" id="createLotBtn" class="btn btn-primary px-4">Create Lot</button>
-          </div>
-        </div>
-      </form>
+        </form>
+      </div>
     </section>
 
-    <!-- Existing Lots Table -->
-    <section class="app-card overflow-hidden" aria-labelledby="lots-list-heading">
-      <div class="card-header-bar d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <!-- Registered Lots Table with Search, Filter & Sort Toolbar -->
+    <section class="panel-3d overflow-hidden" aria-labelledby="lots-list-heading">
+      <div class="panel-header-bar d-flex flex-column flex-xl-row justify-content-between align-items-xl-center gap-3">
         <div class="d-flex align-items-center gap-2">
-          <h2 id="lots-list-heading" class="h6 fw-bold mb-0">Registered Lots</h2>
+          <h2 id="lots-list-heading" class="fw-bold mb-0">Registered Lots</h2>
           <span id="lotsCount" class="count-pill">0</span>
         </div>
-        <span class="small text-muted-custom">Newest first</span>
+
+        <div class="toolbar-controls">
+          <label for="lotSearchInput" class="visually-hidden">Search lots</label>
+          <input
+            type="search"
+            id="lotSearchInput"
+            class="form-control"
+            placeholder="Search ID, item, supplier..."
+            style="width: 17.5rem;"
+          >
+
+          <label for="statusFilterSelect" class="visually-hidden">Filter by status</label>
+          <select id="statusFilterSelect" class="form-select" style="width: 12rem;">
+            <option value="all" selected>Status: All</option>
+            <option value="available_group">Available (all)</option>
+            <option value="available">Direct available</option>
+            <option value="released">Released only</option>
+            <option value="hold">Hold</option>
+            <option value="consumed">Consumed</option>
+            <option value="depleted">Depleted</option>
+          </select>
+
+          <label for="sortOrderSelect" class="visually-hidden">Sort order</label>
+          <select id="sortOrderSelect" class="form-select" style="width: 13.75rem;">
+            <option value="newest" selected>Sort: Newest first</option>
+            <option value="oldest">Sort: Oldest first</option>
+            <option value="id_asc">Sort: Lot ID (A–Z)</option>
+            <option value="id_desc">Sort: Lot ID (Z–A)</option>
+            <option value="qty_desc">Sort: Qty (High–Low)</option>
+            <option value="qty_asc">Sort: Qty (Low–High)</option>
+            <option value="status">Sort: Status</option>
+          </select>
+        </div>
       </div>
 
       <div class="table-responsive">
-        <table class="table table-lots align-middle mb-0">
+        <table class="table table-lots align-middle">
           <thead>
             <tr>
               <th scope="col">Lot ID</th>
@@ -261,13 +302,13 @@
               <th scope="col">Lot Number</th>
               <th scope="col" class="text-end">Quantity</th>
               <th scope="col">Supplier</th>
-              <th scope="col">Status</th>
-              <th scope="col">Actions</th>
+              <th scope="col">Status &amp; Notes</th>
+              <th scope="col" class="actions-col">Actions</th>
             </tr>
           </thead>
           <tbody id="lotsTableBody">
             <tr>
-              <td colspan="7" class="text-center text-muted-custom py-4">
+              <td colspan="7" class="text-center text-muted-custom py-5">
                 Loading lots from API...
               </td>
             </tr>
@@ -278,70 +319,51 @@
   </main>
 
   <!-- Split Lot Modal (S3-T09) -->
-  <div
-    class="modal fade"
-    id="splitLotModal"
-    tabindex="-1"
-    aria-labelledby="splitLotModalLabel"
-    aria-hidden="true"
-  >
+  <div class="modal fade" id="splitLotModal" tabindex="-1" aria-labelledby="splitLotModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
       <form id="splitLotForm" class="modal-content">
         <div class="modal-header modal-header-slate">
-          <h2 class="modal-title h5 fw-bold" id="splitLotModalLabel">Split Lot</h2>
+          <h2 class="modal-title h5 fw-bold mb-0" id="splitLotModalLabel">Split Lot</h2>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
-        <div class="modal-body">
+        <div class="modal-body p-4">
           <input type="hidden" id="splitParentLotId">
-          <p id="splitParentInfo" class="mb-2 fw-semibold"></p>
+          <p id="splitParentInfo" class="mono mb-2 fw-bold"></p>
           <p class="small text-muted-custom mb-3">
-            Enter 2 or more whole-number parts (minimum 1 each). Their sum must equal the parent quantity exactly (R-01).
+            Enter 2 or more whole-number parts (minimum 1 each). Sum must equal parent quantity exactly (R-01).
           </p>
-
           <div id="splitModalAlert" class="alert alert-danger d-none py-2 small" role="alert"></div>
-
           <div id="splitPartsContainer" class="d-flex flex-column gap-2 mb-3"></div>
-
-          <div class="d-flex justify-content-between align-items-center pt-2 border-top">
-            <button type="button" id="addSplitPartBtn" class="btn btn-sm btn-outline-secondary">
-              + Add Part
-            </button>
-            <span id="splitSumPreview" class="small fw-semibold" aria-live="polite"></span>
+          <div class="d-flex justify-content-between align-items-center pt-3 border-top" style="border-color: var(--border-soft) !important;">
+            <button type="button" id="addSplitPartBtn" class="btn btn-mes-ghost btn-sm">+ Add Part</button>
+            <span id="splitSumPreview" class="mono fw-bold" aria-live="polite"></span>
           </div>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-          <button type="submit" id="confirmSplitBtn" class="btn btn-primary">Confirm Split</button>
+          <button type="button" class="btn btn-mes-ghost" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" id="confirmSplitBtn" class="btn btn-mes-primary">Confirm Split</button>
         </div>
       </form>
     </div>
   </div>
 
   <!-- Hold Lot Modal (S3-T12) -->
-  <div
-    class="modal fade"
-    id="holdLotModal"
-    tabindex="-1"
-    aria-labelledby="holdLotModalLabel"
-    aria-hidden="true"
-  >
+  <div class="modal fade" id="holdLotModal" tabindex="-1" aria-labelledby="holdLotModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
       <form id="holdLotForm" class="modal-content">
         <div class="modal-header modal-header-slate">
-          <h2 class="modal-title h5 fw-bold" id="holdLotModalLabel">Place Lot on Hold</h2>
+          <h2 class="modal-title h5 fw-bold mb-0" id="holdLotModalLabel">Place Lot on Hold</h2>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
-        <div class="modal-body">
+        <div class="modal-body p-4">
           <input type="hidden" id="holdLotId">
-          <p id="holdLotInfo" class="mb-2 fw-semibold"></p>
+          <p id="holdLotInfo" class="mono mb-2 fw-bold"></p>
           <p class="small text-muted-custom mb-3">
             Held lots cannot be consumed in production or shipped until released with QA approval (R-02).
           </p>
-
           <div id="holdModalAlert" class="alert alert-danger d-none py-2 small" role="alert"></div>
-
           <div class="mb-1">
-            <label for="holdReason" class="form-label fw-medium small">Hold Reason <span class="text-danger">*</span></label>
+            <label for="holdReason" class="form-label">Hold Reason <span class="text-danger">*</span></label>
             <textarea
               class="form-control"
               id="holdReason"
@@ -351,71 +373,76 @@
               maxlength="255"
               placeholder="e.g. Pending incoming quality inspection"
             ></textarea>
+            <div class="form-text">Saved for hover/click inspection on the Status cell.</div>
           </div>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-          <button type="submit" id="confirmHoldBtn" class="btn btn-danger">Confirm Hold</button>
+          <button type="button" class="btn btn-mes-ghost" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" id="confirmHoldBtn" class="btn btn-mes-hold">Confirm Hold</button>
         </div>
       </form>
     </div>
   </div>
 
   <!-- Release Lot Modal (S3-T15) -->
-  <div
-    class="modal fade"
-    id="releaseLotModal"
-    tabindex="-1"
-    aria-labelledby="releaseLotModalLabel"
-    aria-hidden="true"
-  >
+  <div class="modal fade" id="releaseLotModal" tabindex="-1" aria-labelledby="releaseLotModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
       <form id="releaseLotForm" class="modal-content">
         <div class="modal-header modal-header-slate">
-          <h2 class="modal-title h5 fw-bold" id="releaseLotModalLabel">Release Lot from Hold</h2>
+          <h2 class="modal-title h5 fw-bold mb-0" id="releaseLotModalLabel">Release Lot from Hold</h2>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
-        <div class="modal-body">
+        <div class="modal-body p-4">
           <input type="hidden" id="releaseLotId">
-          <p id="releaseLotInfo" class="mb-2 fw-semibold"></p>
+          <p id="releaseLotInfo" class="mono mb-2 fw-bold"></p>
           <p class="small text-muted-custom mb-3">
-            A QA approval reference is required to release a lot from hold (F-08).
-            Existing genealogy trace records remain unchanged.
+            Requires a QA approval reference (F-08). Released lots display as <strong>AVAILABLE</strong> with a small <em>released</em> tag.
           </p>
-
           <div id="releaseModalAlert" class="alert alert-danger d-none py-2 small" role="alert"></div>
-
-          <div class="mb-1">
-            <label for="qaApprovalRef" class="form-label fw-medium small">QA Approval Reference <span class="text-danger">*</span></label>
+          <div class="mb-3">
+            <label for="qaApprovalRef" class="form-label">QA Approval Reference <span class="text-danger">*</span></label>
             <input
               type="text"
-              class="form-control"
+              class="form-control mono"
               id="qaApprovalRef"
               name="qa_approval_ref"
               required
               minlength="3"
               maxlength="100"
               placeholder="e.g. QA-2026-041"
-              aria-describedby="qaApprovalHelp"
             >
-            <div id="qaApprovalHelp" class="form-text">
-              Required reference (3 to 100 characters) confirming quality sign-off.
-            </div>
+          </div>
+          <div class="mb-1">
+            <label for="releaseNote" class="form-label">Release Reason / Note <span class="text-muted-custom fw-normal">(optional, shown in UI)</span></label>
+            <textarea
+              class="form-control"
+              id="releaseNote"
+              rows="2"
+              maxlength="255"
+              placeholder="e.g. Lab re-test passed specification"
+            ></textarea>
+            <div class="form-text">Only <code>qa_approval_ref</code> is sent to the API; this note is saved locally for the QA Ref popup.</div>
           </div>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-          <button type="submit" id="confirmReleaseBtn" class="btn btn-release">Confirm Release</button>
+          <button type="button" class="btn btn-mes-ghost" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" id="confirmReleaseBtn" class="btn btn-mes-release">Confirm Release</button>
         </div>
       </form>
     </div>
   </div>
-  <footer class="app-footer py-3 mt-auto">
-    <div class="container d-flex flex-column flex-sm-row justify-content-between gap-2">
-      <span>MFG-CP-03 &middot; Production Traceability &amp; Lot Genealogy</span>
-      <span>UST Pre-Onboarding 2026 &middot; Pod 15</span>
+
+  <!-- Floating Hold / Release Reason Popover (hover preview + click to pin) -->
+  <div id="reasonPopover" class="reason-popover" role="dialog" aria-modal="false" aria-labelledby="reasonPopoverTitle" aria-hidden="true">
+    <div class="reason-popover-header">
+      <div class="d-flex align-items-center gap-2 min-w-0">
+        <span id="reasonPopoverTitle" class="reason-popover-title text-truncate">Lot Notes</span>
+        <span id="reasonPopoverBadge" class="reason-popover-badge">Preview</span>
+      </div>
+      <button type="button" id="reasonPopoverClose" class="btn-close btn-sm" aria-label="Close reason card"></button>
     </div>
-  </footer>
+    <div id="reasonPopoverBody" class="reason-popover-body"></div>
+  </div>
 
   <!-- Short Animated Success Checkmark Toast -->
   <div id="successToast" class="success-toast" aria-hidden="true">
@@ -425,22 +452,40 @@
         <path class="success-check-mark" d="M15 27l7.5 7.5L38 18"></path>
       </svg>
       <div class="success-toast-text">
-        <div id="successToastTitle" class="success-toast-title">Lot Added</div>
+        <div id="successToastTitle" class="success-toast-title">Done</div>
         <div id="successToastSub" class="success-toast-sub"></div>
       </div>
-      <button
-        type="button"
-        id="successToastClose"
-        class="btn-close btn-sm"
-        aria-label="Dismiss notification"
-      ></button>
+      <button type="button" id="successToastClose" class="btn-close btn-sm" aria-label="Dismiss notification"></button>
     </div>
     <div class="success-toast-progress-track">
       <div class="success-toast-progress"></div>
     </div>
   </div>
+
+  <footer class="app-footer py-3 mt-auto">
+    <div class="app-shell d-flex flex-column flex-sm-row justify-content-between gap-2">
+      <span>MFG-CP-03 &middot; Production Traceability &amp; Lot Genealogy</span>
+      <span>UST Pre-Onboarding 2026 &middot; Pod 15</span>
+    </div>
+  </footer>
+
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="js/config.js"></script>
   <script src="js/lots.js"></script>
+  <!-- OPTIONAL: Delete button/modal/animation loader (auto-skips if dev_lot_delete.py is removed) -->
+  <script>
+    (function () {
+      var base =
+        (typeof API_BASE_URL === "string" && API_BASE_URL) ||
+        (typeof API_BASE === "string" && API_BASE) ||
+        (window.API_CONFIG && window.API_CONFIG.baseUrl) ||
+        ("http://" + (window.location.hostname || "127.0.0.1") + ":5000/api/v1");
+      var s = document.createElement("script");
+      s.src = base.replace(/\/+$/, "") + "/dev-lot-delete.js";
+      s.async = true;
+      s.onerror = function () { /* dev_lot_delete.py removed — Delete UI stays hidden */ };
+      document.body.appendChild(s);
+    })();
+  </script>
 </body>
 </html>

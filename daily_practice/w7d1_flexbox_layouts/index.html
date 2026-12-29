@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>W7D1 · Flexbox Layouts Lab (S3-T17)</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- 1. Navbar with justify-content: space-between -->
+  <header class="lab-header">
+    <nav class="lab-navbar" aria-label="Flexbox lab navigation">
+      <a href="#cards" class="brand">
+        <span class="brand-badge">W7D1</span>
+        <span>Flexbox Lab · MFG-CP-03</span>
+      </a>
+
+      <div class="nav-right">
+        <ul class="nav-links">
+          <li><a href="#cards">Product Cards</a></li>
+          <li><a href="#columns">3-Col Flex Grow</a></li>
+          <li><a href="../../frontend/lots.html">Lots App</a></li>
+          <li><a href="../../frontend/production-orders.html">Orders App</a></li>
+        </ul>
+        <button type="button" id="themeToggle" class="theme-btn" aria-pressed="true">
+          Light Mode
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="lab-main">
+    <!-- 2. Wrapping row of product cards using flex-wrap and gap -->
+    <section id="cards" aria-labelledby="cards-heading">
+      <div class="section-head">
+        <h2 id="cards-heading">Wrapping Product Cards</h2>
+        <span class="mono">display: flex; flex-wrap: wrap; gap: 1rem;</span>
+      </div>
+
+      <div class="product-grid">
+        <article class="product-card">
+          <div>
+            <div class="product-top">
+              <span class="sku">MAT-IRON</span>
+              <span class="pill pill-ok">Available</span>
+            </div>
+            <h3>Cold-Rolled Iron Coil</h3>
+            <p>Primary raw material lot ready for stamping and production order consumption.</p>
+          </div>
+          <div class="product-footer">
+            <span class="qty">100 KG</span>
+            <button type="button" class="btn-small">Inspect</button>
+          </div>
+        </article>
+
+        <article class="product-card">
+          <div>
+            <div class="product-top">
+              <span class="sku">MAT-COPPER</span>
+              <span class="pill pill-ok">Available</span>
+            </div>
+            <h3>Electrolytic Copper Wire</h3>
+            <p>High-conductivity winding stock tracked by supplier lot reference.</p>
+          </div>
+          <div class="product-footer">
+            <span class="qty">60 KG</span>
+            <button type="button" class="btn-small">Inspect</button>
+          </div>
+        </article>
+
+        <article class="product-card">
+          <div>
+            <div class="product-top">
+              <span class="sku">MAT-ZINC</span>
+              <span class="pill pill-warn">Released</span>
+            </div>
+            <h3>Galvanizing Zinc Ingot</h3>
+            <p>Previously held for incoming QA inspection and released with sign-off.</p>
+          </div>
+          <div class="product-footer">
+            <span class="qty">25 KG</span>
+            <button type="button" class="btn-small">Inspect</button>
+          </div>
+        </article>
+
+        <article class="product-card">
+          <div>
+            <div class="product-top">
+              <span class="sku">MAT-PLASTIC</span>
+              <span class="pill pill-ok">Available</span>
+            </div>
+            <h3>ABS Polymer Pellets</h3>
+            <p>Molding resin pellets linked to finished enclosure serial batches.</p>
+          </div>
+          <div class="product-footer">
+            <span class="qty">200 KG</span>
+            <button type="button" class="btn-small">Inspect</button>
+          </div>
+        </article>
+
+        <article class="product-card">
+          <div>
+            <div class="product-top">
+              <span class="sku">MAT-GOLD</span>
+              <span class="pill pill-ok">Available</span>
+            </div>
+            <h3>Contact Plating Foil</h3>
+            <p>Precision contact material allocated across split child lots.</p>
+          </div>
+          <div class="product-footer">
+            <span class="qty">200 KG</span>
+            <button type="button" class="btn-small">Inspect</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 3. Three-column layout with double-width middle card using flex-grow -->
+    <section id="columns" aria-labelledby="columns-heading">
+      <div class="section-head">
+        <h2 id="columns-heading">Three-Column Layout (1 : 2 : 1 Ratio)</h2>
+        <span class="mono">flex: 1 1 0 | flex: 2 1 0 | flex: 1 1 0</span>
+      </div>
+
+      <div class="grow-row">
+        <div class="grow-col">
+          <span class="grow-tag">flex-grow: 1</span>
+          <h3>Upstream Input</h3>
+          <p>Source supplier lots (e.g., <strong>copper-1</strong>, <strong>iron-1</strong>) enter here before production orders consume them.</p>
+        </div>
+
+        <div class="grow-col is-double">
+          <span class="grow-tag">flex-grow: 2 (double width)</span>
+          <h3>Active Production Order Panel</h3>
+          <p>
+            The middle card uses <code>flex: 2 1 0</code> so it claims twice the width of each side column
+            on desktop screens — matching the consumed lot lines, operation sequence details, and
+            <strong>Consume Lots</strong> confirmation modal in <code>production-orders.html</code> (<code>S3-T18</code>).
+          </p>
+        </div>
+
+        <div class="grow-col">
+          <span class="grow-tag">flex-grow: 1</span>
+          <h3>Finished Output</h3>
+          <p>Downstream serial numbers and shipment records attach to this order for forward and backward recall tracing.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="lab-footer">
+    W7D1 Flexbox Lab (S3-T17) · Rajnish Kumar · Pod 15
+  </footer>
+
+  <script>
+    const root = document.documentElement;
+    const btn = document.getElementById("themeToggle");
+    btn.addEventListener("click", () => {
+      const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      btn.textContent = next === "dark" ? "Light Mode" : "Dark Mode";
+      btn.setAttribute("aria-pressed", String(next === "dark"));
+    });
+  </script>
+</body>
+</html>

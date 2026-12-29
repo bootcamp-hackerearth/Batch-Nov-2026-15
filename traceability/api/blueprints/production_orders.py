@@ -42,7 +42,24 @@ def _parse_operation_seq(value) -> tuple[bool, int | None]:
 def list_production_orders():
     with SessionLocal() as session:
         orders = session.scalars(select(ProductionOrder)).all()
-        return jsonify({"count": len(orders), "production_orders": [o.to_dict() for o in orders]}), 200
+        links = session.scalars(
+            select(GenealogyLink)
+            .where(GenealogyLink.link_type == "consume", GenealogyLink.po_id.isnot(None))
+            .order_by(GenealogyLink.created_at.desc())
+        ).all()
+        consumed_by_po: dict[str, list[dict]] = {}
+        lot_units = dict(session.execute(select(Lot.lot_id, Lot.unit)).all())
+        for link in links:
+            if link.po_id is None:
+                continue
+            entry = link.to_dict()
+            entry["unit"] = lot_units.get(link.parent_lot_id or "", "")
+            consumed_by_po.setdefault(link.po_id, []).append(entry)
+        return jsonify({
+            "count": len(orders),
+            "production_orders": [o.to_dict() for o in orders],
+            "consumed_by_po": consumed_by_po,
+        }), 200
 
 
 @po_bp.get("/<string:po_id>")

@@ -44,4 +44,11 @@ def create_app() -> Flask:
     def handle_http_exception(err: HTTPException):
         return jsonify({"error": err.name, "message": err.description}), err.code
 
+    # OPTIONAL: Delete Lot & Genealogy Branch plugin (remove dev_lot_delete.py to disable API + UI)
+    try:
+        from .blueprints.dev_lot_delete import dev_delete_bp
+        app.register_blueprint(dev_delete_bp)
+    except ImportError:
+        pass
+
     return app
