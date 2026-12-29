@@ -95,7 +95,6 @@ body {
     color: var(--color-bg);
 }
 
-/* Assignment 1: Automatic Card Grid */
 
 .card-grid {
     display: grid;
@@ -219,16 +218,3 @@ button {
 button:hover {
     background: var(--color-navy);
 }
-
-/* Assignment 3: Testing notes
-   375px: single-column layout.
-   768px: sidebar and content appear side by side.
-   1024px: sidebar stays fixed and content gets more space.
-   1280px: wide desktop layout.
-*/
-
-/* Assignment 4 Reflection:
-   CSS Grid makes it easier to arrange the full page.
-   Media queries adjust the layout for different screens.
-   Transitions make buttons and links respond smoothly.
-*/
