@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>W8D3 · ES6 Classes, Modules &amp; DOM Lab (S3-T38)</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div style="font-weight: 800;">W8D3 · ES6 Classes, Modules &amp; Event Delegation (S3-T38)</div>
+    <nav style="display: flex; gap: 1rem;">
+      <a href="../../frontend/trace.html">Trace UI (S3-T39)</a>
+      <a href="../../frontend/index.html">Overview Console</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="panel">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 0.5rem;">
+        <h1 style="margin: 0; font-size: 1.3rem;">Task List (ES Module + Delegation)</h1>
+        <span id="taskSummary" class="mono">0 / 0 completed</span>
+      </div>
+      <p class="mono" style="margin: 0.35rem 0 0;">
+        Run via local HTTP server (<code>python -m http.server 8000</code> from repo root) so ES module import works.
+      </p>
+
+      <form id="taskForm" class="task-form">
+        <label for="taskInput" style="position:absolute;left:-9999px;">New task</label>
+        <input id="taskInput" type="text" placeholder="Add a new task..." required>
+        <button type="submit" class="btn-add">Add Task</button>
+      </form>
+
+      <ul id="taskList" class="task-list"></ul>
+    </section>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

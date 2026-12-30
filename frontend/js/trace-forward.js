@@ -463,7 +463,7 @@
       fwdPayload = null;
     });
 
-    document.getElementById("fwdLinksFilterInput").addEventListener("input", renderFwdLinksTable);
+    document.getElementById("fwdLinksFilterInput").addEventListener("input", debounce(renderFwdLinksTable, 300));
     document.getElementById("fwdLinksTypeFilter").addEventListener("change", renderFwdLinksTable);
 
     document.getElementById("fwdCopyJsonBtn").addEventListener("click", async () => {

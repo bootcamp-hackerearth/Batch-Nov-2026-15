@@ -1,0 +1,115 @@
+:root {
+  --bg: #0b1120;
+  --surface: #131c2e;
+  --surface-alt: #0e1626;
+  --border: #334663;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --amber: #f59e0b;
+  --ok: #86efac;
+  --danger: #fca5a5;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+}
+header {
+  background: #070b14;
+  border-bottom: 3px solid var(--amber);
+  padding: 0.9rem 1.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+header a { color: #cbd5e1; text-decoration: none; font-weight: 600; font-size: 0.9rem; }
+header a:hover { color: var(--amber); }
+main {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 1.75rem 1.25rem 3rem;
+}
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-bottom: 3px solid var(--border);
+  border-radius: 0.5rem;
+  padding: 1.25rem;
+}
+.mono { font-family: ui-monospace, Consolas, monospace; font-size: 0.84rem; color: var(--muted); }
+.task-form {
+  display: flex;
+  gap: 0.6rem;
+  margin: 1rem 0;
+}
+.task-form input {
+  flex: 1;
+  padding: 0.55rem 0.75rem;
+  border-radius: 0.35rem;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text);
+  font-size: 0.95rem;
+}
+.btn-add {
+  background: var(--amber);
+  color: #0b1120;
+  border: none;
+  border-radius: 0.35rem;
+  padding: 0.55rem 1.1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.task-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+.task-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 0.38rem;
+  background: var(--surface-alt);
+  border: 1px solid #24344e;
+}
+.task-toggle {
+  flex: 1;
+  text-align: left;
+  background: transparent;
+  border: none;
+  color: var(--text);
+  font-size: 0.94rem;
+  cursor: pointer;
+  padding: 0.15rem 0;
+}
+.task-item.is-done .task-toggle {
+  color: var(--ok);
+  text-decoration: line-through;
+}
+.task-delete {
+  background: transparent;
+  border: 1px solid #7f1d1d;
+  color: var(--danger);
+  border-radius: 0.3rem;
+  padding: 0.25rem 0.6rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.empty-row {
+  text-align: center;
+  color: var(--muted);
+  padding: 1rem;
+  font-size: 0.9rem;
+}

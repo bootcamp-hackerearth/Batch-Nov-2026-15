@@ -81,6 +81,14 @@ function extractApiError(data, status) {
 
 /* ---------- Formatting Helpers ---------- */
 
+function debounce(fn, delayMs = 300) {
+  let timerId = null;
+  return (...args) => {
+    clearTimeout(timerId);
+    timerId = setTimeout(() => fn(...args), delayMs);
+  };
+}
+
 function formatNum(value) {
   const n = Number(value);
   if (!Number.isFinite(n)) return String(value ?? "-");
@@ -605,7 +613,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     currentPayload = null;
   });
 
-  document.getElementById("linksFilterInput").addEventListener("input", renderLinksTable);
+  document.getElementById("linksFilterInput").addEventListener("input", debounce(renderLinksTable, 300));
   document.getElementById("linksTypeFilter").addEventListener("change", renderLinksTable);
 
   document.getElementById("copyJsonBtn").addEventListener("click", async () => {
