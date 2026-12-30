@@ -1,0 +1,856 @@
+
+/* =====================================
+   1. GLOBAL RESET
+===================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    font-size: 16px;
+    scroll-padding-top: 100px;
+}
+
+/* =====================================
+   2. COLOR VARIABLES
+===================================== */
+
+:root {
+    --font-main: "Segoe UI", Arial, sans-serif;
+
+    --bg-color: #f1f5f9;
+    --text-color: #1e293b;
+    --card-color: #ffffff;
+    --header-color: #1e3a8a;
+    --primary-color: #2563eb;
+    --border-color: #cbd5e1;
+    --input-color: #ffffff;
+    --label-color: #334155;
+    --table-even: #f1f5f9;
+    --table-hover: #dbeafe;
+    --footer-color: #1e293b;
+}
+
+/* =====================================
+   3. DARK THEME
+===================================== */
+
+body.dark-theme {
+    --bg-color: #0f172a;
+    --text-color: #f1f5f9;
+    --card-color: #1e293b;
+    --header-color: #172554;
+    --primary-color: #60a5fa;
+    --border-color: #475569;
+    --input-color: #334155;
+    --label-color: #e2e8f0;
+    --table-even: #334155;
+    --table-hover: #475569;
+    --footer-color: #020617;
+}
+
+/* =====================================
+   4. BODY
+===================================== */
+
+body {
+    font-family: var(--font-main);
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    line-height: 1.6;
+
+    transition: background-color 0.3s, color 0.3s;
+}
+
+/* =====================================
+   5. HEADER
+===================================== */
+
+header {
+    background-color: var(--header-color);
+    color: white;
+
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+/* =====================================
+   6. FLEXBOX NAVBAR
+===================================== */
+
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+
+    padding: 0.5rem 2.5rem;
+}
+
+.logo {
+    font-size: 1.5rem;
+    color: white;
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    list-style: none;
+}
+
+.nav-links a {
+    color: white;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.nav-links a:hover {
+    color: #facc15;
+}
+
+/* =====================================
+   7. HEADER CONTENT
+===================================== */
+
+.header-content {
+    position: relative;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+
+    padding: 0.5rem 2.5rem 1rem;
+}
+
+header h1 {
+    font-size: 1.75rem;
+    margin-bottom: 0.25rem;
+}
+
+header p {
+    font-size: 1rem;
+}
+
+/* =====================================
+   8. BADGE
+===================================== */
+
+.badge {
+    position: absolute;
+    top: 0;
+    right: 2.5rem;
+
+    background-color: #facc15;
+    color: #1e293b;
+
+    padding: 0.3rem 0.75rem;
+    border-radius: 1rem;
+    font-size: 0.75rem;
+    font-weight: bold;
+}
+
+/* =====================================
+   9. THEME BUTTON
+===================================== */
+
+#themeToggle {
+    background-color: #ffffff;
+    color: #1e3a8a;
+    border: 2px solid #ffffff;
+    margin-top: 0;
+}
+
+#themeToggle:hover {
+    background-color: #dbeafe;
+}
+
+/* =====================================
+   10. MAIN CONTENT
+===================================== */
+
+main {
+    width: 90%;
+    max-width: 65rem;
+    margin: 0 auto;
+}
+
+/* =====================================
+   11. GENERAL CARD STYLING
+===================================== */
+
+.card {
+    background-color: var(--card-color);
+    width: 75%;
+    max-width: 42rem;
+    margin: 2rem auto;
+    padding: 1.5rem;
+
+    border: 1px solid var(--border-color);
+    border-radius: 0.75rem;
+
+    box-shadow: 0 0.25rem 0.75rem rgba(0, 0, 0, 0.05);
+}
+
+.card h2 {
+    color: var(--primary-color);
+    font-size: 1.5rem;
+    margin-bottom: 1.5rem;
+    border-bottom: 2px solid var(--border-color);
+    padding-bottom: 0.75rem;
+}
+
+/* =====================================
+   12. FORM GROUPS
+===================================== */
+
+.form-group {
+    margin-bottom: 1.25rem;
+}
+
+label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    color: var(--label-color);
+}
+
+/* =====================================
+   13. INPUT AND SELECT
+===================================== */
+
+input,
+select {
+    display: block;
+    width: 100%;
+    padding: 0.75rem;
+
+    border: 1px solid var(--border-color);
+    border-radius: 0.375rem;
+
+    font-size: 1rem;
+    background-color: var(--input-color);
+    color: var(--text-color);
+
+    transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+input:focus,
+select:focus {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 2px;
+    border-color: var(--primary-color);
+}
+
+/* =====================================
+   14. BUTTONS
+===================================== */
+
+.button-group {
+    display: flex;
+    gap: 1rem;
+    margin-top: 1.5rem;
+}
+
+button {
+    padding: 0.75rem 1.5rem;
+    border: none;
+    border-radius: 0.375rem;
+    font-size: 1rem;
+    cursor: pointer;
+
+    transition: background-color 0.3s,
+                transform 0.3s,
+                opacity 0.3s;
+}
+
+button[type="submit"] {
+    background-color: #2563eb;
+    color: white;
+}
+
+button[type="reset"] {
+    background-color: #64748b;
+    color: white;
+}
+
+button:hover {
+    opacity: 0.85;
+    transform: translateY(-2px);
+}
+
+button:focus-visible,
+a:focus-visible {
+    outline: 3px solid #facc15;
+    outline-offset: 3px;
+}
+
+/* =====================================
+   15. SUCCESS MESSAGE
+===================================== */
+
+.success-message {
+    background-color: #dcfce7;
+    color: #166534;
+    border: 1px solid #86efac;
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+    border-radius: 0.375rem;
+    font-weight: 600;
+}
+
+.success-message[hidden] {
+    display: none;
+}
+
+.success-message:not([hidden]) {
+    display: block;
+}
+
+/* =====================================
+   16. RESULTS TABLE
+===================================== */
+
+.table-container {
+    width: 100%;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 1rem;
+}
+
+caption {
+    font-weight: 600;
+    margin-bottom: 1rem;
+    color: var(--text-color);
+}
+
+th,
+td {
+    padding: 0.875rem;
+    border: 1px solid var(--border-color);
+    text-align: center;
+}
+
+thead {
+    background-color: var(--header-color);
+    color: white;
+}
+
+tbody tr:nth-child(even) {
+    background-color: var(--table-even);
+}
+
+tbody tr:hover {
+    background-color: var(--table-hover);
+}
+
+tfoot {
+    background-color: var(--table-even);
+    font-weight: bold;
+}
+
+/* =====================================
+   17. PRODUCT CARDS - FLEX WRAP
+===================================== */
+
+.section-container {
+    margin: 2rem auto;
+}
+
+.section-container > h2 {
+    color: var(--primary-color);
+    margin-bottom: 1.5rem;
+    font-size: 1.5rem;
+}
+
+.product-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+}
+
+.product-card {
+    flex: 1 1 15rem;
+
+    background-color: var(--card-color);
+    color: var(--text-color);
+
+    padding: 1.5rem;
+    border: 1px solid var(--border-color);
+    border-radius: 0.75rem;
+
+    box-shadow: 0 0.25rem 0.75rem rgba(0, 0, 0, 0.05);
+
+    transition: transform 0.3s;
+}
+
+.product-card:hover {
+    transform: translateY(-5px);
+}
+
+.product-card h3 {
+    color: var(--primary-color);
+    margin-bottom: 0.75rem;
+}
+
+.product-card p {
+    margin-bottom: 1rem;
+}
+
+.product-card h4 {
+    margin-bottom: 1rem;
+}
+
+.product-card button {
+    background-color: var(--primary-color);
+    color: white;
+}
+
+/* =====================================
+   18. THREE COLUMN FLEXBOX LAYOUT
+===================================== */
+
+.three-column-layout {
+    display: flex;
+    gap: 1rem;
+    align-items: stretch;
+}
+
+.layout-card {
+    flex-grow: 1;
+    flex-basis: 0;
+
+    background-color: var(--card-color);
+    color: var(--text-color);
+
+    padding: 1.5rem;
+    border: 1px solid var(--border-color);
+    border-radius: 0.75rem;
+
+    box-shadow: 0 0.25rem 0.75rem rgba(0, 0, 0, 0.05);
+}
+
+/* Middle card gets double width */
+
+.middle-card {
+    flex-grow: 2;
+}
+
+.layout-card h3 {
+    color: var(--primary-color);
+    margin-bottom: 1rem;
+}
+
+/* =====================================
+   19. FOOTER
+===================================== */
+
+footer {
+    background-color: var(--footer-color);
+    color: white;
+    text-align: center;
+    padding: 1.25rem;
+    margin-top: 2rem;
+}
+
+/* =====================================
+   20. RESPONSIVE DESIGN
+===================================== */
+
+@media (max-width: 768px) {
+
+    .navbar {
+        flex-direction: column;
+        gap: 0.75rem;
+        padding: 1rem;
+    }
+
+    .nav-links {
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .header-content {
+        flex-direction: column;
+        text-align: center;
+        padding: 1rem;
+    }
+
+    .badge {
+        position: static;
+    }
+
+    .three-column-layout {
+        flex-direction: column;
+    }
+
+    .product-card {
+        flex-basis: 100%;
+    }
+}
+
+@media (max-width: 600px) {
+
+    .card {
+        width: 100%;
+        padding: 1rem;
+    }
+
+    header h1 {
+        font-size: 1.5rem;
+    }
+
+    .button-group {
+        flex-direction: column;
+    }
+
+    .button-group button {
+        width: 100%;
+    }
+
+    th,
+    td {
+        padding: 0.5rem;
+    }
+}
+
+/* =====================================
+   21. ACCESSIBILITY - REDUCED MOTION
+===================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        transition: none !important;
+        animation: none !important;
+    }
+}
+
+/* =====================================
+   22. MOBILE-FIRST RESPONSIVE DESIGN
+===================================== */
+
+/* Small mobile screens - 375px */
+
+@media (max-width: 600px) {
+
+    html {
+        font-size: 14px;
+    }
+
+    header {
+        position: relative;
+    }
+
+    .navbar {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 1rem;
+        gap: 1rem;
+    }
+
+    .nav-links {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.75rem;
+        width: 100%;
+    }
+
+    .nav-links a {
+        display: block;
+        padding: 0.5rem;
+    }
+
+    .header-content {
+        flex-direction: column;
+        text-align: center;
+        padding: 1rem;
+    }
+
+    .badge {
+        position: static;
+    }
+
+    main {
+        width: calc(100% - 2rem);
+        max-width: none;
+    }
+
+    .card {
+        width: 100%;
+        padding: 1rem;
+        margin: 1rem auto;
+    }
+
+    .section-container {
+        width: 100%;
+        margin: 1.5rem auto;
+    }
+
+    .product-container {
+        flex-direction: column;
+    }
+
+    .product-card {
+        width: 100%;
+        flex-basis: auto;
+    }
+
+    .three-column-layout {
+        flex-direction: column;
+    }
+
+    .layout-card {
+        width: 100%;
+        flex-basis: auto;
+    }
+
+    .button-group {
+        flex-direction: column;
+    }
+
+    .button-group button {
+        width: 100%;
+    }
+
+    .table-container {
+        overflow-x: auto;
+        max-width: 100%;
+    }
+
+    table {
+        min-width: 500px;
+    }
+
+    footer {
+        padding: 1rem;
+    }
+}
+
+
+/* =====================================
+   23. TABLET RESPONSIVE DESIGN
+===================================== */
+
+/* 768px - Tablet */
+
+@media (min-width: 601px) and (max-width: 1023px) {
+
+    header {
+        position: relative;
+    }
+
+    .navbar {
+        flex-direction: row;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        padding: 1rem 1.5rem;
+    }
+
+    .nav-links {
+        flex-direction: row;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .header-content {
+        flex-direction: row;
+        padding: 1rem 1.5rem;
+    }
+
+    .badge {
+        position: static;
+    }
+
+    main {
+        width: 92%;
+    }
+
+    .card {
+        width: 100%;
+        max-width: none;
+    }
+
+    .product-container {
+        flex-direction: row;
+    }
+
+    .product-card {
+        flex: 1 1 40%;
+    }
+
+    .three-column-layout {
+        flex-wrap: wrap;
+    }
+
+    .layout-card {
+        flex: 1 1 40%;
+    }
+}
+
+
+/* =====================================
+   24. DESKTOP SIDEBAR LAYOUT
+===================================== */
+
+/* 1024px and above */
+
+@media (min-width: 1024px) {
+
+    /* Sidebar */
+
+    header {
+        position: fixed;
+        top: 0;
+        left: 0;
+
+        width: 250px;
+        height: 100vh;
+
+        display: flex;
+        flex-direction: column;
+
+        overflow-y: auto;
+    }
+
+    /* Sidebar navigation */
+
+    .navbar {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+
+        padding: 2rem 1.5rem;
+        gap: 2rem;
+    }
+
+    .logo {
+        font-size: 1.5rem;
+    }
+
+    .nav-links {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+
+        width: 100%;
+        gap: 1.5rem;
+    }
+
+    .nav-links li {
+        width: 100%;
+    }
+
+    .nav-links a {
+        display: block;
+        padding: 0.5rem;
+        border-radius: 0.375rem;
+    }
+
+    .nav-links a:hover {
+        background-color: rgba(255, 255, 255, 0.15);
+    }
+
+    #themeToggle {
+        margin-top: 1rem;
+    }
+
+    /* Sidebar header content */
+
+    .header-content {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+
+        padding: 1rem 1.5rem;
+        gap: 1rem;
+    }
+
+    .header-content h1 {
+        font-size: 1.4rem;
+    }
+
+    .badge {
+        position: static;
+    }
+
+    /* Main content moves beside sidebar */
+
+    main {
+        width: auto;
+        max-width: none;
+
+        margin-left: 250px;
+        padding: 1.5rem 2rem;
+    }
+
+    .card {
+        width: 100%;
+        max-width: none;
+        margin: 1.5rem auto;
+    }
+
+    .section-container {
+        width: 100%;
+    }
+
+    /* Three-column desktop layout */
+
+    .three-column-layout {
+        flex-direction: row;
+    }
+
+    /* Footer moves beside sidebar */
+
+    footer {
+        margin-left: 250px;
+    }
+}
+
+
+/* =====================================
+   25. OVERFLOW PREVENTION
+===================================== */
+
+img,
+input,
+select {
+    max-width: 100%;
+}
+
+body {
+    overflow-x: hidden;
+}
+
+
+/* =====================================
+   26. ACCESSIBILITY
+===================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition: none !important;
+        animation: none !important;
+    }
+}
