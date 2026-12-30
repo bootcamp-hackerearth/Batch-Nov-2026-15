@@ -1,4 +1,4 @@
-# S3-T19 – CSS Grid Layouts
+# CSS Grid Layouts
 
 ## What is CSS Grid?
 
