@@ -107,3 +107,34 @@ def register_serial_api():
             "status": 409,
             "details": {},
         }), 409
+    
+@serials_bp.route("/", methods=["GET"], strict_slashes=False)
+def get_serials_api():
+
+    try:
+        with SessionLocal() as session:
+
+            serials = (
+                session.query(DBSerial)
+                .order_by(DBSerial.produced_at.desc())
+                .all()
+            )
+
+            result = []
+
+            for serial in serials:
+                result.append({
+                    "serial_no": serial.serial_no,
+                    "item_id": serial.item_id,
+                    "po_id": serial.po_id,
+                    "produced_at": serial.produced_at.isoformat(),
+                    "status": serial.status
+                })
+
+            return jsonify(result), 200
+
+    except Exception:
+        return jsonify({
+            "error": "Internal Server Error",
+            "message": "Unable to retrieve serial records."
+        }), 500
