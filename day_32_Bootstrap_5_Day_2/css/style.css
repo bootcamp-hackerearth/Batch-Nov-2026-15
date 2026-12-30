@@ -1,0 +1,962 @@
+
+/* =====================================
+   1. GLOBAL STYLES
+   Mobile-first base styles
+===================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --primary: #4338ca;
+    --secondary: #6366f1;
+    --dark: #1e293b;
+    --text: #475569;
+    --muted: #64748b;
+    --background: #f4f6fb;
+    --white: #ffffff;
+    --border: #e2e8f0;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: var(--background);
+    color: var(--text);
+    line-height: 1.6;
+    min-width: 320px;
+}
+
+img {
+    max-width: 100%;
+}
+
+.skip-link {
+    position: absolute;
+    top: -60px;
+    left: 15px;
+    background: white;
+    color: var(--primary);
+    padding: 12px 18px;
+    z-index: 500;
+    border-radius: 6px;
+}
+
+.skip-link:focus {
+    top: 10px;
+}
+
+/* =====================================
+   2. STICKY NAVBAR
+===================================== */
+
+.site-header {
+    background: linear-gradient(120deg, #1e293b, #3730a3);
+    color: white;
+    padding: 16px 20px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 4px 18px rgba(15, 23, 42, 0.15);
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 12px;
+}
+
+.site-header h1 {
+    font-size: 21px;
+    line-height: 1.3;
+}
+
+.site-header nav {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.site-header nav a {
+    color: white;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 7px 10px;
+    border-radius: 7px;
+    transition: 0.3s ease;
+}
+
+.site-header nav a:hover,
+.site-header nav a[aria-current="page"] {
+    background: rgba(255, 255, 255, 0.15);
+    color: #ddd6fe;
+}
+
+/* =====================================
+   3. HERO SECTION
+===================================== */
+
+.hero {
+    width: calc(100% - 30px);
+    max-width: 1400px;
+    margin: 20px auto;
+    padding: 40px 20px;
+    text-align: center;
+    color: white;
+    background: linear-gradient(135deg, #312e81, #6366f1);
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(67, 56, 202, 0.15);
+}
+
+.hero-content {
+    max-width: 750px;
+    margin: auto;
+}
+
+.hero h2 {
+    font-size: 26px;
+    line-height: 1.3;
+    margin-bottom: 15px;
+}
+
+.hero p {
+    color: #e0e7ff;
+    font-size: 14px;
+    margin-bottom: 25px;
+}
+
+.hero-button {
+    display: inline-block;
+    background: white;
+    color: var(--primary);
+    padding: 11px 22px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 700;
+    transition: 0.3s ease;
+}
+
+.hero-button:hover {
+    background: #e0e7ff;
+    transform: translateY(-3px);
+}
+
+/* =====================================
+   4. PAGE LAYOUT
+   Mobile-first CSS Grid
+===================================== */
+
+.page-layout {
+    width: 100%;
+    max-width: 1400px;
+    margin: 25px auto;
+    padding: 0 15px;
+
+    display: grid;
+
+    /* Mobile: sidebar above main content */
+    grid-template-areas:
+        "sidebar"
+        "main";
+
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+}
+
+/* =====================================
+   5. SIDEBAR
+===================================== */
+
+.sidebar {
+    grid-area: sidebar;
+    min-width: 0;
+    background: white;
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: 0 5px 20px rgba(15, 23, 42, 0.04);
+}
+
+.sidebar h2 {
+    color: var(--dark);
+    font-size: 21px;
+    margin-bottom: 18px;
+}
+
+.sidebar nav {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.sidebar nav a {
+    display: block;
+    padding: 11px 14px;
+    border-radius: 8px;
+    text-decoration: none;
+    color: var(--text);
+    font-weight: 500;
+    transition: 0.3s ease;
+}
+
+.sidebar nav a:hover,
+.sidebar nav a[aria-current="page"] {
+    background: #eef2ff;
+    color: var(--primary);
+    font-weight: 700;
+}
+
+.sidebar-note {
+    margin-top: 25px;
+    padding: 18px;
+    background: #f5f3ff;
+    border-radius: 10px;
+}
+
+.sidebar-note h3 {
+    color: var(--primary);
+    font-size: 15px;
+    margin-bottom: 7px;
+}
+
+.sidebar-note p {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+/* =====================================
+   6. MAIN CONTENT
+===================================== */
+
+.main-content {
+    grid-area: main;
+    min-width: 0;
+}
+
+.section-heading {
+    margin-bottom: 22px;
+}
+
+.section-heading h2 {
+    color: var(--dark);
+    font-size: 25px;
+    margin-bottom: 5px;
+}
+
+.section-heading p {
+    color: var(--muted);
+}
+
+/* =====================================
+   7. CARD ROW
+   Mobile: one column
+===================================== */
+
+.card-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    align-items: stretch;
+}
+
+.card {
+    transition:
+        transform 0.3s ease,
+        border-color 0.3s ease,
+        box-shadow 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    border-color: #a5b4fc;
+    box-shadow: 0 12px 25px rgba(67, 56, 202, 0.12);
+}
+
+.card-icon {
+    width: 45px;
+    height: 45px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 12px;
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 17px;
+}
+
+.card-icon.purple {
+    background: #ede9fe;
+    color: #7c3aed;
+}
+
+.card-icon.blue {
+    background: #dbeafe;
+    color: #2563eb;
+}
+
+.card-icon.green {
+    background: #dcfce7;
+    color: #16a34a;
+}
+
+.card-icon.orange {
+    background: #ffedd5;
+    color: #ea580c;
+}
+
+.card h3 {
+    color: var(--dark);
+    font-size: 18px;
+    margin-bottom: 10px;
+}
+
+.card p {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 22px;
+}
+
+.card a {
+    margin-top: auto;
+    color: var(--primary);
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 14px;
+}
+
+.card a:hover {
+    color: #312e81;
+    text-decoration: underline;
+}
+
+/* =====================================
+   8. EXTRA CONTENT
+===================================== */
+
+.extra-content {
+    width: calc(100% - 30px);
+    max-width: 1350px;
+    margin: 30px auto;
+    padding: 25px;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: 0 5px 18px rgba(15, 23, 42, 0.04);
+}
+
+.extra-content h2 {
+    color: var(--dark);
+    font-size: 23px;
+    margin-bottom: 15px;
+}
+
+.extra-content p {
+    color: var(--muted);
+    margin-bottom: 12px;
+}
+
+/* =====================================
+   9. FLOATING BUTTON
+===================================== */
+
+.floating-button {
+    position: fixed;
+    bottom: 18px;
+    right: 15px;
+    z-index: 200;
+    background: var(--primary);
+    color: white;
+    text-decoration: none;
+    padding: 12px 17px;
+    border-radius: 50px;
+    font-size: 13px;
+    font-weight: 700;
+    box-shadow: 0 6px 20px rgba(67, 56, 202, 0.3);
+    transition: 0.3s ease;
+}
+
+.floating-button:hover {
+    background: #312e81;
+    transform: translateY(-4px);
+}
+
+/* =====================================
+   10. MODAL OVERLAY
+===================================== */
+
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.7);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 300;
+    padding: 20px;
+}
+
+.modal-content {
+    width: 100%;
+    max-width: 430px;
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+    background: white;
+    padding: 28px;
+    border-radius: 18px;
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+    animation: modalAppear 0.3s ease;
+}
+
+.modal-content h2 {
+    color: var(--dark);
+    margin-bottom: 10px;
+}
+
+.modal-content p {
+    color: var(--muted);
+    margin-bottom: 22px;
+}
+
+.modal-close {
+    background: var(--primary);
+    color: white;
+    border: none;
+    padding: 12px 25px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 700;
+}
+
+.modal-close:hover {
+    background: #312e81;
+}
+
+@keyframes modalAppear {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* =====================================
+   11. FOOTER
+===================================== */
+
+footer {
+    background: var(--dark);
+    color: #cbd5e1;
+    text-align: center;
+    padding: 22px 15px;
+    margin-top: 40px;
+}
+
+/* =====================================
+   12. TABLET BREAKPOINT - 768px
+===================================== */
+
+@media (min-width: 768px) {
+
+    .site-header {
+        flex-direction: row;
+        justify-content: space-between;
+        text-align: left;
+        padding: 18px 4%;
+    }
+
+    .site-header h1 {
+        font-size: 24px;
+    }
+
+    .site-header nav {
+        gap: 10px;
+    }
+
+    .hero {
+        padding: 55px 30px;
+    }
+
+    .hero h2 {
+        font-size: 32px;
+    }
+
+    /* FIX documented from tablet-width review:
+       The stacked sidebar used too much vertical space.
+       Moving it beside the main content keeps the dashboard
+       navigation visible without pushing the cards too far down. */
+
+    .page-layout {
+        grid-template-areas: "sidebar main";
+        grid-template-columns: 210px minmax(0, 1fr);
+        gap: 22px;
+        padding: 0 22px;
+    }
+
+    .sidebar {
+        padding: 20px 15px;
+    }
+
+    .sidebar nav {
+        flex-direction: column;
+    }
+
+    /* Two cards per row at tablet size */
+    .card-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .card {
+        padding: 20px;
+    }
+
+    .extra-content {
+        padding: 30px;
+    }
+
+    .floating-button {
+        font-size: 14px;
+    }
+}
+
+/* =====================================
+   13. DESKTOP BREAKPOINT - 1024px
+===================================== */
+
+@media (min-width: 1024px) {
+
+    .site-header {
+        padding: 20px 5%;
+    }
+
+    .site-header h1 {
+        font-size: 28px;
+    }
+
+    .site-header nav {
+        gap: 20px;
+    }
+
+    .hero {
+        margin-top: 30px;
+        padding: 65px 30px;
+    }
+
+    .hero h2 {
+        font-size: 36px;
+    }
+
+    .hero p {
+        font-size: 17px;
+    }
+
+    .page-layout {
+        grid-template-areas: "sidebar main";
+        grid-template-columns: 250px minmax(0, 1fr);
+        gap: 30px;
+        padding: 0 25px;
+        margin: 40px auto;
+    }
+
+    .sidebar {
+        padding: 25px 20px;
+    }
+
+    .section-heading h2 {
+        font-size: 28px;
+    }
+
+    .card {
+        padding: 25px;
+    }
+
+    .extra-content {
+        padding: 35px;
+    }
+}
+
+/* =====================================
+   14. LARGE DESKTOP - 1280px
+===================================== */
+
+@media (min-width: 1280px) {
+
+    .page-layout {
+        grid-template-columns: 260px minmax(0, 1fr);
+        gap: 35px;
+    }
+
+    /* Four cards fit in one horizontal row */
+    .card-row {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .card {
+        padding: 22px;
+    }
+}
+
+/* =====================================
+   15. CONSISTENT FORM STYLING
+   Using Day 28 design tokens
+===================================== */
+
+/* Form container */
+form {
+    width: 100%;
+    max-width: 650px;
+    margin: 25px auto;
+    padding: 30px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: 0 5px 20px rgba(15, 23, 42, 0.05);
+}
+
+/* Form labels */
+label {
+    display: block;
+    margin-bottom: 7px;
+    color: var(--dark);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* Text inputs, dropdowns and textareas */
+input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]),
+select,
+textarea {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    padding: 11px 14px;
+    margin-bottom: 18px;
+
+    font-family: inherit;
+    font-size: 15px;
+    color: var(--text);
+
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        background-color 0.2s ease;
+}
+
+/* Textarea */
+textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+/* Placeholder */
+input::placeholder,
+textarea::placeholder {
+    color: #94a3b8;
+}
+
+/* Hover */
+input:not([type="checkbox"]):not([type="radio"]):hover,
+select:hover,
+textarea:hover {
+    border-color: var(--secondary);
+}
+
+/* Keyboard focus */
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+button:focus-visible,
+a:focus-visible {
+    outline: 3px solid var(--secondary);
+    outline-offset: 3px;
+}
+
+/* Input focus styling */
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+}
+
+/* Checkbox and radio controls */
+input[type="checkbox"],
+input[type="radio"] {
+    width: 17px;
+    height: 17px;
+    accent-color: var(--primary);
+    cursor: pointer;
+    margin-right: 8px;
+}
+
+/* Disabled controls */
+input:disabled,
+select:disabled,
+textarea:disabled,
+button:disabled {
+    background: #f1f5f9;
+    color: #94a3b8;
+    cursor: not-allowed;
+}
+
+/* =====================================
+   16. CONSISTENT BUTTON INTERACTIONS
+===================================== */
+
+button,
+input[type="submit"],
+input[type="button"] {
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+
+    transition:
+        background-color 0.25s ease,
+        color 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+button:hover:not(:disabled),
+input[type="submit"]:hover,
+input[type="button"]:hover {
+    background-color: #312e81;
+    box-shadow: 0 5px 12px rgba(67, 56, 202, 0.2);
+}
+
+button:active:not(:disabled),
+input[type="submit"]:active,
+input[type="button"]:active {
+    background-color: #3730a3;
+}
+
+/* =====================================
+   17. CONSISTENT LINK INTERACTIONS
+===================================== */
+
+a {
+    transition:
+        color 0.25s ease,
+        background-color 0.25s ease,
+        text-decoration-color 0.25s ease;
+}
+
+/* Navigation links */
+.site-header nav a {
+    transition:
+        color 0.25s ease,
+        background-color 0.25s ease;
+}
+
+/* Sidebar links */
+.sidebar nav a {
+    transition:
+        color 0.25s ease,
+        background-color 0.25s ease;
+}
+
+/* Card links */
+.card a {
+    transition:
+        color 0.25s ease,
+        text-decoration-color 0.25s ease;
+}
+
+/* Floating action link */
+.floating-button {
+    transition:
+        background-color 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+/* Hero button */
+.hero-button {
+    transition:
+        background-color 0.25s ease,
+        color 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+/* =====================================
+   18. ACCESSIBILITY
+===================================== */
+
+:focus-visible {
+    scroll-margin-top: 100px;
+}
+
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* =====================================
+   19. RESPONSIVE FORM DESIGN
+===================================== */
+
+@media (max-width: 767px) {
+
+    form {
+        padding: 20px;
+        margin: 20px auto;
+    }
+
+    input:not([type="checkbox"]):not([type="radio"]),
+    select,
+    textarea {
+        font-size: 16px;
+    }
+
+    form button,
+    form input[type="submit"] {
+        width: 100%;
+    }
+}
+
+@media (min-width: 768px) {
+
+    form {
+        padding: 30px;
+    }
+
+}
+
+@media (min-width: 1024px) {
+
+    form {
+        padding: 35px;
+    }
+
+}
+/* Create Trainee Page */
+
+.create-trainee-page {
+    width: 100%;
+    max-width: 900px;
+    margin: 40px auto;
+    padding: 25px;
+}
+
+.create-trainee-page h2 {
+    color: var(--dark);
+    font-size: 28px;
+    margin-bottom: 8px;
+}
+
+.create-trainee-page > p {
+    color: var(--muted);
+    margin-bottom: 25px;
+}
+
+.create-trainee-page form {
+    max-width: 650px;
+    margin: 0 auto;
+}
+
+.create-trainee-page fieldset {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+}
+
+.create-trainee-page legend {
+    color: var(--dark);
+    font-weight: 700;
+    padding: 0 8px;
+}
+
+.create-trainee-page button,
+.create-trainee-page input[type="submit"] {
+    background: var(--primary);
+    color: white;
+    border: none;
+    padding: 11px 18px;
+    border-radius: 7px;
+    margin: 5px;
+}
+
+.create-trainee-page button:hover,
+.create-trainee-page input[type="submit"]:hover {
+    background: #312e81;
+}
+
+@media (max-width: 600px) {
+    .create-trainee-page {
+        padding: 18px;
+        margin: 20px auto;
+    }
+
+    .create-trainee-page form {
+        padding: 18px;
+    }
+}
+
+/* =====================================
+   BOOTSTRAP RESPONSIVE NAVBAR
+===================================== */
+
+.bootstrap-header {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background: #1e293b;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+}
+
+/* Navbar brand */
+.bootstrap-header .navbar-brand {
+    color: white;
+    font-size: 21px;
+    font-weight: 700;
+}
+
+/* Navbar links */
+.bootstrap-header .navbar-nav .nav-link {
+    color: white;
+    padding: 10px 15px;
+    font-size: 15px;
+    font-weight: 600;
+    border-radius: 6px;
+}
+
+/* Hover and active */
+.bootstrap-header .navbar-nav .nav-link:hover,
+.bootstrap-header .navbar-nav .nav-link.active {
+    color: #ddd6fe;
+    background: rgba(255, 255, 255, 0.12);
+}
+
+/* Hamburger button */
+.bootstrap-header .navbar-toggler {
+    border: 1px solid white;
+    padding: 7px 10px;
+}
+
+.bootstrap-header .navbar-toggler:focus {
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.25);
+}
