@@ -1632,3 +1632,9 @@ textarea.form-control::placeholder {
   white-space: normal;
   word-break: break-word;
 }
+
+/* Serial Tracking view scroll offset (serials.js) */
+#serials-form-alert,
+#serials-table-alert {
+  scroll-margin-top: calc(var(--mfg-header-height) + 1.25rem);
+}

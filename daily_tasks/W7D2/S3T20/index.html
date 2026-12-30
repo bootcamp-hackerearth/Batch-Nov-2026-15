@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="W7D2 (S3-T20) CSS Grid Layouts guided lab using MFG-CP-03 palette and traceability stages.">
+  <title>W7D2 CSS Grid Lab — MFG-CP-03</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="lab-top">
+    <div class="container lab-top-inner">
+      <div>
+        <h1>CSS3 Grid Layouts</h1>
+        <p class="lab-top-sub">W7D2 · S3-T20 Guided Lab · MFG-CP-03</p>
+      </div>
+      <nav aria-label="Lab sections" class="lab-nav">
+        <a href="#three-col">1fr 2fr 1fr</a>
+        <a href="#grid-dashboard">Grid Areas</a>
+        <a href="#auto-gallery">Auto-Fit Gallery</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Part 1: 3-column grid with 1fr 2fr 1fr -->
+    <section id="three-col" aria-labelledby="three-col-heading">
+      <div class="section-head">
+        <h2 id="three-col-heading">1. Three-Column Grid (<code>grid-template-columns: 1fr 2fr 1fr</code>)</h2>
+        <p class="muted">
+          Free space after gutters is divided into 4 equal parts (<code>1fr</code> = 25%, <code>2fr</code> = 50%, <code>1fr</code> = 25%). Each card sets <code>min-width: 0</code> so long codes cannot overflow.
+        </p>
+      </div>
+
+      <div class="three-col-grid">
+        <article class="grid-col-card">
+          <span class="tag">1fr (25%)</span>
+          <h3>Upstream Input</h3>
+          <p class="muted">Supplier receipt lot (<code>LOT-RAW-001</code>) awaiting issue into production.</p>
+          <span class="meta-pill">ITEM-101 · 100.000 kg</span>
+        </article>
+
+        <article class="grid-col-card grid-col-highlight">
+          <span class="tag tag-teal">2fr (50%)</span>
+          <h3>Active Genealogy Workspace</h3>
+          <p>Primary shop-floor panel where operators trace split lots, quality holds, production-order consumptions, and finished serial registration (<code>POST /api/v1/serials</code>) together.</p>
+          <span class="meta-pill">PO-2026-001 · OP-10 / OP-20</span>
+        </article>
+
+        <article class="grid-col-card">
+          <span class="tag">1fr (25%)</span>
+          <h3>Downstream Output</h3>
+          <p class="muted">Serialized finished goods checked by mod-10 digit before shipment.</p>
+          <span class="meta-pill">PROD-20261205-000001-9</span>
+        </article>
+      </div>
+    </section>
+
+    <!-- Part 2: Dashboard using grid-template-areas -->
+    <section id="grid-dashboard" aria-labelledby="dash-heading">
+      <div class="section-head">
+        <h2 id="dash-heading">2. Dashboard Shell Using <code>grid-template-areas</code></h2>
+        <p class="muted">
+          Named regions map directly to semantic landmarks (<code>header</code>, <code>sidebar</code>, <code>main</code>, <code>footer</code>) and collapse to a single column below <code>720px</code>.
+        </p>
+      </div>
+
+      <div class="demo-dashboard">
+        <div class="area-header">
+          <strong>MFG-CP-03 · MES Console</strong>
+          <span class="area-chip">grid-area: header</span>
+        </div>
+
+        <aside class="area-sidebar" aria-label="Demo dashboard navigation">
+          <p class="sidebar-heading">Modules</p>
+          <ul class="sidebar-list">
+            <li><a href="#grid-dashboard" class="is-active" aria-current="page">Overview</a></li>
+            <li><a href="#three-col">Lots &amp; Splits</a></li>
+            <li><a href="#auto-gallery">Serials &amp; Gallery</a></li>
+          </ul>
+          <span class="area-chip chip-light">grid-area: sidebar</span>
+        </aside>
+
+        <div class="area-main">
+          <div class="main-top-row">
+            <h3>Traceability Snapshot</h3>
+            <span class="area-chip chip-light">grid-area: main</span>
+          </div>
+          <p class="muted">
+            The sidebar sits between <code>11rem</code> and <code>14rem</code> while <code>main</code> uses <code>minmax(0, 1fr)</code> to claim remaining width cleanly without horizontal scrolling.
+          </p>
+          <div class="mini-kpi-grid">
+            <div class="mini-kpi">
+              <span class="mini-kpi-label">Seeded Lots</span>
+              <strong>5</strong>
+            </div>
+            <div class="mini-kpi">
+              <span class="mini-kpi-label">Open POs</span>
+              <strong>1</strong>
+            </div>
+            <div class="mini-kpi">
+              <span class="mini-kpi-label">Serials</span>
+              <strong>2</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="area-footer">
+          <span>Batch-Nov-2026-15 · Pod 15</span>
+          <span class="area-chip chip-light">grid-area: footer</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Part 3: Responsive gallery using auto-fit and minmax -->
+    <section id="auto-gallery" aria-labelledby="gallery-heading">
+      <div class="section-head">
+        <h2 id="gallery-heading">3. Responsive Gallery (<code>repeat(auto-fit, minmax(220px, 1fr))</code>)</h2>
+        <p class="muted">
+          Resize your browser window from desktop down to <code>375px</code> to watch columns reflow automatically with zero media queries for the gallery grid.
+        </p>
+      </div>
+
+      <div class="gallery-grid">
+        <figure class="gallery-card">
+          <svg class="gallery-thumb" viewBox="0 0 320 180" role="img" aria-label="Raw material lot boxes illustration">
+            <rect width="320" height="180" fill="#dbeafe"/>
+            <rect x="74" y="62" width="76" height="68" rx="8" fill="#2563eb"/>
+            <rect x="166" y="48" width="80" height="82" rx="8" fill="#1d4ed8"/>
+            <rect x="92" y="78" width="40" height="8" rx="4" fill="#eff6ff"/>
+            <rect x="184" y="68" width="44" height="8" rx="4" fill="#eff6ff"/>
+            <rect x="44" y="138" width="232" height="8" rx="4" fill="#93c5fd"/>
+          </svg>
+          <figcaption>
+            <strong>01 · Goods Receipt</strong>
+            <span class="muted">UUID lot creation &amp; supplier tag</span>
+          </figcaption>
+        </figure>
+
+        <figure class="gallery-card">
+          <svg class="gallery-thumb" viewBox="0 0 320 180" role="img" aria-label="One parent lot splitting into two child lots diagram">
+            <rect width="320" height="180" fill="#eff6ff"/>
+            <rect x="42" y="64" width="78" height="52" rx="8" fill="#1d4ed8"/>
+            <path d="M120 90 C156 90, 158 54, 198 54" stroke="#2563eb" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <path d="M120 90 C156 90, 158 126, 198 126" stroke="#0e7490" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <rect x="198" y="30" width="80" height="48" rx="8" fill="#2563eb"/>
+            <rect x="198" y="102" width="80" height="48" rx="8" fill="#0e7490"/>
+          </svg>
+          <figcaption>
+            <strong>02 · Lot Split (R-01)</strong>
+            <span class="muted">Exact mass balance into child UUIDs</span>
+          </figcaption>
+        </figure>
+
+        <figure class="gallery-card">
+          <svg class="gallery-thumb" viewBox="0 0 320 180" role="img" aria-label="Quality hold shield icon illustration">
+            <rect width="320" height="180" fill="#fffbeb"/>
+            <path d="M160 28 L220 52 V96 C220 132 192 152 160 162 C128 152 100 132 100 96 V52 Z" fill="#d97706"/>
+            <path d="M160 44 L204 62 V94 C204 122 184 138 160 146 C136 138 116 122 116 94 V62 Z" fill="#92400e"/>
+            <rect x="153" y="68" width="14" height="36" rx="7" fill="#fffbeb"/>
+            <circle cx="160" cy="120" r="8" fill="#fffbeb"/>
+          </svg>
+          <figcaption>
+            <strong>03 · Quality Hold (R-02)</strong>
+            <span class="muted">Blocks consume, split, and ship</span>
+          </figcaption>
+        </figure>
+
+        <figure class="gallery-card">
+          <svg class="gallery-thumb" viewBox="0 0 320 180" role="img" aria-label="Production order gears and flow illustration">
+            <rect width="320" height="180" fill="#f5f3ff"/>
+            <circle cx="128" cy="92" r="38" fill="#6b21a8"/>
+            <circle cx="128" cy="92" r="16" fill="#f5f3ff"/>
+            <circle cx="204" cy="76" r="24" fill="#7c3aed"/>
+            <circle cx="204" cy="76" r="10" fill="#f5f3ff"/>
+            <rect x="66" y="138" width="188" height="10" rx="5" fill="#c4b5fd"/>
+          </svg>
+          <figcaption>
+            <strong>04 · PO Consumption</strong>
+            <span class="muted">Appends immutable CONSUMPTION link</span>
+          </figcaption>
+        </figure>
+
+        <figure class="gallery-card">
+          <svg class="gallery-thumb" viewBox="0 0 320 180" role="img" aria-label="Finished product serial barcode illustration">
+            <rect width="320" height="180" fill="#ecfeff"/>
+            <rect x="60" y="42" width="200" height="96" rx="10" fill="#ffffff" stroke="#0e7490" stroke-width="3"/>
+            <rect x="82" y="62" width="8" height="44" fill="#17243b"/>
+            <rect x="96" y="62" width="4" height="44" fill="#17243b"/>
+            <rect x="106" y="62" width="12" height="44" fill="#17243b"/>
+            <rect x="124" y="62" width="6" height="44" fill="#0e7490"/>
+            <rect x="136" y="62" width="10" height="44" fill="#17243b"/>
+            <rect x="152" y="62" width="4" height="44" fill="#17243b"/>
+            <rect x="164" y="62" width="14" height="44" fill="#17243b"/>
+            <rect x="184" y="62" width="6" height="44" fill="#0e7490"/>
+            <rect x="196" y="62" width="10" height="44" fill="#17243b"/>
+            <rect x="212" y="62" width="18" height="44" fill="#17243b"/>
+            <rect x="96" y="116" width="128" height="8" rx="4" fill="#0e7490"/>
+          </svg>
+          <figcaption>
+            <strong>05 · Serial Registration</strong>
+            <span class="muted">Mod-10 check digit validation (R-08)</span>
+          </figcaption>
+        </figure>
+
+        <figure class="gallery-card">
+          <svg class="gallery-thumb" viewBox="0 0 320 180" role="img" aria-label="Outbound shipment truck illustration">
+            <rect width="320" height="180" fill="#ecfdf5"/>
+            <rect x="64" y="56" width="124" height="72" rx="8" fill="#065f46"/>
+            <path d="M188 76 H228 L252 100 V128 H188 Z" fill="#059669"/>
+            <path d="M198 84 H222 L238 100 H198 Z" fill="#ecfdf5"/>
+            <circle cx="106" cy="132" r="16" fill="#17243b"/>
+            <circle cx="106" cy="132" r="6" fill="#e2e8f0"/>
+            <circle cx="222" cy="132" r="16" fill="#17243b"/>
+            <circle cx="222" cy="132" r="6" fill="#e2e8f0"/>
+          </svg>
+          <figcaption>
+            <strong>06 · Dispatch &amp; Recall</strong>
+            <span class="muted">Links serials &amp; lots to customers</span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+  </main>
+
+  <footer class="lab-footer">
+    <div class="container lab-footer-inner">
+      <span>MFG-CP-03 · W7D2 (S3-T20) CSS Grid Guided Lab</span>
+      <span>Batch-Nov-2026-15 · Pod 15</span>
+    </div>
+  </footer>
+</body>
+</html>

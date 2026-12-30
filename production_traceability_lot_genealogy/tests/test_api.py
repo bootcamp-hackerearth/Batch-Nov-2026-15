@@ -319,3 +319,36 @@ def test_tdd_split_consume_serial_trace_and_recall(client):
     recall = client.get("/api/v1/recall-scope?lot_number=LOT-TDD-001").get_json()
     assert valid_serial in recall["serials"]
     assert recall["in_stock_qty"] == 40.0
+
+def test_serials_list_and_edge_cases(client):
+    assert client.post("/api/v1/serials", json={"serial_no": "X"}).status_code == 422
+
+    # Invalid calendar date (Feb 30) blocked by R-08 even if check digit matches
+    prefix_bad_date = "PROD-20260230-000001"
+    bad_date_serial = f"{prefix_bad_date}-{calculate_check_digit(prefix_bad_date)}"
+    assert client.post(
+        "/api/v1/serials",
+        json={"serial_no": bad_date_serial, "item_id": "ITEM-201", "po_id": "PO-MISSING"},
+    ).status_code == 422
+
+    # Missing PO returns 404 for an otherwise valid serial
+    prefix = "PROD-20261230-000099"
+    valid_serial = f"{prefix}-{calculate_check_digit(prefix)}"
+    assert client.post(
+        "/api/v1/serials",
+        json={"serial_no": valid_serial, "item_id": "ITEM-201", "po_id": "PO-MISSING"},
+    ).status_code == 404
+
+    client.post("/api/v1/production-orders", json={"po_id": "PO-SER-01", "item_id": "ITEM-201", "qty_planned": 5})
+    assert client.post(
+        "/api/v1/serials",
+        json={"serial_no": valid_serial, "item_id": "ITEM-201", "po_id": "PO-SER-01"},
+    ).status_code == 201
+    assert client.post(
+        "/api/v1/serials",
+        json={"serial_no": valid_serial, "item_id": "ITEM-201", "po_id": "PO-SER-01"},
+    ).status_code == 409
+
+    listing = client.get("/api/v1/serials")
+    assert listing.status_code == 200
+    assert listing.get_json()["count"] == 1

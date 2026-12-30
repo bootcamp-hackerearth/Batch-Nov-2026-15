@@ -58,10 +58,11 @@
               </button>
             </li>
             <li>
-              <span class="nav-link disabled">
+              <button type="button" id="nav-serials-btn" class="nav-link" data-serials-nav="true">
                 <i class="bi bi-upc-scan" aria-hidden="true"></i>
-                <span>Serial Tracking <span class="visually-hidden">(planned for Sprint 3)</span></span>
-              </span>
+                <span>Serial Tracking</span>
+                <span class="nav-badge" id="nav-serials-count">-</span>
+              </button>
             </li>
             <li>
               <span class="nav-link disabled">
@@ -164,7 +165,7 @@
                 <span>Manufacturing Operations</span>
               </div>
               <h1 id="overview-heading">Production Overview</h1>
-              <p>Monitor live lots, quality holds, and work-order material consumption in one place.</p>
+              <p>Monitor live lots, quality holds, production-order consumption, and finished serials in one place.</p>
             </div>
 
             <div class="heading-actions">
@@ -195,7 +196,7 @@
               </h2>
               <p>
                 Connect goods receipt lots, split genealogy, quality holds and approvals,
-                and production-order consumption with UUID-backed auditability.
+                production-order consumption, and check-digit serial registration.
               </p>
               <div class="d-flex flex-wrap gap-2">
                 <button type="button" class="hero-button" data-view-target="lots" data-status-filter="all">
@@ -234,7 +235,7 @@
                 <rect x="275" y="82" width="72" height="56" rx="12" class="svg-node"/>
                 <circle cx="292" cy="101" r="5" class="svg-accent-purple"/>
                 <text x="303" y="105" class="svg-title">PO</text>
-                <text x="287" y="124" class="svg-sub">Consume</text>
+                <text x="287" y="124" class="svg-sub">Serials</text>
               </svg>
             </div>
           </div>
@@ -336,9 +337,9 @@
               </div>
               <span class="flow-arrow" aria-hidden="true"><i class="bi bi-arrow-right"></i></span>
               <div class="workflow-step">
-                <div class="step-icon teal" aria-hidden="true"><i class="bi bi-truck"></i></div>
+                <div class="step-icon teal" aria-hidden="true"><i class="bi bi-upc-scan"></i></div>
                 <h4>Serial &amp; Ship</h4>
-                <p>Planned Sprint 3 Modules</p>
+                <p>Serials Active · Ship Planned</p>
               </div>
             </div>
           </div>
@@ -412,6 +413,15 @@
                     <div class="quick-action-body">
                       <strong>Consume Material Lot</strong>
                       <small>Issue quantity into an order</small>
+                    </div>
+                    <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+                  </button>
+
+                  <button type="button" id="qa-serials-btn" class="quick-action" data-serials-nav="true">
+                    <div class="quick-icon teal" aria-hidden="true"><i class="bi bi-upc-scan"></i></div>
+                    <div class="quick-action-body">
+                      <strong>Register Serial</strong>
+                      <small>Check-digit validated (R-08)</small>
                     </div>
                     <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
                   </button>
@@ -552,7 +562,6 @@
               <span id="lots-filter-summary" class="table-tag">-</span>
             </div>
 
-            <!-- Filter Bar -->
             <div class="mfg-toolbar mb-3">
               <div id="lots-filter-group" class="mfg-filter-group" role="group" aria-label="Filter lots by status">
                 <button type="button" class="mfg-filter-btn active" data-status-filter="all" aria-pressed="true">All</button>
@@ -707,7 +716,6 @@
             </div>
           </div>
 
-          <!-- Summary Strip -->
           <div class="mfg-card">
             <h2 class="h5 mb-1">Hold Records Overview</h2>
             <p class="small mfg-muted mb-3">A single lot can carry multiple active hold records; lot status returns to <code>released</code> only after every active hold on that lot is closed.</p>
@@ -731,7 +739,6 @@
             </div>
           </div>
 
-          <!-- Place Hold Card -->
           <div class="mfg-card mfg-card-positioned">
             <span class="mfg-corner-badge">POST /api/v1/holds</span>
             <h2 class="h5 mb-1">Place Quality Hold</h2>
@@ -785,7 +792,6 @@
             </div>
           </div>
 
-          <!-- Hold Audit History Table -->
           <div class="mfg-card mb-0">
             <div class="card-heading">
               <div>
@@ -830,6 +836,164 @@
                 <tbody id="holds-tbody">
                   <tr>
                     <td colspan="8" class="text-center mfg-muted py-3">Loading hold records from API...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 5: SERIAL TRACKING (W7D2 / S3-T21) -->
+        <section id="view-serials" class="spa-view" data-view="serials" aria-labelledby="serials-page-heading">
+          <div class="page-heading">
+            <div>
+              <div class="eyebrow">
+                <span class="eyebrow-dot" aria-hidden="true"></span>
+                <span>FR-01 · Serials (W7D2 · S3-T21)</span>
+              </div>
+              <h1 id="serials-page-heading">Serial Tracking</h1>
+              <p>Register finished-goods serial numbers with mod-10 check-digit validation (<code>R-08</code>) via <code>POST /api/v1/serials</code>.</p>
+            </div>
+
+            <div class="heading-actions">
+              <button type="button" class="btn-outline-custom" data-view-target="production-orders">
+                <i class="bi bi-gear-wide-connected" aria-hidden="true"></i>
+                <span>Production Orders</span>
+              </button>
+              <button type="button" id="serials-refresh-btn" class="btn-outline-custom">
+                <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+                <span>Refresh</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Summary Strip -->
+          <div class="mfg-card">
+            <h2 class="h5 mb-1">Serials Overview</h2>
+            <p class="small mfg-muted mb-3">Format: <code>PRODUCT-YYYYMMDD-NNNNNN-C</code> where <code>C = sum(all prefix digits) mod 10</code>.</p>
+            <div class="mfg-flex-summary" aria-label="Serial number summary counts">
+              <div class="mfg-stat-tile">
+                <span class="mfg-stat-label">Total Serials</span>
+                <strong id="serials-stat-total" class="mfg-stat-value">-</strong>
+              </div>
+              <div class="mfg-stat-tile">
+                <span class="mfg-stat-label">Produced</span>
+                <strong id="serials-stat-produced" class="mfg-stat-value">-</strong>
+              </div>
+              <div class="mfg-stat-tile">
+                <span class="mfg-stat-label">Shipped</span>
+                <strong id="serials-stat-shipped" class="mfg-stat-value">-</strong>
+              </div>
+              <div class="mfg-stat-tile">
+                <span class="mfg-stat-label">Recalled / Scrapped</span>
+                <strong id="serials-stat-other" class="mfg-stat-value">-</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Register Serial Form Card -->
+          <div class="mfg-card mfg-card-positioned">
+            <span class="mfg-corner-badge">POST /api/v1/serials</span>
+            <h2 class="h5 mb-1">Register Finished Serial</h2>
+            <p class="small mfg-muted mb-3">Fields marked with <span class="mfg-required" aria-hidden="true">*</span> are required. Format errors are blocked by HTML5 validation; bad check digits return HTTP <code>422</code> from Flask (<code>R-08</code>).</p>
+
+            <div id="serials-form-alert" class="alert mfg-alert is-hidden" role="status" aria-live="polite" aria-atomic="true" tabindex="-1"></div>
+
+            <form id="serial-form" class="mfg-form">
+              <div class="row g-3">
+                <div class="col-12 col-lg-5">
+                  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+                    <label for="serial-no" class="form-label mb-0">Serial Number <span class="mfg-required" aria-hidden="true">*</span></label>
+                    <div class="d-flex gap-1">
+                      <button type="button" id="serial-calc-btn" class="mfg-copy-btn">Compute Check Digit</button>
+                      <button type="button" id="serial-suggest-btn" class="mfg-copy-btn">Suggest Next</button>
+                    </div>
+                  </div>
+                  <input type="text" class="form-control font-monospace" id="serial-no" name="serial_no"
+                    required minlength="19" maxlength="64"
+                    pattern="[A-Za-z0-9]+-[0-9]{8}-[0-9]{6}-[0-9]"
+                    placeholder="PROD-20261230-000003-9"
+                    title="Format: PRODUCT-YYYYMMDD-NNNNNN-C (alphanumeric code, 8-digit date, 6-digit sequence, 1 check digit)."
+                    aria-describedby="serial-no-help serial-check-status">
+                  <div id="serial-no-help" class="form-text">Example: <code>PROD-20261230-000003-9</code> (max 64 chars).</div>
+                  <div id="serial-check-status" class="small fw-semibold mfg-muted mt-1" role="status" aria-live="polite"></div>
+                </div>
+
+                <div class="col-12 col-md-6 col-lg-4">
+                  <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
+                    <label for="serial-po-id" class="form-label mb-0">Production Order <span class="mfg-required" aria-hidden="true">*</span></label>
+                    <button type="button" id="serial-reload-pos-btn" class="mfg-copy-btn">Reload POs</button>
+                  </div>
+                  <select class="form-select" id="serial-po-id" name="po_id" required aria-describedby="serial-po-info">
+                    <option value="">Loading production orders...</option>
+                  </select>
+                  <div id="serial-po-info" class="small mfg-muted mt-1" role="status" aria-live="polite"></div>
+                </div>
+
+                <div class="col-12 col-md-6 col-lg-3">
+                  <label for="serial-item-id" class="form-label">Item ID <span class="mfg-required" aria-hidden="true">*</span></label>
+                  <input type="text" class="form-control" id="serial-item-id" name="item_id"
+                    required minlength="2" maxlength="64"
+                    pattern="[A-Za-z0-9](?:[A-Za-z0-9_]|-)*"
+                    placeholder="ITEM-201"
+                    title="2 to 64 characters: letters, numbers, hyphens, or underscores."
+                    aria-describedby="serial-item-help">
+                  <div id="serial-item-help" class="form-text">Auto-fills from PO if blank (editable).</div>
+                </div>
+              </div>
+
+              <div class="mt-4 d-flex flex-wrap gap-2">
+                <button type="submit" id="serial-submit-btn" class="btn btn-primary">Register Serial</button>
+                <button type="reset" id="serial-clear-btn" class="btn btn-outline-secondary">Clear</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Registered Serials Table -->
+          <div class="mfg-card mb-0">
+            <div class="card-heading">
+              <div>
+                <h2 class="h5 mb-1">Registered Serials</h2>
+                <p class="small mfg-muted mb-0">Loaded from <code>GET /api/v1/serials</code>. Every row is re-verified against the mod-10 check-digit rule.</p>
+              </div>
+              <span id="serials-filter-summary" class="table-tag">-</span>
+            </div>
+
+            <div class="mfg-toolbar mb-3">
+              <div id="serials-filter-group" class="mfg-filter-group" role="group" aria-label="Filter serials by status">
+                <button type="button" class="mfg-filter-btn active" data-serials-filter="all" aria-pressed="true">All</button>
+                <button type="button" class="mfg-filter-btn" data-serials-filter="produced" aria-pressed="false">Produced</button>
+                <button type="button" class="mfg-filter-btn" data-serials-filter="shipped" aria-pressed="false">Shipped</button>
+                <button type="button" class="mfg-filter-btn" data-serials-filter="recalled" aria-pressed="false">Recalled</button>
+                <button type="button" class="mfg-filter-btn" data-serials-filter="scrapped" aria-pressed="false">Scrapped</button>
+              </div>
+
+              <div class="mfg-table-search">
+                <label for="serials-search-input" class="visually-hidden">Search serials</label>
+                <input type="search" id="serials-search-input" class="form-control form-control-sm"
+                  placeholder="Search serial, item ID, PO ID...">
+              </div>
+            </div>
+
+            <div id="serials-table-alert" class="alert mfg-alert is-hidden" role="status" aria-live="polite" aria-atomic="true" tabindex="-1"></div>
+            <div id="serials-copy-status" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></div>
+
+            <div class="table-responsive">
+              <table class="table table-sm table-striped table-hover align-middle mb-0">
+                <caption class="visually-hidden">List of finished-goods serial numbers stored in mfg_traceability with check-digit verification</caption>
+                <thead class="mfg-table-head">
+                  <tr>
+                    <th scope="col">Serial No</th>
+                    <th scope="col">Item ID</th>
+                    <th scope="col">PO ID</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Check Digit</th>
+                    <th scope="col">Produced At</th>
+                  </tr>
+                </thead>
+                <tbody id="serials-tbody">
+                  <tr>
+                    <td colspan="6" class="text-center mfg-muted py-3">Loading serials from API...</td>
                   </tr>
                 </tbody>
               </table>
@@ -1116,5 +1280,6 @@
   <script src="js/theme.js" defer></script>
   <script src="js/app.js" defer></script>
   <script src="js/holds.js" defer></script>
+  <script src="js/serials.js" defer></script>
 </body>
 </html>
