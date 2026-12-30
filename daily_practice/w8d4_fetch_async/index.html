@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>W8D4 · Async JavaScript &amp; fetch() Lab (S3-T41)</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div style="font-weight: 800;">W8D4 · Async JS &amp; fetch() (S3-T41)</div>
+    <nav style="display: flex; gap: 1rem;">
+      <a href="../../frontend/lots.html">Lots UI (S3-T42)</a>
+      <a href="../../frontend/index.html">Overview Console</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="panel">
+      <h1>1. Promises &amp; async/await</h1>
+      <div class="btn-row">
+        <button type="button" id="runChainBtn">Run Promise Chain</button>
+        <button type="button" id="runAsyncBtn" class="secondary">Run async/await</button>
+      </div>
+      <pre id="chainOutput" class="mono">Click a button above to test async flow.</pre>
+    </section>
+
+    <section class="panel">
+      <h2>2. Live fetch() &amp; API Error Display</h2>
+      <p class="mono" style="color: var(--muted); margin: 0;">Calls your local Flask API on <code>127.0.0.1:5000</code> and checks <code>res.ok</code>.</p>
+      <div class="btn-row">
+        <button type="button" id="fetchLotsBtn">GET /api/v1/lots (Sample)</button>
+        <button type="button" id="fetch404Btn" class="secondary">Test 404 Error Handling</button>
+      </div>
+      <div id="apiAlert" class="alert" role="status" aria-live="polite"></div>
+      <pre id="apiOutput" class="mono">Response JSON will appear here.</pre>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
