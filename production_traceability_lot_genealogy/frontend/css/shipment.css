@@ -1,0 +1,442 @@
+
+/* =====================================
+   1. SHIPMENT PAGE
+===================================== */
+
+.shipment-page {
+    min-height: 100vh;
+    background-color: #f5f7fb;
+    color: #1e293b;
+}
+
+
+/* =====================================
+   2. HEADER
+===================================== */
+
+.shipment-header {
+    background-color: #ffffff;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 1rem 0;
+}
+
+.shipment-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: #1e293b;
+}
+
+.shipment-brand-icon {
+    width: 45px;
+    height: 45px;
+    background-color: #eff6ff;
+    color: #2563eb;
+    border-radius: 10px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 1.4rem;
+}
+
+.shipment-brand-text h5 {
+    font-weight: 800;
+    margin: 0;
+}
+
+.shipment-brand-text h5 span {
+    color: #2563eb;
+}
+
+.shipment-brand-text small {
+    font-size: 0.65rem;
+    letter-spacing: 1px;
+    color: #64748b;
+}
+
+
+/* =====================================
+   3. PAGE HEADING
+===================================== */
+
+.shipment-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.shipment-heading h2 {
+    color: #1e293b;
+    font-size: 2rem;
+}
+
+
+/* =====================================
+   4. SHIPMENT OPTIONS
+===================================== */
+
+.shipment-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+}
+
+.shipment-option-card {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+
+    background-color: #ffffff;
+    padding: 1.25rem;
+
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.03);
+}
+
+.shipment-option-card h5 {
+    font-weight: 700;
+    margin-bottom: 0.35rem;
+}
+
+.shipment-option-card p {
+    color: #64748b;
+    margin: 0;
+    font-size: 0.9rem;
+}
+
+.shipment-option-icon,
+.shipment-form-icon {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 10px;
+    font-size: 1.4rem;
+}
+
+.serial-icon {
+    background-color: #eff6ff;
+    color: #2563eb;
+}
+
+.bulk-icon {
+    background-color: #ecfdf5;
+    color: #059669;
+}
+
+
+/* =====================================
+   5. SHIPMENT FORM CARDS
+===================================== */
+
+.shipment-card {
+    background-color: #ffffff;
+    padding: 1.75rem;
+
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+}
+
+.shipment-card-heading {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+
+    margin-bottom: 1.75rem;
+    padding-bottom: 1.25rem;
+
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.shipment-card-heading h4 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-bottom: 0.25rem;
+}
+
+.shipment-card-heading p {
+    color: #64748b;
+    font-size: 0.85rem;
+    margin: 0;
+}
+
+
+/* =====================================
+   6. FORM ELEMENTS
+===================================== */
+
+.shipment-card .form-label {
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 0.5rem;
+}
+
+.shipment-card .form-label span {
+    color: #dc2626;
+}
+
+.shipment-card .form-control {
+    padding: 0.75rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    font-size: 0.95rem;
+}
+
+.shipment-card .form-control:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 0.2rem rgba(37, 99, 235, 0.12);
+}
+
+.shipment-card textarea {
+    resize: vertical;
+}
+
+.shipment-card .btn {
+    padding: 0.75rem;
+    font-weight: 600;
+    border-radius: 7px;
+}
+
+
+/* =====================================
+   7. SHIPMENT HISTORY
+===================================== */
+
+.shipment-history {
+    margin-top: 2rem;
+}
+
+.shipment-history h4 {
+    color: #1e293b;
+}
+
+.shipment-count {
+    background-color: #eff6ff;
+    color: #2563eb;
+
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.shipment-table-card {
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 1rem;
+
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+}
+
+.shipment-table-card table {
+    margin-bottom: 0;
+}
+
+.shipment-table-card thead th {
+    background-color: #eff6ff;
+    color: #1e3a8a;
+
+    font-size: 0.85rem;
+    font-weight: 700;
+
+    padding: 1rem;
+    white-space: nowrap;
+}
+
+.shipment-table-card tbody td {
+    padding: 1rem;
+    font-size: 0.9rem;
+    color: #334155;
+}
+
+.shipment-table-card tbody tr:hover {
+    background-color: #f8fafc;
+}
+
+.shipment-id {
+    color: #2563eb;
+    font-weight: 700;
+    word-break: break-word;
+}
+
+.shipment-type {
+    display: inline-block;
+    padding: 0.35rem 0.65rem;
+    border-radius: 20px;
+
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.serial-type {
+    background-color: #eff6ff;
+    color: #2563eb;
+}
+
+.bulk-type {
+    background-color: #ecfdf5;
+    color: #059669;
+}
+
+
+/* =====================================
+   8. SHIPMENT DETAILS
+===================================== */
+
+.shipment-details .shipment-card {
+    margin-bottom: 2rem;
+}
+
+.shipment-details h4 {
+    font-size: 1.2rem;
+}
+
+.details-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.detail-item {
+    padding: 1rem;
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+}
+
+.detail-item small {
+    display: block;
+    color: #64748b;
+    margin-bottom: 0.35rem;
+}
+
+.detail-item strong {
+    color: #1e293b;
+    overflow-wrap: anywhere;
+}
+
+
+/* =====================================
+   9. FOOTER
+===================================== */
+
+.shipment-footer {
+    background-color: #ffffff;
+    border-top: 1px solid #e2e8f0;
+
+    text-align: center;
+    padding: 1.25rem;
+    margin-top: 3rem;
+}
+
+.shipment-footer p {
+    margin: 0;
+    color: #64748b;
+    font-size: 0.85rem;
+}
+
+
+/* =====================================
+   10. RESPONSIVE DESIGN
+===================================== */
+
+@media (max-width: 768px) {
+
+    .shipment-options {
+        grid-template-columns: 1fr;
+    }
+
+    .shipment-heading h2 {
+        font-size: 1.6rem;
+    }
+
+    .shipment-card {
+        padding: 1.25rem;
+    }
+
+    .details-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 480px) {
+
+    .shipment-header .container {
+        gap: 0.5rem;
+    }
+
+    .shipment-brand-text small {
+        font-size: 0.55rem;
+    }
+
+    .shipment-heading {
+        align-items: flex-start;
+    }
+
+    .shipment-heading .btn {
+        width: 100%;
+    }
+
+    .shipment-card {
+        padding: 1rem;
+    }
+
+    .shipment-option-card {
+        align-items: flex-start;
+        padding: 1rem;
+    }
+
+    .shipment-card-heading {
+        align-items: flex-start;
+    }
+
+    .details-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .shipment-table-card {
+        padding: 0.5rem;
+    }
+
+}
+
+
+/* =====================================
+   11. ACCESSIBILITY
+===================================== */
+
+.shipment-page button:focus-visible,
+.shipment-page a:focus-visible,
+.shipment-page input:focus-visible,
+.shipment-page textarea:focus-visible {
+    outline: 3px solid #facc15;
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation: none !important;
+        transition: none !important;
+    }
+
+}
