@@ -6,7 +6,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Trainees - Trainee Management System</title>
+    <title>Trainee Gradebook - Trainee Management System</title>
 
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
@@ -84,56 +84,67 @@
     <main id="main-content" class="container py-5" tabindex="-1">
 
         <!-- Page Heading -->
-        <div class="mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
 
-            <h2 class="fw-bold">Trainee Gradebook</h2>
+            <div>
+                <h2 class="fw-bold">Trainee Gradebook</h2>
 
-            <p class="text-secondary">
-                View trainee information, scores and available actions.
-            </p>
+                <p class="text-secondary mb-0">
+                    View the trainee list, scores, and available actions.
+                </p>
+            </div>
 
-            <a href="trainee_create.html"
-               class="btn btn-primary">
+            <a class="btn btn-primary mt-3 mt-md-0"
+               href="trainee_create.html">
+
                 + Add New Trainee
+
             </a>
 
         </div>
 
-        <!-- Trainee Cards -->
-        <section aria-label="Registered trainees">
+        <!-- Responsive Gradebook Table -->
+        <div class="table-responsive">
 
-            <div class="row row-cols-1 row-cols-md-3 g-3">
+            <table class="table table-striped table-hover table-bordered align-middle">
 
-                <!-- Trainee 1 -->
-                <div class="col">
+                <!-- Original caption preserved -->
+                <caption>
+                    Registered trainees and their scores
+                </caption>
 
-                    <article class="card h-100 shadow-sm trainee-card">
+                <thead class="table-dark">
 
-                        <div class="card-body">
+                    <tr>
+                        <th scope="col">ID</th>
+                        <th scope="col">Name</th>
+                        <th scope="col">Email</th>
+                        <th scope="col">Score</th>
+                        <th scope="col">Batch</th>
+                        <th scope="col">Actions</th>
+                    </tr>
 
-                            <h5 class="card-title">
-                                Vetha
-                            </h5>
+                </thead>
 
-                            <h6 class="card-subtitle mb-3 text-body-secondary">
-                                Trainee ID: 1
-                            </h6>
+                <tbody>
 
-                            <p class="card-text">
-                                <strong>Email:</strong>
-                                vetha@gmail.com
-                            </p>
+                    <!-- Trainee 1: Vetha -->
+                    <tr>
 
-                            <p class="card-text">
-                                <strong>Score:</strong> 85
-                            </p>
+                        <th scope="row">1</th>
 
-                            <p class="card-text">
-                                <strong>Batch:</strong> POD 15
-                            </p>
+                        <td>Vetha</td>
 
-                            <!-- Action Button Group -->
-                            <div class="btn-group"
+                        <td>vetha@gmail.com</td>
+
+                        <td>
+                            <span class="badge bg-success">85</span>
+                        </td>
+
+                        <td>POD 15</td>
+
+                        <td>
+                            <div class="btn-group btn-group-sm"
                                  role="group"
                                  aria-label="Actions for Vetha">
 
@@ -149,47 +160,33 @@
 
                                 <button type="button"
                                         class="btn btn-outline-danger"
-                                        onclick="showDeleteMessage('Vetha')">
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#deleteVethaModal">
                                     Delete
                                 </button>
 
                             </div>
+                        </td>
 
-                        </div>
+                    </tr>
 
-                    </article>
+                    <!-- Trainee 2: Yoga -->
+                    <tr>
 
-                </div>
+                        <th scope="row">2</th>
 
-                <!-- Trainee 2 -->
-                <div class="col">
+                        <td>Yoga</td>
 
-                    <article class="card h-100 shadow-sm trainee-card">
+                        <td>yoga@gmail.com</td>
 
-                        <div class="card-body">
+                        <td>
+                            <span class="badge bg-success">90</span>
+                        </td>
 
-                            <h5 class="card-title">
-                                Yoga
-                            </h5>
+                        <td>POD 16</td>
 
-                            <h6 class="card-subtitle mb-3 text-body-secondary">
-                                Trainee ID: 2
-                            </h6>
-
-                            <p class="card-text">
-                                <strong>Email:</strong>
-                                yoga@gmail.com
-                            </p>
-
-                            <p class="card-text">
-                                <strong>Score:</strong> 90
-                            </p>
-
-                            <p class="card-text">
-                                <strong>Batch:</strong> POD 16
-                            </p>
-
-                            <div class="btn-group"
+                        <td>
+                            <div class="btn-group btn-group-sm"
                                  role="group"
                                  aria-label="Actions for Yoga">
 
@@ -205,47 +202,33 @@
 
                                 <button type="button"
                                         class="btn btn-outline-danger"
-                                        onclick="showDeleteMessage('Yoga')">
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#deleteYogaModal">
                                     Delete
                                 </button>
 
                             </div>
+                        </td>
 
-                        </div>
+                    </tr>
 
-                    </article>
+                    <!-- Trainee 3: Rahul -->
+                    <tr>
 
-                </div>
+                        <th scope="row">3</th>
 
-                <!-- Trainee 3 -->
-                <div class="col">
+                        <td>Rahul</td>
 
-                    <article class="card h-100 shadow-sm trainee-card">
+                        <td>rahul@gmail.com</td>
 
-                        <div class="card-body">
+                        <td>
+                            <span class="badge bg-warning text-dark">78</span>
+                        </td>
 
-                            <h5 class="card-title">
-                                Rahul
-                            </h5>
+                        <td>POD 17</td>
 
-                            <h6 class="card-subtitle mb-3 text-body-secondary">
-                                Trainee ID: 3
-                            </h6>
-
-                            <p class="card-text">
-                                <strong>Email:</strong>
-                                rahul@gmail.com
-                            </p>
-
-                            <p class="card-text">
-                                <strong>Score:</strong> 78
-                            </p>
-
-                            <p class="card-text">
-                                <strong>Batch:</strong> POD 17
-                            </p>
-
-                            <div class="btn-group"
+                        <td>
+                            <div class="btn-group btn-group-sm"
                                  role="group"
                                  aria-label="Actions for Rahul">
 
@@ -261,50 +244,232 @@
 
                                 <button type="button"
                                         class="btn btn-outline-danger"
-                                        onclick="showDeleteMessage('Rahul')">
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#deleteRahulModal">
                                     Delete
                                 </button>
 
                             </div>
+                        </td>
 
-                        </div>
+                    </tr>
 
-                    </article>
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </main>
+
+
+    <!-- =====================================
+         DELETE CONFIRMATION MODALS
+    ====================================== -->
+
+
+    <!-- Vetha Delete Modal -->
+    <div class="modal fade"
+         id="deleteVethaModal"
+         tabindex="-1"
+         aria-labelledby="deleteVethaHeading"
+         aria-hidden="true">
+
+        <div class="modal-dialog modal-dialog-centered">
+
+            <div class="modal-content">
+
+                <div class="modal-header">
+
+                    <h5 class="modal-title" id="deleteVethaHeading">
+                        Confirm Delete
+                    </h5>
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"
+                            aria-label="Close">
+                    </button>
+
+                </div>
+
+                <div class="modal-body">
+
+                    Are you sure you want to delete
+                    <strong>Vetha</strong>?
+
+                    <p class="text-danger small mt-2 mb-0">
+                        This action cannot be undone.
+                    </p>
+
+                </div>
+
+                <div class="modal-footer">
+
+                    <!-- Cancel only closes the modal -->
+                    <button type="button"
+                            class="btn btn-secondary"
+                            data-bs-dismiss="modal">
+                        Cancel
+                    </button>
+
+                    <!-- Future DELETE API button -->
+                    <button type="button"
+                            class="btn btn-danger">
+                        Confirm Delete
+                    </button>
 
                 </div>
 
             </div>
 
-        </section>
+        </div>
 
-    </main>
+    </div>
+
+
+    <!-- Yoga Delete Modal -->
+    <div class="modal fade"
+         id="deleteYogaModal"
+         tabindex="-1"
+         aria-labelledby="deleteYogaHeading"
+         aria-hidden="true">
+
+        <div class="modal-dialog modal-dialog-centered">
+
+            <div class="modal-content">
+
+                <div class="modal-header">
+
+                    <h5 class="modal-title" id="deleteYogaHeading">
+                        Confirm Delete
+                    </h5>
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"
+                            aria-label="Close">
+                    </button>
+
+                </div>
+
+                <div class="modal-body">
+
+                    Are you sure you want to delete
+                    <strong>Yoga</strong>?
+
+                    <p class="text-danger small mt-2 mb-0">
+                        This action cannot be undone.
+                    </p>
+
+                </div>
+
+                <div class="modal-footer">
+
+                    <button type="button"
+                            class="btn btn-secondary"
+                            data-bs-dismiss="modal">
+                        Cancel
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-danger">
+                        Confirm Delete
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Rahul Delete Modal -->
+    <div class="modal fade"
+         id="deleteRahulModal"
+         tabindex="-1"
+         aria-labelledby="deleteRahulHeading"
+         aria-hidden="true">
+
+        <div class="modal-dialog modal-dialog-centered">
+
+            <div class="modal-content">
+
+                <div class="modal-header">
+
+                    <h5 class="modal-title" id="deleteRahulHeading">
+                        Confirm Delete
+                    </h5>
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"
+                            aria-label="Close">
+                    </button>
+
+                </div>
+
+                <div class="modal-body">
+
+                    Are you sure you want to delete
+                    <strong>Rahul</strong>?
+
+                    <p class="text-danger small mt-2 mb-0">
+                        This action cannot be undone.
+                    </p>
+
+                </div>
+
+                <div class="modal-footer">
+
+                    <button type="button"
+                            class="btn btn-secondary"
+                            data-bs-dismiss="modal">
+                        Cancel
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-danger">
+                        Confirm Delete
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!--
+    FUTURE JAVASCRIPT WIRING PLAN (WEEK 8):
+
+    1. When the Delete button is clicked, open the matching modal.
+    2. Cancel and Close buttons only dismiss the modal.
+    3. They must never call the DELETE API.
+    4. Only the dedicated Confirm Delete button will trigger
+       the DELETE request for that trainee's ID.
+    5. After a successful API response, remove the trainee row
+       from the table and show a success alert.
+    -->
+
 
     <!-- Footer -->
     <footer class="text-center py-3">
+
         <p>
             &copy; 2026 Trainee Management System.
             All rights reserved.
         </p>
+
     </footer>
 
-    <!-- Bootstrap JavaScript -->
+
+    <!-- Bootstrap JavaScript Bundle -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-
-    <!-- Delete Demo -->
-    <script>
-        function showDeleteMessage(name) {
-
-            const confirmDelete = confirm(
-                "Are you sure you want to delete " + name + "?"
-            );
-
-            if (confirmDelete) {
-                alert(
-                    "Delete action is not connected to the backend yet."
-                );
-            }
-        }
-    </script>
 
 </body>
 </html>

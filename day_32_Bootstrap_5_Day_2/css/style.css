@@ -960,3 +960,165 @@ a {
 .bootstrap-header .navbar-toggler:focus {
     box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.25);
 }
+
+/* =====================================
+   ASSIGNMENT 2 - TRAINEE BOOTSTRAP CARDS
+===================================== */
+
+.trainee-card {
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.trainee-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1) !important;
+}
+
+.trainee-card .card-title {
+    color: #312e81;
+    font-weight: 700;
+}
+
+.trainee-card .card-text {
+    margin-bottom: 10px;
+}
+
+.trainee-card .btn-group {
+    margin-top: 15px;
+}
+
+.trainee-card .btn {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* Mobile button spacing */
+@media (max-width: 400px) {
+
+    .trainee-card .btn {
+        font-size: 12px;
+        padding: 7px;
+    }
+
+}
+
+/* =====================================
+   ASSIGNMENT 3 - TRAINEE CREATE FORM
+===================================== */
+
+#createTraineeForm {
+    background: #ffffff;
+    border-radius: 12px;
+}
+
+#createTraineeForm fieldset {
+    border-color: #dee2e6 !important;
+    background: #ffffff;
+}
+
+#createTraineeForm legend {
+    color: #312e81;
+    font-size: 20px;
+}
+
+#createTraineeForm .form-label {
+    font-weight: 600;
+    color: #334155;
+}
+
+#createTraineeForm .form-control,
+#createTraineeForm .form-select {
+    padding: 11px 13px;
+    border-radius: 7px;
+}
+
+#createTraineeForm .form-control:focus,
+#createTraineeForm .form-select:focus {
+    border-color: #6366f1;
+    box-shadow: 0 0 0 0.2rem rgba(99, 102, 241, 0.15);
+}
+
+#createTraineeForm .btn {
+    padding: 10px 18px;
+    font-weight: 600;
+}
+
+/* Invalid score field */
+#createTraineeForm .form-control.is-invalid {
+    border-color: #dc3545;
+}
+
+/* Success alert */
+#successAlert {
+    border-radius: 8px;
+}
+
+
+/* =====================================
+   ASSIGNMENT 4 - GRADEBOOK TABLE
+===================================== */
+
+.gradebook-table {
+    background: #ffffff;
+    border-radius: 10px;
+}
+
+/* Table heading */
+.table thead th {
+    white-space: nowrap;
+    padding: 14px;
+}
+
+/* Table body */
+.table tbody td,
+.table tbody th {
+    padding: 13px;
+}
+
+/* Table hover */
+.table-hover tbody tr:hover {
+    background-color: #f1f5f9;
+}
+
+/* Action buttons */
+.table .btn-group .btn {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* Modal styling */
+.modal-content {
+    border: none;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.modal-header {
+    background: #f8fafc;
+}
+
+.modal-title {
+    font-weight: 700;
+    color: #1e293b;
+}
+
+.modal-body {
+    padding: 25px;
+    color: #475569;
+}
+
+.modal-footer {
+    background: #f8fafc;
+}
+
+/* Small screens */
+@media (max-width: 576px) {
+
+    .table .btn-group .btn {
+        font-size: 12px;
+        padding: 5px 8px;
+    }
+
+}
