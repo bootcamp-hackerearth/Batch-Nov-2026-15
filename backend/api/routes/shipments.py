@@ -3,6 +3,7 @@ from datetime import date
 from decimal import Decimal, InvalidOperation
 
 from flask import Blueprint, jsonify, request
+from sqlalchemy import select
 
 from api import db
 from api.models.shipment import Shipment
@@ -38,13 +39,18 @@ def create_shipment():
     customer_id = str(customer_id).strip()
 
     if not ship_id or not customer_id:
-        return jsonify({"error": "ship_id and customer_id cannot be empty"}), 422
+        return jsonify({
+            "error": "ship_id and customer_id cannot be empty"
+        }), 422
 
     if db.session.get(Shipment, ship_id):
         return jsonify({"error": "Shipment already exists"}), 422
 
     validated_lines = []
+    lot_totals = {}
+    seen_serials = set()
 
+    # Validate every shipment line before changing inventory.
     for line in lines:
         if not isinstance(line, dict):
             return jsonify({"error": "Each line must be a JSON object"}), 422
@@ -73,27 +79,40 @@ def create_shipment():
                 "error": "Line quantity must be positive with at most 3 decimal places"
             }), 422
 
-        lot = None
-        serial = None
-
         if lot_id:
-            lot = db.session.get(Lot, lot_id)
+            lot_id = str(lot_id).strip()
 
-            if lot is None:
-                return jsonify({"error": "Lot not found"}), 404
+            if not lot_id:
+                return jsonify({"error": "lot_id cannot be empty"}), 422
 
-            if lot.status == "hold":
+            lot_totals[lot_id] = lot_totals.get(
+                lot_id, Decimal("0")
+            ) + qty
+
+            validated_lines.append({
+                "serial_no": None,
+                "lot_id": lot_id,
+                "qty": qty
+            })
+
+        else:
+            serial_no = str(serial_no).strip()
+
+            if not serial_no:
+                return jsonify({"error": "serial_no cannot be empty"}), 422
+
+            if serial_no in seen_serials:
                 return jsonify({
-                    "error": "A shipment cannot contain a lot on hold"
-                }), 409
-
-            if qty > Decimal(str(lot.quantity)):
-                return jsonify({
-                    "error": "Shipment quantity exceeds available lot quantity"
+                    "error": "A serial number cannot appear more than once"
                 }), 422
 
-        if serial_no:
-            serial = db.session.get(Serial, str(serial_no))
+            seen_serials.add(serial_no)
+
+            serial = db.session.execute(
+                select(Serial)
+                .where(Serial.serial_no == serial_no)
+                .with_for_update()
+            ).scalar_one_or_none()
 
             if serial is None:
                 return jsonify({"error": "Serial not found"}), 404
@@ -103,11 +122,46 @@ def create_shipment():
                     "error": "Serial is not available for shipment"
                 }), 409
 
-        validated_lines.append({
-            "serial_no": serial.serial_no if serial else None,
-            "lot_id": lot.lot_id if lot else None,
-            "qty": qty
-        })
+            validated_lines.append({
+                "serial_no": serial.serial_no,
+                "lot_id": None,
+                "qty": qty
+            })
+
+    # Lock and validate each lot, including combined quantities.
+    locked_lots = {}
+
+    for lot_id, total_qty in lot_totals.items():
+        lot = db.session.execute(
+            select(Lot)
+            .where(Lot.lot_id == lot_id)
+            .with_for_update()
+        ).scalar_one_or_none()
+
+        if lot is None:
+            return jsonify({"error": "Lot not found"}), 404
+
+        if lot.status == "hold":
+            return jsonify({
+                "error": "A shipment cannot contain a lot on hold"
+            }), 409
+
+        if lot.status == "consumed":
+            return jsonify({
+                "error": "A consumed lot cannot be shipped"
+            }), 409
+
+        if lot.status not in ("available", "released"):
+            return jsonify({
+                "error": "Lot is not available for shipment"
+            }), 409
+
+        if total_qty > Decimal(str(lot.quantity)):
+            return jsonify({
+                "error": "Shipment quantity exceeds available lot quantity"
+            }), 422
+
+        locked_lots[lot_id] = lot
 
     shipment = Shipment(
         ship_id=ship_id,
@@ -131,6 +185,16 @@ def create_shipment():
             if line["serial_no"]:
                 serial = db.session.get(Serial, line["serial_no"])
                 serial.status = "shipped"
+
+        # Deduct the total shipped quantity from each lot.
+        for lot_id, total_qty in lot_totals.items():
+            lot = locked_lots[lot_id]
+            remaining_qty = Decimal(str(lot.quantity)) - total_qty
+
+            lot.quantity = remaining_qty
+
+            if remaining_qty == 0:
+                lot.status = "consumed"
 
         db.session.commit()
 

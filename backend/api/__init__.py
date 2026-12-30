@@ -65,4 +65,8 @@ def create_app(test_config=None):
     def serials_page():
      return render_template("serials.html")
 
+    @app.route("/shipments")
+    def shipments_page():
+      return render_template("shipments.html")
+
     return app

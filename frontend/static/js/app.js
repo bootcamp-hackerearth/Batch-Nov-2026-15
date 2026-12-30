@@ -348,3 +348,88 @@ if (serialForm) {
         }
     });
 }
+
+
+// Switch between Serial and Lot shipment fields
+const shipmentType = document.getElementById("shipment_type");
+const serialShipmentField = document.getElementById("serialShipmentField");
+const lotShipmentField = document.getElementById("lotShipmentField");
+const shipmentSerialInput = document.getElementById("shipment_serial_no");
+const shipmentLotInput = document.getElementById("shipment_lot_id");
+
+if (shipmentType) {
+    shipmentType.addEventListener("change", function () {
+        const isSerial = shipmentType.value === "serial";
+
+        serialShipmentField.hidden = !isSerial;
+        lotShipmentField.hidden = isSerial;
+
+        shipmentSerialInput.disabled = !isSerial;
+        shipmentSerialInput.required = isSerial;
+
+        shipmentLotInput.disabled = isSerial;
+        shipmentLotInput.required = !isSerial;
+    });
+}
+
+// Create Shipment
+const shipmentForm = document.getElementById("shipmentForm");
+
+if (shipmentForm) {
+    shipmentForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        const message = document.getElementById("shipmentMessage");
+        const type = shipmentType.value;
+
+        const line = {
+            qty: Number(document.getElementById("shipment_qty").value)
+        };
+
+        if (type === "serial") {
+            line.serial_no = shipmentSerialInput.value.trim();
+        } else {
+            line.lot_id = shipmentLotInput.value.trim();
+        }
+
+        const shipmentData = {
+            ship_id: document.getElementById("ship_id").value.trim(),
+            customer_id: document.getElementById("customer_id").value.trim(),
+            lines: [line]
+        };
+
+        message.textContent = "Creating shipment...";
+        message.className = "mt-3 text-info";
+
+        try {
+            const response = await fetch("/api/v1/shipments", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(shipmentData)
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    result.error || "Unable to create shipment."
+                );
+            }
+
+            message.textContent =
+                `Shipment created successfully! Shipment ID: ${result.ship_id}`;
+
+            message.className = "mt-3 text-success";
+
+            shipmentForm.reset();
+
+            shipmentType.dispatchEvent(new Event("change"));
+
+        } catch (error) {
+            message.textContent = error.message;
+            message.className = "mt-3 text-danger";
+        }
+    });
+}
