@@ -9,6 +9,7 @@ It makes a website easier to use on different devices. Users should not have to 
 ## What are Media Queries?
 Media queries are CSS rules that allow us to apply different styles based on screen size.
 
+
 Example:
 
 ```css
