@@ -1,0 +1,120 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trainee Portal</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <!-- Responsive Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">Trainee Portal</a>
+
+            <button class="navbar-toggler" type="button"
+                data-bs-toggle="collapse" data-bs-target="#navbarMenu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarMenu">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="index.html">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="trainees.html">Trainees</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="trainee-detail.html">Details</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+
+        <h1>Trainee Portal</h1>
+        <p>Welcome to the trainee management system.</p>
+
+        <!-- Success Alert -->
+        <div class="alert alert-success" role="alert">
+            Welcome! The portal is ready.
+        </div>
+
+        <!-- Registration Form -->
+        <h3 class="mt-4">Trainee Registration</h3>
+
+        <form class="form-box">
+            <div class="mb-3">
+                <label class="form-label" for="name">Full Name</label>
+                <input type="text" class="form-control" id="name"
+                    placeholder="Enter your name">
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label" for="email">Email</label>
+                <input type="email" class="form-control is-invalid"
+                    id="email" placeholder="Enter your email">
+                <div class="invalid-feedback">
+                    Please enter a valid email.
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label" for="course">Course</label>
+                <select class="form-select" id="course">
+                    <option selected>Select Course</option>
+                    <option>Python</option>
+                    <option>Java</option>
+                    <option>.NET</option>
+                </select>
+            </div>
+
+            <button type="button" class="btn btn-primary">
+                Register
+            </button>
+        </form>
+
+        <!-- Loading Spinner -->
+        <div class="mt-4">
+            <button class="btn btn-secondary" type="button" disabled>
+                <span class="spinner-border spinner-border-sm"></span>
+                Loading...
+            </button>
+        </div>
+
+        <!-- Offcanvas Button -->
+        <h3 class="mt-5">Mobile Navigation</h3>
+
+        <button class="btn btn-primary d-lg-none"
+            data-bs-toggle="offcanvas" data-bs-target="#mobileNav">
+            Open Menu
+        </button>
+
+        <div class="offcanvas offcanvas-start" id="mobileNav">
+            <div class="offcanvas-header">
+                <h5 class="offcanvas-title">Trainee Portal</h5>
+                <button type="button" class="btn-close"
+                    data-bs-dismiss="offcanvas"></button>
+            </div>
+
+            <div class="offcanvas-body">
+                <a href="index.html" class="d-block mb-3">Home</a>
+                <a href="trainees.html" class="d-block mb-3">Trainees</a>
+                <a href="trainee-detail.html" class="d-block mb-3">Details</a>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
