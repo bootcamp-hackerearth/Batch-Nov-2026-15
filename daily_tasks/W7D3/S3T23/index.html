@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="W7D3 (S3-T23) Mobile-first responsive dashboard lab moving to a left sidebar on larger screens.">
+  <title>W7D3 Responsive Dashboard Lab — MFG-CP-03</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="shell">
+    <!-- Top Header (spans full width on mobile and desktop) -->
+    <header class="topbar">
+      <div class="topbar-brand">
+        <h1>MFG-CP-03 Console</h1>
+        <p class="topbar-sub">W7D3 · S3-T23 Mobile-First Dashboard Lab</p>
+      </div>
+      <!-- Pure-CSS indicator makes active breakpoint visible in 375/768/1280px screenshots -->
+      <span class="bp-badge" aria-live="polite">Active breakpoint: </span>
+    </header>
+
+    <!-- Navigation: stacked/wrapping bar on mobile & tablet, sticky sidebar at >= 992px -->
+    <nav class="sidebar" aria-label="Dashboard modules">
+      <p class="sidebar-label">Modules</p>
+      <ul class="nav-list">
+        <li><a href="#overview" class="nav-link is-active" aria-current="page">Overview</a></li>
+        <li><a href="#lots-table" class="nav-link">Lots Table</a></li>
+        <li><a href="#notes-panel" class="nav-link">Overflow Checks</a></li>
+        <li><a href="#shipments-slot" class="nav-link">Shipments (S3-T24)</a></li>
+      </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main" id="overview">
+      <section class="intro-card" aria-labelledby="intro-heading">
+        <span class="tag">Mobile-First CSS</span>
+        <h2 id="intro-heading">Responsive Traceability Dashboard</h2>
+        <p class="muted">
+          Base styles target small phones (no media query). Progressive <code>min-width</code> breakpoints shift KPI cards to 2 columns at <code>768px</code>, move navigation into a left sidebar at <code>992px</code>, and expand KPIs to 4 columns at <code>1200px</code>.
+        </p>
+      </section>
+
+      <!-- KPI Grid: 1 col -> 2 col (768px) -> 4 col (1200px) -->
+      <section class="kpi-grid" aria-label="Operations summary metrics">
+        <article class="kpi-card">
+          <span class="kpi-label">Total Lots</span>
+          <strong class="kpi-value">5</strong>
+          <span class="status-pill is-available">Seeded baseline</span>
+        </article>
+
+        <article class="kpi-card">
+          <span class="kpi-label">Active Holds</span>
+          <strong class="kpi-value">1</strong>
+          <span class="status-pill is-hold">Rule R-02</span>
+        </article>
+
+        <article class="kpi-card">
+          <span class="kpi-label">Open Orders</span>
+          <strong class="kpi-value">1</strong>
+          <span class="status-pill is-shipped">PO-2026-002</span>
+        </article>
+
+        <article class="kpi-card">
+          <span class="kpi-label">Serials Tracked</span>
+          <strong class="kpi-value">2</strong>
+          <span class="status-pill is-available">Check digit ok</span>
+        </article>
+      </section>
+
+      <!-- Lower Grid: 1 col -> 2 col (768px) -->
+      <section class="lower-grid">
+        <article class="panel" id="lots-table" aria-labelledby="lots-heading">
+          <div class="panel-head">
+            <h2 id="lots-heading">Sample Lots Table</h2>
+            <p class="muted">Scrolls horizontally inside its wrapper at <code>375px</code> so the page itself has zero overflow.</p>
+          </div>
+
+          <div class="table-scroll" role="region" aria-labelledby="lots-heading" tabindex="0">
+            <table class="data-table">
+              <caption class="sr-only">Seeded lot snapshot demonstrating overflow-safe responsive scrolling</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Lot Number</th>
+                  <th scope="col">Lot UUID</th>
+                  <th scope="col">Item</th>
+                  <th scope="col" class="num">Qty (kg)</th>
+                  <th scope="col">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>LOT-RAW-001</strong></td>
+                  <td class="mono">11111111-0000-4000-8000-000000000001</td>
+                  <td>ITEM-101</td>
+                  <td class="num mono">100.000</td>
+                  <td><span class="status-pill is-available">available</span></td>
+                </tr>
+                <tr>
+                  <td><strong>LOT-RAW-002</strong></td>
+                  <td class="mono">11111111-0000-4000-8000-000000000002</td>
+                  <td>ITEM-101</td>
+                  <td class="num mono">50.000</td>
+                  <td><span class="status-pill is-hold">hold</span></td>
+                </tr>
+                <tr>
+                  <td><strong>LOT-SPL-004</strong></td>
+                  <td class="mono">11111111-0000-4000-8000-000000000004</td>
+                  <td>ITEM-102</td>
+                  <td class="num mono">60.000</td>
+                  <td><span class="status-pill is-available">available</span></td>
+                </tr>
+                <tr>
+                  <td><strong>LOT-SPL-005</strong></td>
+                  <td class="mono">11111111-0000-4000-8000-000000000005</td>
+                  <td>ITEM-102</td>
+                  <td class="num mono">40.000</td>
+                  <td><span class="status-pill is-available">available</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="panel" id="notes-panel" aria-labelledby="overflow-heading">
+          <div class="panel-head">
+            <h2 id="overflow-heading">Overflow Fixes Applied</h2>
+            <p class="muted">Verified across <code>375px</code>, <code>768px</code>, and <code>1280px</code>.</p>
+          </div>
+          <ul class="check-list">
+            <li><strong><code>min-width: 0</code> on Grid/Flex children</strong> lets <code>.main</code> and cards shrink cleanly inside tracks.</li>
+            <li><strong><code>.table-scroll</code> wrapper</strong> isolates horizontal scrolling to the table on narrow phones.</li>
+            <li><strong>Long UUID wrapping</strong> uses <code>overflow-wrap: anywhere</code> inside compact cards:
+              <code class="uuid-sample">11111111-0000-4000-8000-000000000001</code>
+            </li>
+            <li id="shipments-slot"><strong>Next project step (S3-T24):</strong> Shipments form wired to <code>POST /api/v1/shipments</code>.</li>
+          </ul>
+        </article>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>MFG-CP-03 · W7D3 (S3-T23) Responsive Lab</span>
+      <span>Batch-Nov-2026-15 · Pod 15</span>
+    </footer>
+  </div>
+</body>
+</html>

@@ -71,10 +71,10 @@
               </button>
             </li>
             <li>
-              <span class="nav-link disabled">
-                <i class="bi bi-truck" aria-hidden="true"></i>
-                <span>Shipments <span class="visually-hidden">(planned for Sprint 3)</span></span>
-              </span>
+              <button type="button" id="nav-shipments-btn" class="nav-link" data-shipments-nav="true">
+                <i class="bi bi-truck" aria-hidden="true"></i><span>Shipments</span>
+                <span class="nav-badge" id="nav-shipments-count">-</span>
+              </button>
             </li>
             <li>
               <span class="nav-link disabled">
@@ -140,7 +140,7 @@
             <div>
               <div class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span><span>Manufacturing Operations</span></div>
               <h1 id="overview-heading">Production Overview</h1>
-              <p>Monitor live lots, quality holds, production orders, and finished serials in one place.</p>
+              <p>Monitor live lots, quality holds, production orders, finished serials, and customer shipments in one place.</p>
             </div>
             <div class="heading-actions">
               <span id="live-status-pill" class="workflow-badge">Connecting to API...</span>
@@ -159,13 +159,13 @@
             <div class="hero-content">
               <div class="hero-tag"><i class="bi bi-stars" aria-hidden="true"></i><span>End-to-End Traceability</span></div>
               <h2>Complete visibility.<br><span>Every lot. Every step.</span></h2>
-              <p>Connect goods receipt lots, split genealogy, quality holds and approvals, production orders, and check-digit serial registration.</p>
+              <p>Connect goods receipt lots, split genealogy, quality holds and approvals, production orders, check-digit serials, and customer shipments.</p>
               <div class="d-flex flex-wrap gap-2">
                 <button type="button" class="hero-button" data-view-target="lots" data-status-filter="all">
                   <span>Open Lot Management</span><i class="bi bi-arrow-up-right" aria-hidden="true"></i>
                 </button>
-                <button type="button" class="btn-outline-custom" data-view-target="production-orders">
-                  <i class="bi bi-gear-wide-connected" aria-hidden="true"></i><span>Production Orders</span>
+                <button type="button" class="btn-outline-custom" data-shipments-nav="true">
+                  <i class="bi bi-truck" aria-hidden="true"></i><span>Create Shipment</span>
                 </button>
               </div>
             </div>
@@ -190,8 +190,8 @@
                 <text x="172" y="179" class="svg-sub">Rule R-02</text>
                 <rect x="275" y="82" width="72" height="56" rx="12" class="svg-node"/>
                 <circle cx="292" cy="101" r="5" class="svg-accent-purple"/>
-                <text x="303" y="105" class="svg-title">PO</text>
-                <text x="287" y="124" class="svg-sub">Serials</text>
+                <text x="303" y="105" class="svg-title">SHIP</text>
+                <text x="287" y="124" class="svg-sub">Dispatch</text>
               </svg>
             </div>
           </div>
@@ -250,7 +250,7 @@
               <span class="flow-arrow" aria-hidden="true"><i class="bi bi-arrow-right"></i></span>
               <div class="workflow-step"><div class="step-icon purple" aria-hidden="true"><i class="bi bi-gear-wide-connected"></i></div><h4>Production</h4><p>Create PO &amp; Consume</p></div>
               <span class="flow-arrow" aria-hidden="true"><i class="bi bi-arrow-right"></i></span>
-              <div class="workflow-step"><div class="step-icon teal" aria-hidden="true"><i class="bi bi-upc-scan"></i></div><h4>Serial &amp; Ship</h4><p>Serials Active · Ship Planned</p></div>
+              <div class="workflow-step"><div class="step-icon teal" aria-hidden="true"><i class="bi bi-truck"></i></div><h4>Serial &amp; Ship</h4><p>Serials &amp; Shipments Active</p></div>
             </div>
           </div>
 
@@ -302,10 +302,10 @@
                     <div class="quick-action-body"><strong>Serial Builder &amp; Validator</strong><small>Build &amp; verify mod-10 serials (R-08)</small></div>
                     <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
                   </button>
-                  <button type="button" class="quick-action" data-action="refresh">
-                    <div class="quick-icon green" aria-hidden="true"><i class="bi bi-arrow-clockwise"></i></div>
-                    <div class="quick-action-body"><strong>Refresh Live Data</strong><small>Sync health, lots, and orders</small></div>
-                    <i class="bi bi-arrow-repeat" aria-hidden="true"></i>
+                  <button type="button" id="qa-shipments-btn" class="quick-action" data-shipments-nav="true">
+                    <div class="quick-icon green" aria-hidden="true"><i class="bi bi-truck"></i></div>
+                    <div class="quick-action-body"><strong>Dispatch Shipment</strong><small>Ship lots &amp; serials via POST /api/v1/shipments</small></div>
+                    <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
                   </button>
                 </div>
               </div>
@@ -468,7 +468,6 @@
             </div>
           </div>
 
-          <!-- Create Production Order Card (po_create.js) -->
           <div class="mfg-card mfg-card-positioned">
             <span class="mfg-corner-badge">POST /production-orders</span>
             <h2 id="create-po-heading" class="h5 mb-1">Create Production Order</h2>
@@ -658,7 +657,7 @@
           </div>
         </section>
 
-        <!-- VIEW 5: SERIAL TRACKING (Structured Builder + Separate Validator Grid) -->
+        <!-- VIEW 5: SERIAL TRACKING -->
         <section id="view-serials" class="spa-view" data-view="serials" aria-labelledby="serials-page-heading">
           <div class="page-heading">
             <div>
@@ -687,9 +686,7 @@
             </div>
           </div>
 
-          <!-- 2-Column CSS Grid: Builder (left) | Validator (right) -->
           <div class="mfg-serial-grid mb-4">
-            <!-- LEFT: Structured Serial Builder & Register -->
             <div class="mfg-card mfg-card-positioned mb-0">
               <span class="mfg-corner-badge">Builder · POST</span>
               <h2 class="h5 mb-1">Build &amp; Register Serial</h2>
@@ -706,24 +703,20 @@
                       title="Letters and digits only (e.g., PROD)." aria-describedby="serial-product-help">
                     <div id="serial-product-help" class="form-text">Alphanumeric prefix.</div>
                   </div>
-
                   <div class="col-12 col-sm-4">
                     <label for="serial-date" class="form-label">Production Date <span class="mfg-required" aria-hidden="true">*</span></label>
                     <input type="date" class="form-control" id="serial-date" required aria-describedby="serial-date-help">
                     <div id="serial-date-help" class="form-text">Saved as <code>YYYYMMDD</code>.</div>
                   </div>
-
                   <div class="col-12 col-sm-4">
                     <div class="d-flex justify-content-between align-items-center gap-1 mb-1">
                       <label for="serial-seq" class="form-label mb-0">Sequence <span class="mfg-required" aria-hidden="true">*</span></label>
                       <button type="button" id="serial-suggest-btn" class="mfg-copy-btn">Suggest Next</button>
                     </div>
                     <input type="number" class="form-control font-monospace" id="serial-seq"
-                      required min="0" max="999999" step="1" placeholder="1"
-                      aria-describedby="serial-seq-help">
+                      required min="0" max="999999" step="1" placeholder="1" aria-describedby="serial-seq-help">
                     <div id="serial-seq-help" class="form-text">Auto-padded to 6 digits.</div>
                   </div>
-
                   <div class="col-12">
                     <div class="mfg-serial-preview" aria-live="polite" aria-atomic="true">
                       <span class="mfg-stat-label d-block mb-1">Generated Serial &amp; Checksum</span>
@@ -733,7 +726,6 @@
                       <div id="serial-preview-math" class="small mfg-muted mt-1">Enter sequence to calculate check digit.</div>
                     </div>
                   </div>
-
                   <div class="col-12 col-sm-7">
                     <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
                       <label for="serial-po-id" class="form-label mb-0">Production Order <span class="mfg-required" aria-hidden="true">*</span></label>
@@ -744,7 +736,6 @@
                     </select>
                     <div id="serial-po-info" class="small mfg-muted mt-1" role="status" aria-live="polite"></div>
                   </div>
-
                   <div class="col-12 col-sm-5">
                     <label for="serial-item-id" class="form-label">Item ID <span class="mfg-required" aria-hidden="true">*</span></label>
                     <input type="text" class="form-control" id="serial-item-id" required minlength="2" maxlength="64"
@@ -755,7 +746,6 @@
                     <div id="serial-item-mismatch" class="small mfg-text-err mt-1 d-none" role="status" aria-live="polite"></div>
                   </div>
                 </div>
-
                 <div class="mt-4 d-flex flex-wrap gap-2">
                   <button type="submit" id="serial-submit-btn" class="btn btn-primary">Register Serial</button>
                   <button type="reset" id="serial-clear-btn" class="btn btn-outline-secondary">Clear</button>
@@ -763,29 +753,23 @@
               </form>
             </div>
 
-            <!-- RIGHT: Standalone Serial Validator -->
             <div class="mfg-card mfg-card-positioned mb-0">
               <span class="mfg-corner-badge">Validator · R-08</span>
               <h2 class="h5 mb-1">Verify Serial Validity</h2>
               <p class="small mfg-muted mb-3">Paste any serial to inspect format rules, mod-10 checksum math, and database registration status.</p>
-
               <div class="mb-3">
                 <label for="validator-input" class="form-label">Serial to Check</label>
-                <input type="text" class="form-control font-monospace" id="validator-input"
-                  placeholder="PROD-20261230-000003-0" aria-describedby="validator-help">
+                <input type="text" class="form-control font-monospace" id="validator-input" placeholder="PROD-20261230-000003-0" aria-describedby="validator-help">
                 <div id="validator-help" class="form-text">Checks format, calendar date, 6-digit sequence, and check digit.</div>
               </div>
-
               <div class="d-flex flex-wrap gap-2 mb-3">
                 <button type="button" id="validator-check-btn" class="btn btn-sm btn-primary">Check Serial</button>
                 <button type="button" id="validator-clear-btn" class="btn btn-sm btn-outline-secondary">Clear</button>
               </div>
-
               <div id="validator-result-box" class="d-none">
                 <div id="validator-summary" class="mfg-validator-banner" role="status" aria-live="polite"></div>
                 <ul id="validator-checklist" class="mfg-checklist mt-2"></ul>
                 <div id="validator-db-status" class="small mfg-muted mt-2" role="status" aria-live="polite"></div>
-
                 <div class="d-flex flex-wrap gap-2 mt-3">
                   <button type="button" id="validator-load-btn" class="btn btn-sm btn-outline-secondary d-none">Load into Builder</button>
                   <button type="button" id="validator-test-api-btn" class="btn btn-sm mfg-btn-hold d-none">Test R-08 against API</button>
@@ -795,7 +779,6 @@
             </div>
           </div>
 
-          <!-- Registered Serials Table -->
           <div class="mfg-card mb-0">
             <div class="card-heading">
               <div>
@@ -830,6 +813,132 @@
                 </thead>
                 <tbody id="serials-tbody">
                   <tr><td colspan="6" class="text-center mfg-muted py-3">Loading serials from API...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 6: SHIPMENTS (W7D3 / S3-T24) -->
+        <section id="view-shipments" class="spa-view" data-view="shipments" aria-labelledby="shipments-page-heading">
+          <div class="page-heading">
+            <div>
+              <div class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span><span>FR-01 &amp; FR-03 · Shipments (W7D3 · S3-T24)</span></div>
+              <h1 id="shipments-page-heading">Shipments</h1>
+              <p>Dispatch available lots and produced serials to customers via <code>POST /api/v1/shipments</code> (held lots blocked under <code>R-02</code>).</p>
+            </div>
+            <div class="heading-actions">
+              <button type="button" class="btn-outline-custom" data-serials-nav="true">
+                <i class="bi bi-upc-scan" aria-hidden="true"></i><span>Serial Tracking</span>
+              </button>
+              <button type="button" id="shipments-refresh-btn" class="btn-outline-custom">
+                <i class="bi bi-arrow-clockwise" aria-hidden="true"></i><span>Refresh</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="mfg-card">
+            <h2 class="h5 mb-1">Shipments Overview</h2>
+            <p class="small mfg-muted mb-3">Live totals loaded from <code>GET /api/v1/shipments</code> and <code>GET /api/v1/lots</code>.</p>
+            <div class="mfg-flex-summary" aria-label="Shipments summary counts">
+              <div class="mfg-stat-tile"><span class="mfg-stat-label">Total Shipments</span><strong id="shipments-stat-total" class="mfg-stat-value">-</strong></div>
+              <div class="mfg-stat-tile"><span class="mfg-stat-label">Total Lines</span><strong id="shipments-stat-lines" class="mfg-stat-value">-</strong></div>
+              <div class="mfg-stat-tile"><span class="mfg-stat-label">Unique Customers</span><strong id="shipments-stat-customers" class="mfg-stat-value">-</strong></div>
+              <div class="mfg-stat-tile"><span class="mfg-stat-label">Shippable Lots</span><strong id="shipments-stat-ready-lots" class="mfg-stat-value">-</strong></div>
+            </div>
+          </div>
+
+          <div class="mfg-card mfg-card-positioned">
+            <span class="mfg-corner-badge">POST /api/v1/shipments</span>
+            <h2 class="h5 mb-1">Create Shipment</h2>
+            <p class="small mfg-muted mb-3">Fields marked with <span class="mfg-required" aria-hidden="true">*</span> are required. Leave Ship ID blank to auto-generate (<code>SHIP-XXXXXXXX</code>).</p>
+
+            <div id="shipments-form-alert" class="alert mfg-alert is-hidden" role="status" aria-live="polite" aria-atomic="true" tabindex="-1"></div>
+
+            <form id="shipment-form" class="mfg-form">
+              <div class="row g-3 mb-3">
+                <div class="col-12 col-md-4">
+                  <label for="ship-id-input" class="form-label">Ship ID (optional)</label>
+                  <input type="text" class="form-control font-monospace" id="ship-id-input" name="ship_id"
+                    maxlength="64" pattern="[A-Za-z0-9](?:[A-Za-z0-9_]|-)*" placeholder="SHIP-2026-002"
+                    title="Leave blank to auto-generate, or use letters, digits, hyphens, or underscores."
+                    aria-describedby="ship-id-help">
+                  <div id="ship-id-help" class="form-text">Optional custom shipment key (max 64 chars).</div>
+                </div>
+
+                <div class="col-12 col-md-4">
+                  <label for="ship-customer-input" class="form-label">Customer ID <span class="mfg-required" aria-hidden="true">*</span></label>
+                  <input type="text" class="form-control font-monospace" id="ship-customer-input" name="customer_id"
+                    required minlength="2" maxlength="64" pattern="[A-Za-z0-9](?:[A-Za-z0-9_]|-)*"
+                    placeholder="CUST-1001"
+                    title="2 to 64 characters: letters, digits, hyphens, or underscores."
+                    aria-describedby="ship-customer-help">
+                  <div id="ship-customer-help" class="form-text">Target customer code (e.g., <code>CUST-1001</code>).</div>
+                </div>
+
+                <div class="col-12 col-md-4">
+                  <label for="ship-date-input" class="form-label">Ship Date</label>
+                  <input type="date" class="form-control" id="ship-date-input" name="ship_date" aria-describedby="ship-date-help">
+                  <div id="ship-date-help" class="form-text">Optional ISO date (defaults to today UTC if blank).</div>
+                </div>
+              </div>
+
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                <h3 class="h6 mb-0">Shipment Lines <span class="mfg-required" aria-hidden="true">*</span></h3>
+                <div class="d-flex flex-wrap gap-1">
+                  <button type="button" id="ship-reload-refs-btn" class="mfg-copy-btn">Reload Lots &amp; Serials</button>
+                  <button type="button" id="ship-add-lot-btn" class="btn btn-sm btn-outline-secondary">+ Add Lot Line</button>
+                  <button type="button" id="ship-add-serial-btn" class="btn btn-sm btn-outline-secondary">+ Add Serial Line</button>
+                </div>
+              </div>
+
+              <div id="ship-lines-list" class="mfg-ship-lines-list mb-2"></div>
+
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <span id="ship-lines-summary" class="small fw-semibold mfg-muted" role="status" aria-live="polite"></span>
+              </div>
+
+              <div class="d-flex flex-wrap gap-2">
+                <button type="submit" id="ship-submit-btn" class="btn btn-primary">Create Shipment</button>
+                <button type="reset" id="ship-clear-btn" class="btn btn-outline-secondary">Clear</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="mfg-card mb-0">
+            <div class="card-heading">
+              <div>
+                <h2 class="h5 mb-1">Dispatched Shipments</h2>
+                <p class="small mfg-muted mb-0">Loaded from <code>GET /api/v1/shipments</code> (newest first).</p>
+              </div>
+              <span id="shipments-filter-summary" class="table-tag">-</span>
+            </div>
+
+            <div class="mfg-toolbar mb-3">
+              <div class="mfg-table-search">
+                <label for="shipments-search-input" class="visually-hidden">Search shipments</label>
+                <input type="search" id="shipments-search-input" class="form-control form-control-sm"
+                  placeholder="Search ship ID, customer, lot, serial...">
+              </div>
+            </div>
+
+            <div id="shipments-table-alert" class="alert mfg-alert is-hidden" role="status" aria-live="polite" aria-atomic="true" tabindex="-1"></div>
+            <div id="shipments-copy-status" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></div>
+
+            <div class="table-responsive">
+              <table class="table table-sm table-striped table-hover align-middle mb-0">
+                <caption class="visually-hidden">List of customer shipments and dispatched lot or serial lines</caption>
+                <thead class="mfg-table-head">
+                  <tr>
+                    <th scope="col">Ship ID</th>
+                    <th scope="col">Customer ID</th>
+                    <th scope="col">Ship Date</th>
+                    <th scope="col" class="text-end">Lines</th>
+                    <th scope="col">Dispatched Items</th>
+                  </tr>
+                </thead>
+                <tbody id="shipments-tbody">
+                  <tr><td colspan="5" class="text-center mfg-muted py-3">Loading shipments from API...</td></tr>
                 </tbody>
               </table>
             </div>
@@ -1082,5 +1191,6 @@
   <script src="js/holds.js" defer></script>
   <script src="js/po_create.js" defer></script>
   <script src="js/serials.js" defer></script>
+  <script src="js/shipments.js" defer></script>
 </body>
 </html>
