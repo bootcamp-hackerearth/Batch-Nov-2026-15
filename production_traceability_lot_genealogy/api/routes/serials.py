@@ -1,7 +1,9 @@
+from decimal import Decimal
+
 from flask import Blueprint, jsonify, request
 from sqlalchemy.exc import IntegrityError
 
-from db.models import ProductionOrderModel, SerialModel, db
+from db.models import GenealogyLinkModel, ProductionOrderModel, SerialModel, db
 from traceability.ids import is_non_empty_text
 from traceability.serials.check_digit import validate_serial
 
@@ -27,6 +29,14 @@ def register_serial():
     if not is_non_empty_text(serial_no, 64) or not is_non_empty_text(item_id, 64) or not is_non_empty_text(po_id, 64):
         return jsonify({"error": "Fields 'serial_no', 'item_id', and 'po_id' must be non-empty strings"}), 422
 
+    operation_seq = data.get("operation_seq")
+    if operation_seq is not None and (
+        isinstance(operation_seq, bool)
+        or not isinstance(operation_seq, int)
+        or operation_seq < 1
+    ):
+        return jsonify({"error": "Field 'operation_seq' must be a positive integer or null"}), 422
+
     clean_serial = serial_no.strip()
     clean_item = item_id.strip()
     clean_po = po_id.strip()
@@ -37,9 +47,24 @@ def register_serial():
     if not db.session.get(ProductionOrderModel, clean_po):
         return jsonify({"error": f"Production order {clean_po} not found"}), 404
 
-    serial = SerialModel(serial_no=clean_serial, item_id=clean_item, po_id=clean_po, status="produced")
-    db.session.add(serial)
+    serial = SerialModel(
+        serial_no=clean_serial,
+        item_id=clean_item,
+        po_id=clean_po,
+        status="produced",
+    )
     try:
+        db.session.add(serial)
+        db.session.flush()
+        db.session.add(
+            GenealogyLinkModel(
+                link_type="PRODUCE",
+                po_id=clean_po,
+                operation_seq=operation_seq,
+                serial_no=clean_serial,
+                qty=Decimal("1"),
+            )
+        )
         db.session.commit()
     except IntegrityError:
         db.session.rollback()

@@ -10,13 +10,23 @@ from traceability.ids import is_non_empty_text, is_valid_uuid, new_uuid, normali
 
 po_bp = Blueprint("production_orders", __name__, url_prefix="/api/v1/production-orders")
 
+MAX_NUMERIC_12_3 = Decimal("1000000000")
+QUANTIZE_3DP = Decimal("0.001")
 
-def _is_valid_number(value: object, allow_zero: bool = False) -> bool:
+
+def _parse_numeric_12_3(value: object, allow_zero: bool = False) -> Decimal | None:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
-        return False
+        return None
     if not math.isfinite(value):
-        return False
-    return value >= 0 if allow_zero else value > 0
+        return None
+    if value < 0 if allow_zero else value <= 0:
+        return None
+    dec = Decimal(str(value))
+    if abs(dec) >= MAX_NUMERIC_12_3:
+        return None
+    if dec != dec.quantize(QUANTIZE_3DP):
+        return None
+    return dec
 
 
 @po_bp.route("", methods=["GET"])
@@ -59,19 +69,19 @@ def create_production_order():
     else:
         return jsonify({"error": "Field 'po_id' must be a non-empty string (max 64 chars)"}), 422
 
-    qty_planned = data["qty_planned"]
-    if not _is_valid_number(qty_planned, allow_zero=False):
-        return jsonify({"error": "Field 'qty_planned' must be a number > 0"}), 422
+    qty_planned_dec = _parse_numeric_12_3(data["qty_planned"], allow_zero=False)
+    if qty_planned_dec is None:
+        return jsonify({"error": "Field 'qty_planned' must be a number > 0 with at most 3 decimal places"}), 422
 
-    qty_good = data.get("qty_good", 0)
-    if not _is_valid_number(qty_good, allow_zero=True):
-        return jsonify({"error": "Field 'qty_good' must be a number >= 0"}), 422
+    qty_good_dec = _parse_numeric_12_3(data.get("qty_good", 0), allow_zero=True)
+    if qty_good_dec is None:
+        return jsonify({"error": "Field 'qty_good' must be a number >= 0 with at most 3 decimal places"}), 422
 
     po = ProductionOrderModel(
         po_id=norm_po_id,
         item_id=item_id.strip(),
-        qty_planned=Decimal(str(qty_planned)),
-        qty_good=Decimal(str(qty_good)),
+        qty_planned=qty_planned_dec,
+        qty_good=qty_good_dec,
     )
     try:
         db.session.add(po)
@@ -94,10 +104,10 @@ def update_production_order(po_id: str):
         return jsonify({"error": "Request body must be valid JSON"}), 400
 
     if "qty_good" in data:
-        qty_good = data["qty_good"]
-        if not _is_valid_number(qty_good, allow_zero=True):
-            return jsonify({"error": "Field 'qty_good' must be a number >= 0"}), 422
-        po.qty_good = Decimal(str(qty_good))
+        qty_good_dec = _parse_numeric_12_3(data["qty_good"], allow_zero=True)
+        if qty_good_dec is None:
+            return jsonify({"error": "Field 'qty_good' must be a number >= 0 with at most 3 decimal places"}), 422
+        po.qty_good = qty_good_dec
 
     if data.get("mark_finished") is True and po.finished_at is None:
         po.finished_at = datetime.now(timezone.utc)
@@ -112,17 +122,24 @@ def consume_lot_for_po(po_id: str):
     if not po:
         return jsonify({"error": f"Production order {po_id} not found"}), 404
 
-    data = request.get_json(silent=True) or {}
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({"error": "Request body must be valid JSON"}), 400
+
     lot_id = data.get("lot_id")
     operation_seq = data.get("operation_seq")
-    qty = data.get("qty")
+    qty_dec = _parse_numeric_12_3(data.get("qty"), allow_zero=False)
 
-    if not lot_id or not _is_valid_number(qty, allow_zero=False):
-        return jsonify({"error": "Fields 'lot_id' and positive 'qty' are required"}), 422
+    if lot_id is None or (isinstance(lot_id, str) and not lot_id.strip()) or qty_dec is None:
+        return jsonify({"error": "Fields 'lot_id' and positive 'qty' (max 3 decimals) are required"}), 422
     if not is_valid_uuid(lot_id):
         return jsonify({"error": f"Invalid UUID for lot_id: {lot_id}"}), 400
-    if operation_seq is not None and (isinstance(operation_seq, bool) or not isinstance(operation_seq, int)):
-        return jsonify({"error": "Field 'operation_seq' must be an integer or null"}), 422
+    if operation_seq is not None and (
+        isinstance(operation_seq, bool)
+        or not isinstance(operation_seq, int)
+        or operation_seq < 1
+    ):
+        return jsonify({"error": "Field 'operation_seq' must be a positive integer or null"}), 422
 
     norm_lot_id = normalize_uuid(lot_id, "lot_id")
     lot = db.session.get(LotModel, norm_lot_id)
@@ -133,7 +150,6 @@ def consume_lot_for_po(po_id: str):
     if lot.status == "consumed":
         return jsonify({"error": f"Lot {norm_lot_id} is already consumed"}), 409
 
-    qty_dec = Decimal(str(qty))
     avail_dec = Decimal(str(lot.quantity))
     if avail_dec < qty_dec:
         return jsonify({"error": "Consumption qty exceeds available lot quantity"}), 422
@@ -150,6 +166,11 @@ def consume_lot_for_po(po_id: str):
         operation_seq=operation_seq,
         qty=qty_dec,
     )
-    db.session.add(link)
-    db.session.commit()
+    try:
+        db.session.add(link)
+        db.session.commit()
+    except IntegrityError:
+        db.session.rollback()
+        return jsonify({"error": "Failed to record consumption link"}), 409
+
     return jsonify({"link_id": link.link_id}), 201

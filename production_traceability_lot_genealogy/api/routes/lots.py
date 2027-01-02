@@ -11,14 +11,23 @@ from traceability.ids import is_non_empty_text, is_valid_uuid, normalize_uuid
 lots_bp = Blueprint("lots", __name__, url_prefix="/api/v1/lots")
 
 ALLOWED_STATUSES = {"available", "hold", "released", "consumed"}
+MAX_NUMERIC_12_3 = Decimal("1000000000")
+QUANTIZE_3DP = Decimal("0.001")
 
 
-def _is_valid_number(value: object, allow_zero: bool = False) -> bool:
+def _parse_numeric_12_3(value: object, allow_zero: bool = False) -> Decimal | None:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
-        return False
+        return None
     if not math.isfinite(value):
-        return False
-    return value >= 0 if allow_zero else value > 0
+        return None
+    if value < 0 if allow_zero else value <= 0:
+        return None
+    dec = Decimal(str(value))
+    if abs(dec) >= MAX_NUMERIC_12_3:
+        return None
+    if dec != dec.quantize(QUANTIZE_3DP):
+        return None
+    return dec
 
 
 @lots_bp.route("", methods=["GET"])
@@ -26,6 +35,8 @@ def list_lots():
     status = request.args.get("status")
     query = LotModel.query
     if status:
+        if status not in ALLOWED_STATUSES:
+            return jsonify({"error": f"Invalid status '{status}'"}), 422
         query = query.filter_by(status=status)
 
     lots = query.order_by(LotModel.received_at.asc(), LotModel.lot_id.asc()).all()
@@ -76,8 +87,9 @@ def create_lot():
     if status not in ALLOWED_STATUSES:
         return jsonify({"error": f"Invalid status '{status}'"}), 422
 
-    if not _is_valid_number(data["quantity"], allow_zero=True):
-        return jsonify({"error": "Field 'quantity' must be a number >= 0 (R-01)"}), 422
+    quantity_dec = _parse_numeric_12_3(data["quantity"], allow_zero=True)
+    if quantity_dec is None:
+        return jsonify({"error": "Field 'quantity' must be a number >= 0 with at most 3 decimal places (R-01)"}), 422
 
     norm_item = item_id.strip()
     norm_lot_no = lot_number.strip()
@@ -98,7 +110,7 @@ def create_lot():
     lot = LotModel(
         item_id=norm_item,
         lot_number=norm_lot_no,
-        quantity=Decimal(str(data["quantity"])),
+        quantity=quantity_dec,
         unit=unit.strip(),
         status=status,
         supplier_id=norm_supplier,
@@ -137,13 +149,15 @@ def update_lot_status(lot_id: str):
             return jsonify({"error": f"Invalid status '{new_status}'"}), 422
         if lot.status == "consumed" and new_status == "hold":
             return jsonify({"error": "Cannot place a consumed lot on hold"}), 409
+        if lot.status == "hold" and new_status == "consumed":
+            return jsonify({"error": "Cannot transition a held lot directly to consumed (R-02)"}), 409
         lot.status = new_status
 
     if "quantity" in data:
-        qty = data["quantity"]
-        if not _is_valid_number(qty, allow_zero=True):
-            return jsonify({"error": "Field 'quantity' must be a number >= 0 (R-01)"}), 422
-        lot.quantity = Decimal(str(qty))
+        qty_dec = _parse_numeric_12_3(data["quantity"], allow_zero=True)
+        if qty_dec is None:
+            return jsonify({"error": "Field 'quantity' must be a number >= 0 with at most 3 decimal places (R-01)"}), 422
+        lot.quantity = qty_dec
 
     db.session.commit()
     return jsonify(lot.to_dict()), 200
@@ -158,32 +172,52 @@ def split_lot_route(lot_id: str):
     parent = db.session.get(LotModel, norm_id)
     if not parent:
         return jsonify({"error": f"Lot {norm_id} not found"}), 404
+
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({"error": "Request body must be valid JSON"}), 400
+
     if parent.status == "hold":
         return jsonify({"error": "Cannot split a lot that is on hold"}), 409
     if parent.status == "consumed":
         return jsonify({"error": "Cannot split a consumed lot"}), 409
 
-    data = request.get_json(silent=True) or {}
     parts = data.get("parts")
     if not isinstance(parts, list) or len(parts) < 2:
         return jsonify({"error": "Field 'parts' must be a list of at least 2 quantities"}), 422
 
     quantities = []
-    for part in parts:
+    child_lot_numbers = []
+    for idx, part in enumerate(parts, start=1):
         qty = part.get("quantity") if isinstance(part, dict) else None
-        if not _is_valid_number(qty, allow_zero=False):
-            return jsonify({"error": "Each part requires a positive 'quantity'"}), 422
-        quantities.append(Decimal(str(qty)))
+        qty_dec = _parse_numeric_12_3(qty, allow_zero=False)
+        if qty_dec is None:
+            return jsonify({"error": "Each part requires a positive 'quantity' with at most 3 decimal places"}), 422
+        child_lot_no = f"{parent.lot_number}-S{idx}"
+        if len(child_lot_no) > 64:
+            return jsonify({"error": f"Generated child lot_number '{child_lot_no}' exceeds 64 characters"}), 422
+        quantities.append(qty_dec)
+        child_lot_numbers.append(child_lot_no)
 
     if sum(quantities) != Decimal(str(parent.quantity)):
         return jsonify({"error": "Sum of split parts must equal parent lot quantity"}), 422
 
+    # SQL UNIQUE treats NULL != NULL, so check nullable supplier_id collisions explicitly (R-03)
+    if parent.supplier_id is None:
+        existing_child = LotModel.query.filter(
+            LotModel.item_id == parent.item_id,
+            LotModel.supplier_id.is_(None),
+            LotModel.lot_number.in_(child_lot_numbers),
+        ).first()
+        if existing_child:
+            return jsonify({"error": "Split child lot_number collides with an existing lot (R-03)"}), 409
+
     child_lot_ids = []
     try:
-        for idx, qty in enumerate(quantities, start=1):
+        for child_lot_no, qty in zip(child_lot_numbers, quantities):
             child = LotModel(
                 item_id=parent.item_id,
-                lot_number=f"{parent.lot_number}-S{idx}",
+                lot_number=child_lot_no,
                 quantity=qty,
                 unit=parent.unit,
                 status="available",
@@ -222,10 +256,14 @@ def hold_lot_route(lot_id: str):
     lot = db.session.get(LotModel, norm_id)
     if not lot:
         return jsonify({"error": f"Lot {norm_id} not found"}), 404
+
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({"error": "Request body must be valid JSON"}), 400
+
     if lot.status == "consumed":
         return jsonify({"error": "Cannot place a consumed lot on hold"}), 409
 
-    data = request.get_json(silent=True) or {}
     reason = data.get("reason")
     if not is_non_empty_text(reason, 255):
         return jsonify({"error": "Field 'reason' is required"}), 422
@@ -246,10 +284,14 @@ def release_lot_route(lot_id: str):
     lot = db.session.get(LotModel, norm_id)
     if not lot:
         return jsonify({"error": f"Lot {norm_id} not found"}), 404
+
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({"error": "Request body must be valid JSON"}), 400
+
     if lot.status != "hold":
         return jsonify({"error": "Lot is not currently on hold"}), 409
 
-    data = request.get_json(silent=True) or {}
     approval_ref = data.get("quality_approval_ref")
     if not is_non_empty_text(approval_ref, 100):
         return jsonify({"error": "Field 'quality_approval_ref' is required"}), 422

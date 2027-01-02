@@ -26,7 +26,7 @@ def place_hold():
 
     lot_id = data.get("lot_id")
     reason = data.get("reason")
-    if lot_id is None or not is_non_empty_text(reason, 255):
+    if lot_id is None or (isinstance(lot_id, str) and not lot_id.strip()) or not is_non_empty_text(reason, 255):
         return jsonify({"error": "Fields 'lot_id' and 'reason' are required"}), 422
     if not is_valid_uuid(lot_id):
         return jsonify({"error": f"Invalid UUID for lot_id: {lot_id}"}), 400
@@ -57,7 +57,10 @@ def release_hold(hold_id: str):
     if hold.released_at is not None:
         return jsonify({"error": "Hold is already released"}), 409
 
-    data = request.get_json(silent=True) or {}
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({"error": "Request body must be valid JSON"}), 400
+
     released_by = data.get("released_by")
     if not is_non_empty_text(released_by, 100):
         return jsonify({"error": "Field 'released_by' is required"}), 422
