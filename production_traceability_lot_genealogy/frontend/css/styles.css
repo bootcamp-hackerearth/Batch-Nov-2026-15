@@ -1638,3 +1638,106 @@ textarea.form-control::placeholder {
 #serials-table-alert {
   scroll-margin-top: calc(var(--mfg-header-height) + 1.25rem);
 }
+
+/* Create PO + Serial Builder/Validator 2-column CSS Grid */
+#po-form-alert,
+#serials-form-alert,
+#serials-table-alert,
+#validator-api-alert {
+  scroll-margin-top: calc(var(--mfg-header-height) + 1.25rem);
+}
+
+.mfg-serial-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.mfg-serial-preview {
+  padding: 0.85rem 1rem;
+  background-color: var(--mfg-bg);
+  border: 1px dashed var(--mfg-border-strong);
+  border-radius: 0.625rem;
+}
+
+.mfg-serial-preview-value {
+  font-family: var(--mfg-font-mono);
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--mfg-text);
+  word-break: break-all;
+}
+
+.mfg-checksum-pill {
+  display: inline-block;
+  margin-left: 0.15rem;
+  padding: 0.05rem 0.45rem;
+  border-radius: 0.375rem;
+  background-color: var(--mfg-primary);
+  color: var(--mfg-primary-ink);
+  font-weight: 800;
+}
+
+.mfg-validator-banner {
+  padding: 0.65rem 0.85rem;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.mfg-validator-banner.is-pass {
+  background-color: var(--mfg-success-bg);
+  color: var(--mfg-success);
+  border: 1px solid var(--mfg-success);
+}
+
+.mfg-validator-banner.is-fail {
+  background-color: var(--mfg-danger-bg);
+  color: var(--mfg-danger);
+  border: 1px solid var(--mfg-danger);
+}
+
+.mfg-checklist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.mfg-check-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 0.55rem 0.7rem;
+  background-color: var(--mfg-bg);
+  border: 1px solid var(--mfg-border);
+  border-radius: 0.5rem;
+}
+
+.mfg-check-pill {
+  flex-shrink: 0;
+  font-size: 0.75rem;
+  font-weight: 800;
+  padding: 0.12rem 0.42rem;
+  border-radius: 0.35rem;
+  letter-spacing: 0.03em;
+}
+
+.mfg-check-pill.is-ok {
+  background-color: var(--mfg-success-bg);
+  color: var(--mfg-success);
+}
+
+.mfg-check-pill.is-err {
+  background-color: var(--mfg-danger-bg);
+  color: var(--mfg-danger);
+}
+
+@media (max-width: 991px) {
+  .mfg-serial-grid {
+    grid-template-columns: 1fr;
+  }
+}

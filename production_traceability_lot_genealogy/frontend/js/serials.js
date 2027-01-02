@@ -19,19 +19,35 @@
   const statShippedEl = document.getElementById("serials-stat-shipped");
   const statOtherEl = document.getElementById("serials-stat-other");
 
-  // Registration form (POST /api/v1/serials)
+  // Builder form (POST /api/v1/serials)
   const formAlert = document.getElementById("serials-form-alert");
   const form = document.getElementById("serial-form");
-  const serialNoInput = document.getElementById("serial-no");
-  const calcBtn = document.getElementById("serial-calc-btn");
+  const productCodeInput = document.getElementById("serial-product-code");
+  const dateInput = document.getElementById("serial-date");
+  const seqInput = document.getElementById("serial-seq");
   const suggestBtn = document.getElementById("serial-suggest-btn");
-  const checkStatusEl = document.getElementById("serial-check-status");
+  const previewPrefixEl = document.getElementById("serial-preview-prefix");
+  const previewCheckEl = document.getElementById("serial-preview-check");
+  const previewMathEl = document.getElementById("serial-preview-math");
   const poSelect = document.getElementById("serial-po-id");
   const reloadPosBtn = document.getElementById("serial-reload-pos-btn");
   const poInfoEl = document.getElementById("serial-po-info");
   const itemIdInput = document.getElementById("serial-item-id");
+  const itemMismatchEl = document.getElementById("serial-item-mismatch");
   const submitBtn = document.getElementById("serial-submit-btn");
   const clearBtn = document.getElementById("serial-clear-btn");
+
+  // Standalone Validator Panel
+  const validatorInput = document.getElementById("validator-input");
+  const validatorCheckBtn = document.getElementById("validator-check-btn");
+  const validatorClearBtn = document.getElementById("validator-clear-btn");
+  const validatorResultBox = document.getElementById("validator-result-box");
+  const validatorSummaryEl = document.getElementById("validator-summary");
+  const validatorChecklistEl = document.getElementById("validator-checklist");
+  const validatorDbStatusEl = document.getElementById("validator-db-status");
+  const validatorLoadBtn = document.getElementById("validator-load-btn");
+  const validatorTestApiBtn = document.getElementById("validator-test-api-btn");
+  const validatorApiAlert = document.getElementById("validator-api-alert");
 
   // List, filter & search
   const filterBtns = Array.from(
@@ -44,20 +60,33 @@
   const tbody = document.getElementById("serials-tbody");
 
   let serialsCache = [];
+  const serialsByNo = new Map();
   let ordersCache = [];
   const ordersMap = new Map();
   let currentFilter = "all";
   let currentSearch = "";
+  let lastValidatedParts = null;
 
   // =========================================================
-  // CHECK-DIGIT HELPERS (mirrors traceability/serials/check_digit.py)
+  // CHECK-DIGIT & DATE HELPERS (mirrors check_digit.py)
   // =========================================================
 
-  function calculateCheckDigit(prefix) {
-    const digits = String(prefix ?? "").match(/\d/g);
-    if (!digits || !digits.length) return null;
-    const sum = digits.reduce((acc, ch) => acc + Number(ch), 0);
-    return sum % 10;
+  function getTodayIso() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, "0");
+    const d = String(now.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+  }
+
+  function isoToCompact(isoDate) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(isoDate || ""))) return "";
+    return isoDate.replace(/-/g, "");
+  }
+
+  function compactToIso(yyyymmdd) {
+    if (!/^\d{8}$/.test(String(yyyymmdd || ""))) return "";
+    return `${yyyymmdd.slice(0, 4)}-${yyyymmdd.slice(4, 6)}-${yyyymmdd.slice(6, 8)}`;
   }
 
   function isValidCalendarDate(yyyymmdd) {
@@ -74,108 +103,263 @@
     );
   }
 
-  function inspectSerial(rawValue) {
-    const value = String(rawValue ?? "").trim();
-    if (!value) return { state: "empty", message: "" };
-    if (value.length > 64) {
-      return { state: "err", message: "Serial number exceeds 64 characters." };
-    }
-
-    const parts = value.split("-");
-    if (parts.length === 3) {
-      const [prod, dateStr, seq] = parts;
-      if (/^[A-Za-z0-9]+$/.test(prod) && isValidCalendarDate(dateStr) && /^\d{6}$/.test(seq)) {
-        const prefix = `${prod}-${dateStr}-${seq}`;
-        const cd = calculateCheckDigit(prefix);
-        return {
-          state: "incomplete",
-          expected: cd,
-          message: `Missing check digit. Click "Compute Check Digit" to append -${cd}.`,
-        };
-      }
-      return {
-        state: "err",
-        message: "Format must be PRODUCT-YYYYMMDD-NNNNNN-C (real date, 6-digit sequence).",
-      };
-    }
-
-    if (parts.length !== 4) {
-      return {
-        state: "err",
-        message: "Expected 4 hyphen-separated parts: PRODUCT-YYYYMMDD-NNNNNN-C.",
-      };
-    }
-
-    const [prod, dateStr, seq, check] = parts;
-    if (!/^[A-Za-z0-9]+$/.test(prod)) {
-      return { state: "err", message: "Product code must contain letters and digits only." };
-    }
-    if (!isValidCalendarDate(dateStr)) {
-      return { state: "err", message: `Invalid calendar date "${dateStr}" (expected YYYYMMDD).` };
-    }
-    if (!/^\d{6}$/.test(seq)) {
-      return { state: "err", message: "Sequence number must be exactly 6 digits (e.g., 000001)." };
-    }
-    if (!/^\d$/.test(check)) {
-      return { state: "err", message: "Check digit must be a single digit (0–9)." };
-    }
-
-    const prefix = `${prod}-${dateStr}-${seq}`;
-    const expected = calculateCheckDigit(prefix);
-    if (Number(check) === expected) {
-      return {
-        state: "ok",
-        expected,
-        message: `Valid mod-10 check digit (-${expected}). Ready to submit.`,
-      };
-    }
+  function computeChecksumDetails(prefix) {
+    const digits = String(prefix ?? "").match(/\d/g) || [];
+    if (!digits.length) return null;
+    const sum = digits.reduce((acc, ch) => acc + Number(ch), 0);
     return {
-      state: "err",
-      expected,
-      message: `Check digit mismatch: entered ${check}, expected ${expected}. Flask will return HTTP 422 (R-08).`,
+      digitsStr: digits.join(""),
+      sum,
+      checkDigit: sum % 10,
     };
   }
 
-  function updateCheckStatus() {
-    const info = inspectSerial(serialNoInput.value);
-    if (info.state === "empty") {
-      checkStatusEl.className = "small fw-semibold mfg-muted mt-1";
-      checkStatusEl.textContent = "";
-    } else if (info.state === "ok") {
-      checkStatusEl.className = "small fw-semibold mfg-text-ok mt-1";
-      checkStatusEl.textContent = info.message;
-    } else if (info.state === "incomplete") {
-      checkStatusEl.className = "small fw-semibold mfg-muted mt-1";
-      checkStatusEl.textContent = info.message;
-    } else {
-      checkStatusEl.className = "small fw-semibold mfg-text-err mt-1";
-      checkStatusEl.textContent = info.message;
+  function inspectSerialDetailed(rawValue) {
+    const value = String(rawValue ?? "").trim();
+    if (!value) return { empty: true, valid: false, value: "", checks: [] };
+
+    const tooLong = value.length > 64;
+    const parts = value.split("-");
+    const has4Parts = parts.length === 4;
+    const [prod = "", dateStr = "", seq = "", check = ""] = parts;
+
+    const prodOk = has4Parts && /^[A-Za-z0-9]+$/.test(prod);
+    const dateOk = has4Parts && isValidCalendarDate(dateStr);
+    const seqOk = has4Parts && /^\d{6}$/.test(seq);
+    const prefixOk = !tooLong && prodOk && dateOk && seqOk;
+
+    let checkOk = false;
+    let expected = null;
+    let mathText = "Enter a valid product, date, and 6-digit sequence first.";
+
+    if (prefixOk) {
+      const details = computeChecksumDetails(`${prod}-${dateStr}-${seq}`);
+      expected = details.checkDigit;
+      const singleDigit = /^\d$/.test(check);
+      checkOk = singleDigit && Number(check) === expected;
+      mathText = singleDigit
+        ? `Entered ${check}, expected ${expected} (sum of "${details.digitsStr}" = ${details.sum}; ${details.sum} mod 10 = ${expected})`
+        : `Must be a single digit 0–9 (expected ${expected})`;
     }
+
+    const checks = [
+      {
+        label: "Length & structure",
+        ok: !tooLong && has4Parts,
+        detail: tooLong
+          ? `${value.length} chars (max 64)`
+          : has4Parts
+            ? "4 hyphen-separated parts"
+            : `Found ${parts.length} part(s); expected 4 (PRODUCT-YYYYMMDD-NNNNNN-C)`,
+      },
+      {
+        label: "Product code",
+        ok: prodOk,
+        detail: prodOk ? `"${prod}" (alphanumeric)` : has4Parts ? `"${prod || "(empty)"}" must be letters/digits only` : "Missing",
+      },
+      {
+        label: "Production date",
+        ok: dateOk,
+        detail: dateOk ? `${compactToIso(dateStr)} (valid calendar date)` : has4Parts ? `"${dateStr || "(empty)"}" is not a valid YYYYMMDD date` : "Missing",
+      },
+      {
+        label: "Sequence number",
+        ok: seqOk,
+        detail: seqOk ? `${seq} (6 digits)` : has4Parts ? `"${seq || "(empty)"}" must be exactly 6 digits` : "Missing",
+      },
+      {
+        label: "Mod-10 check digit (R-08)",
+        ok: checkOk,
+        detail: mathText,
+      },
+    ];
+
+    const valid = !tooLong && has4Parts && prodOk && dateOk && seqOk && checkOk;
+    return {
+      empty: false,
+      valid,
+      value,
+      expected,
+      prefixOk,
+      parts: prefixOk ? { prod, dateStr, seq, check } : null,
+      checks,
+    };
   }
 
-  function getTodayCompact() {
-    const now = new Date();
-    const y = now.getFullYear();
-    const m = String(now.getMonth() + 1).padStart(2, "0");
-    const d = String(now.getDate()).padStart(2, "0");
-    return `${y}${m}${d}`;
+  // =========================================================
+  // BUILDER PREVIEW (LEFT PANEL)
+  // =========================================================
+
+  function getBuilderState() {
+    const prod = productCodeInput.value.trim().toUpperCase();
+    const compactDate = isoToCompact(dateInput.value);
+    const seqRaw = seqInput.value.trim();
+
+    if (!prod || !/^[A-Za-z0-9]+$/.test(prod)) {
+      return { ready: false, reason: "Enter an alphanumeric Product Code (e.g., PROD)." };
+    }
+    if (!compactDate || !isValidCalendarDate(compactDate)) {
+      return { ready: false, reason: "Choose a valid Production Date." };
+    }
+    if (!/^\d+$/.test(seqRaw)) {
+      return { ready: false, reason: "Enter a Sequence Number (0 to 999999)." };
+    }
+    const seqNum = Number(seqRaw);
+    if (!Number.isInteger(seqNum) || seqNum < 0 || seqNum > 999999) {
+      return { ready: false, reason: "Sequence Number must be between 0 and 999999." };
+    }
+
+    const paddedSeq = String(seqNum).padStart(6, "0");
+    const prefix = `${prod}-${compactDate}-${paddedSeq}`;
+    if (prefix.length + 2 > 64) {
+      return { ready: false, reason: "Combined serial exceeds the 64-character limit." };
+    }
+
+    const details = computeChecksumDetails(prefix);
+    return {
+      ready: true,
+      prod,
+      compactDate,
+      paddedSeq,
+      prefix,
+      checkDigit: details.checkDigit,
+      fullSerial: `${prefix}-${details.checkDigit}`,
+      digitsStr: details.digitsStr,
+      sum: details.sum,
+    };
   }
 
-  function suggestNextSerial() {
+  function updateBuilderPreview() {
+    const state = getBuilderState();
+    if (!state.ready) {
+      previewPrefixEl.textContent = "PRODUCT-YYYYMMDD-NNNNNN-";
+      previewCheckEl.textContent = "?";
+      previewMathEl.className = "small mfg-muted mt-1";
+      previewMathEl.textContent = state.reason;
+      return;
+    }
+
+    previewPrefixEl.textContent = `${state.prefix}-`;
+    previewCheckEl.textContent = String(state.checkDigit);
+    previewMathEl.className = "small mfg-text-ok fw-semibold mt-1";
+    previewMathEl.textContent =
+      `Digits "${state.digitsStr}" → sum = ${state.sum} → ${state.sum} mod 10 = ${state.checkDigit}`;
+  }
+
+  function suggestNextForBuilder() {
+    if (!productCodeInput.value.trim()) productCodeInput.value = "PROD";
+    const prod = productCodeInput.value.trim().toUpperCase();
+    productCodeInput.value = prod;
+
+    if (!dateInput.value) dateInput.value = getTodayIso();
+    const compactDate = isoToCompact(dateInput.value);
+
     let maxSeq = 0;
+    let foundAny = false;
     for (const s of serialsCache) {
       const parts = String(s?.serial_no || "").split("-");
-      if (parts.length === 4 && /^\d{6}$/.test(parts[2])) {
+      if (
+        parts.length === 4 &&
+        parts[0].toUpperCase() === prod &&
+        parts[1] === compactDate &&
+        /^\d{6}$/.test(parts[2])
+      ) {
         const n = Number(parts[2]);
-        if (n > maxSeq) maxSeq = n;
+        if (!foundAny || n > maxSeq) {
+          maxSeq = n;
+          foundAny = true;
+        }
       }
     }
-    const nextSeq = String(maxSeq + 1).padStart(6, "0");
-    const prefix = `PROD-${getTodayCompact()}-${nextSeq}`;
-    const cd = calculateCheckDigit(prefix);
-    serialNoInput.value = `${prefix}-${cd}`;
-    updateCheckStatus();
-    serialNoInput.focus();
+
+    const nextSeq = foundAny ? maxSeq + 1 : 1;
+    if (nextSeq > 999999) {
+      showAlert(formAlert, "warning", "Sequence limit (999999) reached for this product and date.", true);
+      return;
+    }
+    seqInput.value = String(nextSeq);
+    updateBuilderPreview();
+    seqInput.focus();
+  }
+
+  function updateItemMismatchHint() {
+    const po = ordersMap.get(poSelect.value);
+    const typedItem = itemIdInput.value.trim();
+    if (po && typedItem && typedItem !== po.item_id) {
+      itemMismatchEl.textContent = `Note: selected PO outputs ${po.item_id} (backend still accepts "${typedItem}").`;
+      itemMismatchEl.classList.remove("d-none");
+    } else {
+      itemMismatchEl.textContent = "";
+      itemMismatchEl.classList.add("d-none");
+    }
+  }
+
+  // =========================================================
+  // STANDALONE VALIDATOR PANEL (RIGHT PANEL)
+  // =========================================================
+
+  function renderValidatorResult() {
+    hideAlert(validatorApiAlert);
+    const result = inspectSerialDetailed(validatorInput.value);
+
+    if (result.empty) {
+      validatorResultBox.classList.add("d-none");
+      lastValidatedParts = null;
+      return;
+    }
+
+    validatorResultBox.classList.remove("d-none");
+    validatorSummaryEl.className = result.valid
+      ? "mfg-validator-banner is-pass"
+      : "mfg-validator-banner is-fail";
+    validatorSummaryEl.textContent = result.valid
+      ? `Valid serial format & check digit (${result.value}).`
+      : `Invalid serial — failed validation (Flask returns HTTP 422 under R-08).`;
+
+    validatorChecklistEl.textContent = "";
+    for (const item of result.checks) {
+      const li = document.createElement("li");
+      li.className = "mfg-check-item";
+
+      const badge = document.createElement("span");
+      badge.className = item.ok ? "mfg-check-pill is-ok" : "mfg-check-pill is-err";
+      badge.textContent = item.ok ? "PASS" : "FAIL";
+
+      const body = document.createElement("div");
+      const title = document.createElement("strong");
+      title.className = "d-block small";
+      title.textContent = item.label;
+      const detail = document.createElement("span");
+      detail.className = "small mfg-muted";
+      detail.textContent = item.detail;
+
+      body.appendChild(title);
+      body.appendChild(detail);
+      li.appendChild(badge);
+      li.appendChild(body);
+      validatorChecklistEl.appendChild(li);
+    }
+
+    // Check against loaded DB serials
+    const existing = serialsByNo.get(result.value);
+    if (existing) {
+      validatorDbStatusEl.className = "small fw-semibold mfg-text-ok mt-2";
+      validatorDbStatusEl.textContent =
+        `Database: Registered — PO ${existing.po_id}, Item ${existing.item_id}, Status "${existing.status}" (${formatDate(existing.produced_at)}).`;
+    } else if (result.valid) {
+      validatorDbStatusEl.className = "small mfg-muted mt-2";
+      validatorDbStatusEl.textContent = "Database: Valid serial, not registered yet.";
+    } else {
+      validatorDbStatusEl.className = "small mfg-muted mt-2";
+      validatorDbStatusEl.textContent = "Database: Not found.";
+    }
+
+    // Load into Builder (enabled whenever product/date/sequence are valid)
+    lastValidatedParts = result.parts;
+    validatorLoadBtn.classList.toggle("d-none", !result.parts || Boolean(existing));
+
+    // Safe T-07 API rejection test button (ONLY enabled when invalid!)
+    validatorTestApiBtn.classList.toggle("d-none", result.valid);
   }
 
   // =========================================================
@@ -323,10 +507,10 @@
   }
 
   function updateSelectedPoInfo() {
-    const poId = poSelect.value;
-    const po = poId ? ordersMap.get(poId) : null;
+    const po = ordersMap.get(poSelect.value);
     if (!po) {
       poInfoEl.textContent = "";
+      updateItemMismatchHint();
       return;
     }
     const statusLabel = po.finished_at ? "finished" : "open";
@@ -334,6 +518,7 @@
     if (!itemIdInput.value.trim() && po.item_id) {
       itemIdInput.value = po.item_id;
     }
+    updateItemMismatchHint();
   }
 
   function populatePoSelect(preservePoId = "") {
@@ -362,8 +547,7 @@
     }
 
     poSelect.disabled = false;
-    poSelect.value =
-      preservePoId && ordersMap.has(preservePoId) ? preservePoId : "";
+    poSelect.value = preservePoId && ordersMap.has(preservePoId) ? preservePoId : "";
     updateSelectedPoInfo();
   }
 
@@ -397,7 +581,7 @@
     filterSummaryEl.textContent = `${filtered.length} of ${serialsCache.length}`;
 
     if (!serialsCache.length) {
-      renderEmptyRow("No serials registered yet. Use the form above to register the first serial.");
+      renderEmptyRow("No serials registered yet. Use the builder above to register the first serial.");
       return;
     }
     if (!filtered.length) {
@@ -409,10 +593,9 @@
     for (const serial of filtered) {
       const tr = document.createElement("tr");
 
-      // Serial No + Copy button
       const serialTd = document.createElement("td");
       const wrap = document.createElement("div");
-      wrap.className = "d-flex align-items-center gap-2";
+      wrap.className = "d-flex flex-wrap align-items-center gap-2";
 
       const codeSpan = document.createElement("span");
       codeSpan.className = "font-monospace small fw-semibold";
@@ -437,8 +620,20 @@
         }
       });
 
+      const verifyBtn = document.createElement("button");
+      verifyBtn.type = "button";
+      verifyBtn.className = "mfg-copy-btn";
+      verifyBtn.textContent = "Verify";
+      verifyBtn.setAttribute("aria-label", `Inspect serial ${serial.serial_no} in validator`);
+      verifyBtn.addEventListener("click", () => {
+        validatorInput.value = serial.serial_no;
+        renderValidatorResult();
+        validatorInput.focus();
+      });
+
       wrap.appendChild(codeSpan);
       wrap.appendChild(copyBtn);
+      wrap.appendChild(verifyBtn);
       serialTd.appendChild(wrap);
       tr.appendChild(serialTd);
 
@@ -453,13 +648,12 @@
       tr.appendChild(statusTd);
 
       const checkTd = document.createElement("td");
-      const checkInfo = inspectSerial(serial.serial_no);
+      const checkInfo = inspectSerialDetailed(serial.serial_no);
       const checkBadge = document.createElement("span");
-      checkBadge.className =
-        checkInfo.state === "ok"
-          ? "status-badge mfg-badge-available"
-          : "status-badge mfg-badge-hold";
-      checkBadge.textContent = checkInfo.state === "ok" ? "valid" : "invalid";
+      checkBadge.className = checkInfo.valid
+        ? "status-badge mfg-badge-available"
+        : "status-badge mfg-badge-hold";
+      checkBadge.textContent = checkInfo.valid ? "valid" : "invalid";
       checkTd.appendChild(checkBadge);
       tr.appendChild(checkTd);
 
@@ -506,10 +700,16 @@
 
     if (serialsSettled.status === "fulfilled") {
       serialsCache = serialsSettled.value;
+      serialsByNo.clear();
+      for (const s of serialsCache) {
+        if (s && s.serial_no) serialsByNo.set(s.serial_no, s);
+      }
       updateSummaryStats();
       renderSerials();
+      if (validatorInput.value.trim()) renderValidatorResult();
     } else {
       serialsCache = [];
+      serialsByNo.clear();
       updateSummaryStats();
       renderEmptyRow("Could not load serials.");
       errors.push(`serials (${serialsSettled.reason.message})`);
@@ -537,61 +737,41 @@
     el.addEventListener("click", () => activateSerialsView({ updateHash: true }));
   });
 
+  // Sync PO dropdown automatically whenever po_create.js creates a new PO
+  document.addEventListener("mfg:orders-updated", (event) => {
+    const newPoId = event?.detail?.po_id || poSelect.value;
+    loadSerialsData({ clearAlerts: false, preservePoId: newPoId });
+  });
+
   serialsRefreshBtn.addEventListener("click", () => loadSerialsData({ clearAlerts: true }));
   reloadPosBtn.addEventListener("click", () => loadSerialsData({ clearAlerts: false, preservePoId: poSelect.value }));
 
-  serialNoInput.addEventListener("input", updateCheckStatus);
-  poSelect.addEventListener("change", updateSelectedPoInfo);
-
-  calcBtn.addEventListener("click", () => {
-    hideAlert(formAlert);
-    const raw = serialNoInput.value.trim();
-    const parts = raw.split("-");
-    if (parts.length === 3 || parts.length === 4) {
-      const [prod, dateStr, seq] = parts;
-      if (/^[A-Za-z0-9]+$/.test(prod) && isValidCalendarDate(dateStr) && /^\d{6}$/.test(seq)) {
-        const prefix = `${prod}-${dateStr}-${seq}`;
-        const cd = calculateCheckDigit(prefix);
-        serialNoInput.value = `${prefix}-${cd}`;
-        updateCheckStatus();
-        serialNoInput.focus();
-        return;
-      }
+  productCodeInput.addEventListener("input", () => {
+    const upper = productCodeInput.value.toUpperCase();
+    if (productCodeInput.value !== upper) {
+      const pos = productCodeInput.selectionStart;
+      productCodeInput.value = upper;
+      if (pos !== null) productCodeInput.setSelectionRange(pos, pos);
     }
-    showAlert(
-      formAlert,
-      "warning",
-      "Enter PRODUCT-YYYYMMDD-NNNNNN (with a valid date and 6-digit sequence) before computing the check digit.",
-      true
-    );
+    updateBuilderPreview();
   });
 
+  dateInput.addEventListener("input", updateBuilderPreview);
+  seqInput.addEventListener("input", updateBuilderPreview);
   suggestBtn.addEventListener("click", () => {
     hideAlert(formAlert);
-    suggestNextSerial();
+    suggestNextForBuilder();
   });
 
-  filterBtns.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      currentFilter = btn.dataset.serialsFilter || "all";
-      filterBtns.forEach((b) => {
-        const isActive = b === btn;
-        b.classList.toggle("active", isActive);
-        b.setAttribute("aria-pressed", String(isActive));
-      });
-      renderSerials();
-    });
-  });
-
-  searchInput.addEventListener("input", () => {
-    currentSearch = searchInput.value;
-    renderSerials();
-  });
+  poSelect.addEventListener("change", updateSelectedPoInfo);
+  itemIdInput.addEventListener("input", updateItemMismatchHint);
 
   clearBtn.addEventListener("click", () => {
     hideAlert(formAlert);
     setTimeout(() => {
-      updateCheckStatus();
+      productCodeInput.value = "PROD";
+      dateInput.value = getTodayIso();
+      updateBuilderPreview();
       updateSelectedPoInfo();
     }, 0);
   });
@@ -600,13 +780,18 @@
     event.preventDefault();
     hideAlert(formAlert);
 
+    const built = getBuilderState();
+    if (!built.ready) {
+      showAlert(formAlert, "danger", built.reason, true);
+      return;
+    }
     if (!form.checkValidity()) {
       form.reportValidity();
       return;
     }
 
     const payload = {
-      serial_no: serialNoInput.value.trim(),
+      serial_no: built.fullSerial,
       po_id: poSelect.value.trim(),
       item_id: itemIdInput.value.trim(),
     };
@@ -633,14 +818,23 @@
       }
 
       const registered = data?.serial_no || payload.serial_no;
+      const keepProd = built.prod;
+      const keepDate = dateInput.value;
       const keepPo = payload.po_id;
-      form.reset();
+      const keepItem = payload.item_id;
+
+      seqInput.value = "";
+      productCodeInput.value = keepProd;
+      dateInput.value = keepDate;
+      itemIdInput.value = keepItem;
+
       await loadSerialsData({ clearAlerts: false, preservePoId: keepPo });
-      updateCheckStatus();
+      updateBuilderPreview();
+
       showAlert(
         formAlert,
         "success",
-        `Serial registered successfully (serial_no: ${registered}, po_id: ${payload.po_id}, status: "produced").`,
+        `Serial registered (serial_no: ${registered}, po_id: ${keepPo}, status: "produced").`,
         true
       );
     } catch (err) {
@@ -656,6 +850,91 @@
     }
   });
 
+  // Validator events
+  validatorInput.addEventListener("input", renderValidatorResult);
+  validatorInput.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      renderValidatorResult();
+    }
+  });
+  validatorCheckBtn.addEventListener("click", renderValidatorResult);
+  validatorClearBtn.addEventListener("click", () => {
+    validatorInput.value = "";
+    hideAlert(validatorApiAlert);
+    validatorResultBox.classList.add("d-none");
+    lastValidatedParts = null;
+    validatorInput.focus();
+  });
+
+  validatorLoadBtn.addEventListener("click", () => {
+    if (!lastValidatedParts) return;
+    hideAlert(formAlert);
+    productCodeInput.value = lastValidatedParts.prod.toUpperCase();
+    dateInput.value = compactToIso(lastValidatedParts.dateStr);
+    seqInput.value = String(Number(lastValidatedParts.seq));
+    updateBuilderPreview();
+    seqInput.focus();
+  });
+
+  // Only visible when serial is invalid, so it cannot accidentally register a real serial
+  validatorTestApiBtn.addEventListener("click", async () => {
+    const raw = validatorInput.value.trim();
+    if (!raw) return;
+    const check = inspectSerialDetailed(raw);
+    if (check.valid) return;
+
+    hideAlert(validatorApiAlert);
+    validatorTestApiBtn.disabled = true;
+    validatorTestApiBtn.textContent = "Testing API...";
+    try {
+      const response = await fetch(`${API_BASE}/serials`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          serial_no: raw,
+          item_id: "ITEM-CHECK",
+          po_id: "PO-CHECK",
+        }),
+      });
+      const data = await parseJsonSafe(response);
+      showAlert(
+        validatorApiAlert,
+        response.ok ? "warning" : "info",
+        `API returned HTTP ${response.status} — ${extractErrorMessage(data, response.status)}`,
+        true
+      );
+    } catch (err) {
+      showAlert(
+        validatorApiAlert,
+        "danger",
+        `Network error reaching ${API_BASE}/serials: ${err.message}.`,
+        true
+      );
+    } finally {
+      validatorTestApiBtn.disabled = false;
+      validatorTestApiBtn.textContent = "Test R-08 against API";
+    }
+  });
+
+  // Filter & search
+  filterBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      currentFilter = btn.dataset.serialsFilter || "all";
+      filterBtns.forEach((b) => {
+        const isActive = b === btn;
+        b.classList.toggle("active", isActive);
+        b.setAttribute("aria-pressed", String(isActive));
+      });
+      renderSerials();
+    });
+  });
+
+  searchInput.addEventListener("input", () => {
+    currentSearch = searchInput.value;
+    renderSerials();
+  });
+
   window.addEventListener("hashchange", () => {
     if (window.location.hash.replace(/^#/, "").trim() === "serials") {
       activateSerialsView({ updateHash: false });
@@ -663,7 +942,8 @@
   });
 
   document.addEventListener("DOMContentLoaded", () => {
-    // Populate sidebar badge count immediately on load
+    if (!dateInput.value) dateInput.value = getTodayIso();
+    updateBuilderPreview();
     loadSerialsData({ clearAlerts: false });
     if (window.location.hash.replace(/^#/, "").trim() === "serials") {
       activateSerialsView({ updateHash: false });
